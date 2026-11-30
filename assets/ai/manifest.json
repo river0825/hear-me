@@ -3,7 +3,7 @@
  "tool": "Codex CLI (codex exec -s workspace-write) image_generation tool, codex-cli 0.163.0",
  "requestedBy": "CEO（River）10-23 18:0x：「用 Codex 重新產生一個比較好看一點的 icon」",
  "text": "none: prompts forbid text, letters, words, watermark",
- "label": "app icon 是 AI 生成（README／STATUS 標示）",
+ "label": "不標示 AI（Lin 2026-11-30，Q0509）",
  "processing": "只套 macOS 圓角方形遮罩（scripts/mask-icon.swift：10% 邊距、取中央 84% 放大、標準陰影），不重畫、不改色",
  "images": [
   {
