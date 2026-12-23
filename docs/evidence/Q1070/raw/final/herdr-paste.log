@@ -1,0 +1,15 @@
+# evidence-run Q1070
+$ bash docs/evidence/Q1070/raw/herdr.sh .build/debug/HearMe 56303 t2
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1070   git: e26699bb9ce07d03c091ecb25f82d5fad3b36fdc (q1070-impl, clean)   start: 2026-12-23T16:50:06+08:00
+{"status":null,"turn":0}
+1. a shell in Herdr has the keyboard; the AI prompt goes in as one line and is not sent
+paste to 56303: pasted after 153 ms
+╭─    /private/tmp ▓▒░                                                                           ░▒▓ ✔  at 16:50:01 
+╰─ 目標：把標題改短。 | 限制：不要動 orderService.ts。 | 驗收：跑 npm test。
+2. the terminal has ended, nothing in Herdr takes text
+paste to 56303: notRead after 1581 ms
+3. a process that never reads the clipboard
+paste to 58455: notRead after 1564 ms
+
+# end: 2026-12-23T16:50:14+08:00  duration: 8.5s
+exit 0

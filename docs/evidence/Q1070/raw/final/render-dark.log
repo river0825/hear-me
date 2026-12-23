@@ -1,0 +1,41 @@
+# evidence-run Q1070
+$ CFFIXED_USER_HOME=/private/tmp/claude-501/s/615870484679/scratchpad/h4 .build/debug/HearMe --render-ui /private/tmp/claude-501/s/615870484679/scratchpad/dark --dark
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1070   git: e26699bb9ce07d03c091ecb25f82d5fad3b36fdc (q1070-impl, clean)   start: 2026-12-23T16:48:56+08:00
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-listening.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-command-empty.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-command.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-polishing.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-done.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-notpasted.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-nopermission.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-remembered.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-remembered-copied.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-nohistory.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-error.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-edit-failed.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-prompt.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-prompt-english.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-prompt-news.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-prompt-partly-english.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-replaced.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/hud-prompt-notpolished.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-loading.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-done.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-long.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-failed.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-toolong.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-unavailable.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-rewritten.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-rewritten-terminal.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/answer-rewritten-text.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/settings.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/corrections.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/corrections-empty.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/fix-open.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/fix-edited.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/fix-unpasted.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/fix-deleted.png
+wrote /private/tmp/claude-501/s/615870484679/scratchpad/dark/fix-prompt.png
+
+# end: 2026-12-23T16:48:57+08:00  duration: 1.0s
+exit 0

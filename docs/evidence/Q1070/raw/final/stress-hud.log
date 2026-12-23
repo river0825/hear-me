@@ -1,0 +1,7 @@
+# evidence-run Q1070
+$ CFFIXED_USER_HOME=/private/tmp/claude-501/s/615870484679/scratchpad/h5 .build/debug/HearMe --stress-hud 200
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1070   git: e26699bb9ce07d03c091ecb25f82d5fad3b36fdc (q1070-impl, clean)   start: 2026-12-23T16:48:57+08:00
+hud rounds 200 ok
+
+# end: 2026-12-23T16:48:58+08:00  duration: 1.2s
+exit 0
