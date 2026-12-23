@@ -3,13 +3,16 @@ import Combine
 
 /// Writing tone applied by the polisher. `verbatim` skips the language model entirely.
 enum Tone: String, CaseIterable, Codable, Identifiable {
-    case general, formal, casual, verbatim
+    case general, formal, casual, aiPrompt, verbatim
+    /// A default would put titles into chats and letters, so the prompt tone is chosen per app only.
+    static let forEveryApp = allCases.filter { $0 != .aiPrompt }
     var id: String { rawValue }
     var label: String {
         switch self {
         case .general: return "一般"
         case .formal: return "正式"
         case .casual: return "口語"
+        case .aiPrompt: return "AI 提示（交代 AI 工作時用）"
         case .verbatim: return "照打（只去填充詞，不用 AI）"
         }
     }
@@ -18,6 +21,7 @@ enum Tone: String, CaseIterable, Codable, Identifiable {
         case .general: return "自然、清楚，像平常打字的語氣。"
         case .formal: return "正式、有禮貌，適合寄給客戶或主管的信件；稱謂用「您」。"
         case .casual: return "輕鬆口語，像傳訊息給朋友；可以保留語助詞但不要囉嗦。"
+        case .aiPrompt: return "清楚、直接，像交代工作。"
         case .verbatim: return "完全照原文。"
         }
     }
@@ -106,7 +110,7 @@ enum ToneResolver {
 }
 
 final class Settings: ObservableObject {
-    static let shared = Settings()
+    static let shared = Settings(usedBefore: FileManager.default.fileExists(atPath: History.shared.url.path))
 
     static let defaultAppTones: [AppToneRule] = [
         .init(bundleId: "com.apple.mail", tone: .formal),
@@ -116,12 +120,46 @@ final class Settings: ObservableObject {
         .init(bundleId: "ru.keepcoder.Telegram", tone: .casual),
         .init(bundleId: "com.tinyspeck.slackmacgap", tone: .casual),
         .init(bundleId: "com.hnc.Discord", tone: .casual),
-        .init(bundleId: "com.apple.Terminal", tone: .verbatim),
-        .init(bundleId: "com.googlecode.iterm2", tone: .verbatim),
-        .init(bundleId: "com.microsoft.VSCode", tone: .verbatim),
-        .init(bundleId: "com.todesktop.230313mzl4w4u92", tone: .verbatim), // Cursor
+        .init(bundleId: "com.apple.Terminal", tone: .aiPrompt),
+        .init(bundleId: "com.googlecode.iterm2", tone: .aiPrompt),
+        .init(bundleId: "com.mitchellh.ghostty", tone: .aiPrompt),
+        .init(bundleId: "dev.herdr.app", tone: .aiPrompt),
+        .init(bundleId: "dev.warp.Warp-Stable", tone: .aiPrompt),
+        .init(bundleId: "net.kovidgoyal.kitty", tone: .aiPrompt),
+        .init(bundleId: "org.alacritty", tone: .aiPrompt),
+        .init(bundleId: "com.microsoft.VSCode", tone: .aiPrompt),
+        .init(bundleId: "com.todesktop.230313mzl4w4u92", tone: .aiPrompt), // Cursor
+        .init(bundleId: "dev.zed.Zed", tone: .aiPrompt),
+        .init(bundleId: "com.anthropic.claudefordesktop", tone: .aiPrompt),
+        .init(bundleId: "com.openai.codex", tone: .aiPrompt), // Codex and the current ChatGPT app
         .init(bundleId: "com.apple.dt.Xcode", tone: .verbatim),
     ]
+
+    /// Pasted as one line: Claude Code folds several lines away, and a bare shell might run them.
+    private static let terminals: Set<String> = [
+        "com.apple.terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "dev.herdr.app",
+        "dev.warp.warp-stable", "net.kovidgoyal.kitty", "org.alacritty",
+    ]
+    static func isTerminal(_ bundleId: String?) -> Bool { bundleId.map { terminals.contains($0.lowercased()) } ?? false }
+
+    /// What the update to the prompt tone does to a saved list, once. Only entries that still hold the old default
+    /// (照打) change; an app the user removed stays removed.
+    static func movedToPrompts(_ saved: [AppToneRule]) -> (rules: [AppToneRule], moved: [String]) {
+        let old = ["com.apple.Terminal", "com.googlecode.iterm2", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"]
+        var rules = saved, moved: [String] = []
+        for new in defaultAppTones where new.tone == .aiPrompt {
+            if let i = rules.firstIndex(where: { $0.bundleId.caseInsensitiveCompare(new.bundleId) == .orderedSame }) {
+                guard old.contains(new.bundleId), rules[i].tone == .verbatim else { continue }
+                rules[i].tone = .aiPrompt
+            } else {
+                let covered = rules.contains { $0.bundleId.hasSuffix(".") && new.bundleId.lowercased().hasPrefix($0.bundleId.lowercased()) }
+                guard !old.contains(new.bundleId), !covered else { continue }
+                rules.append(new)
+            }
+            moved.append(new.bundleId)
+        }
+        return (rules, moved)
+    }
 
     private let defaults: UserDefaults
     private var saving = false
@@ -136,6 +174,10 @@ final class Settings: ObservableObject {
     @Published var polishEnabled: Bool { didSet { save() } }
     @Published var defaultTone: Tone { didSet { save() } }
     @Published var outputLanguage: OutputLanguage { didSet { save() } }
+    /// The prompt tone always writes English, whatever `outputLanguage` says.
+    @Published var promptInEnglish: Bool { didSet { save() } }
+    /// Apps the update switched to the prompt tone; empty once the user has seen the note about it.
+    @Published private(set) var promptNews: [String] { didSet { defaults.set(promptNews, forKey: "promptNews") } }
     @Published var restoreClipboard: Bool { didSet { save() } }
     /// Fuzzy-repair English words against the built-in developer vocabulary + dictionary, and add 盤古之白.
     @Published var devVocabulary: Bool { didSet { save() } }
@@ -144,24 +186,46 @@ final class Settings: ObservableObject {
     @Published var dictionary: [String] { didSet { save() } }
     @Published var appTones: [AppToneRule] { didSet { save() } }
 
-    init(defaults: UserDefaults = .standard) {
+    /// `usedBefore`: this Mac has dictated with an older version, so its user is owed a word about the change.
+    init(defaults: UserDefaults = .standard, usedBefore: Bool = false) {
         self.defaults = defaults
         hotkey = HotkeyChoice(rawValue: defaults.string(forKey: "hotkey") ?? "") ?? .fn
         fixHotkey = FixHotkeyChoice(rawValue: defaults.string(forKey: "fixHotkey") ?? "") ?? .controlOptionCommandE
         speechLocale = defaults.string(forKey: "speechLocale") ?? "zh_TW"
         secondaryLocale = defaults.string(forKey: "secondaryLocale") ?? "en_US"
         polishEnabled = defaults.object(forKey: "polishEnabled") as? Bool ?? true
-        defaultTone = Tone(rawValue: defaults.string(forKey: "defaultTone") ?? "") ?? .general
+        defaultTone = Tone(rawValue: defaults.string(forKey: "defaultTone") ?? "").flatMap { $0 == .aiPrompt ? nil : $0 } ?? .general
         outputLanguage = OutputLanguage(rawValue: defaults.string(forKey: "outputLanguage") ?? "") ?? .same
+        promptInEnglish = defaults.bool(forKey: "promptInEnglish")
         restoreClipboard = defaults.object(forKey: "restoreClipboard") as? Bool ?? true
         devVocabulary = defaults.object(forKey: "devVocabulary") as? Bool ?? true
         autoCheckUpdates = defaults.object(forKey: "autoCheckUpdates") as? Bool ?? true
         dictionary = defaults.stringArray(forKey: "dictionary") ?? []
-        if let data = defaults.data(forKey: "appTones"), let rules = try? JSONDecoder().decode([AppToneRule].self, from: data) {
-            appTones = rules
+        let saved = defaults.data(forKey: "appTones").flatMap { try? JSONDecoder().decode([AppToneRule].self, from: $0) }
+        if defaults.integer(forKey: "appTonesVersion") >= 1 {
+            appTones = saved ?? Settings.defaultAppTones
+            promptNews = defaults.stringArray(forKey: "promptNews") ?? []
         } else {
-            appTones = Settings.defaultAppTones
+            let (rules, moved) = Settings.movedToPrompts(saved ?? [])
+            appTones = saved == nil ? Settings.defaultAppTones : rules
+            promptNews = saved != nil || usedBefore ? (saved == nil ? Settings.defaultAppTones.filter { $0.tone == .aiPrompt }.map(\.bundleId) : moved) : []
+            defaults.set(1, forKey: "appTonesVersion")
+            defaults.set(promptNews, forKey: "promptNews")
+            save()
         }
+    }
+
+    func promptNewsSeen() { if !promptNews.isEmpty { promptNews = [] } }
+
+    /// 改回照打: every app the update switched, unless the user has picked something else since.
+    func revertPromptNews() {
+        appTones = appTones.map { rule in
+            guard rule.tone == .aiPrompt, promptNews.contains(where: { $0.caseInsensitiveCompare(rule.bundleId) == .orderedSame }) else { return rule }
+            var r = rule
+            r.tone = .verbatim
+            return r
+        }
+        promptNewsSeen()
     }
 
     /// Terms used for recognizer biasing and fuzzy word repair.
@@ -179,6 +243,7 @@ final class Settings: ObservableObject {
         defaults.set(polishEnabled, forKey: "polishEnabled")
         defaults.set(defaultTone.rawValue, forKey: "defaultTone")
         defaults.set(outputLanguage.rawValue, forKey: "outputLanguage")
+        defaults.set(promptInEnglish, forKey: "promptInEnglish")
         defaults.set(restoreClipboard, forKey: "restoreClipboard")
         defaults.set(devVocabulary, forKey: "devVocabulary")
         defaults.set(autoCheckUpdates, forKey: "autoCheckUpdates")

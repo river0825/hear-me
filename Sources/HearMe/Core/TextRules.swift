@@ -12,6 +12,7 @@ enum TextRules {
         var s = TaiwanText.repair(corrected, localeId: localeId)
         if !used.isEmpty { Log.info("applied \(used.count) corrections") }
         if let terms {
+            s = CodeTerms.joinIdentifiers(CodeTerms.spokenSymbols(s), terms: terms + store.rightSides)
             let (repaired, fixes) = repairAsciiWords(s, terms: terms + store.rightSides)
             if !fixes.isEmpty { Log.info("repaired \(fixes.count) words") }
             s = spaceBetweenHanAndLatin(repaired)
@@ -82,12 +83,15 @@ enum TextRules {
     /// Repair misspelled ASCII words against the user's dictionary and the built-in developer vocabulary:
     /// "realeasenotes" → "release notes", "icone" → "icon", "Irannote" → "IronNote", "github" → "GitHub".
     /// Conservative: words shorter than 4 letters are left alone, inflections (icons, commits) are kept,
-    /// and the allowed edit distance grows slowly with length.
+    /// and the allowed edit distance grows slowly with length. File names, paths and identifiers are never
+    /// touched, and a real English word is never turned into a built-in term.
     static func repairAsciiWords(_ text: String, terms: [String]) -> (String, [(String, String)]) {
         let canonical = terms.map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.count >= 3 && $0.allSatisfy { $0.isASCII } }
         guard !canonical.isEmpty else { return (text, []) }
-        struct Term { let display: String; let key: [Character] }
-        let table = canonical.map { Term(display: $0, key: Array($0.lowercased().filter { $0 != " " && $0 != "-" })) }
+        struct Term { let display: String; let key: [Character]; let builtIn: Bool }
+        let builtIn = Set(DevVocabulary.terms)
+        let table = canonical.map { Term(display: $0, key: Array($0.lowercased().filter { $0 != " " && $0 != "-" }), builtIn: builtIn.contains($0)) }
+        let protected = CodeTerms.protectedRanges(text)
         var replacements: [(String, String)] = []
         let regex = try! NSRegularExpression(pattern: "[A-Za-z][A-Za-z0-9'\\-]*")
         let ns = text as NSString
@@ -97,17 +101,28 @@ enum TextRules {
             let word = ns.substring(with: m.range)
             out += ns.substring(with: NSRange(location: last, length: m.range.location - last))
             last = m.range.location + m.range.length
+            if protected.contains(where: { NSIntersectionRange($0, m.range).length > 0 }) { out += word; continue }
             let key = Array(word.lowercased())
             var best: Term? = nil
             var bestDist = Int.max
-            if word.count >= 4 {
-                for t in table where t.key.count >= 3 {
+            if let exact = table.first(where: { $0.display == word }) ?? table.first(where: { $0.key == key }) {
+                best = exact; bestDist = 0
+            } else if word.count >= 4 {
+                let identifier = CodeTerms.hasInnerCapital(word), realWord = CodeTerms.isEnglishWord(word)
+                // An identifier may only become another name of the same shape (IronNode → IronNote).
+                let candidates = table.filter { t in
+                    t.key.count >= 3 && !(realWord && t.builtIn)
+                        && (!identifier || (word.first!.isUppercase && CodeTerms.hasInnerCapital(t.display)))
+                }
+                for t in candidates {
                     let allowed = t.key.count <= 4 ? 1 : (t.key.count <= 7 ? 1 : 2)
                     let d = levenshtein(key, t.key)
                     if d <= allowed && d < bestDist { best = t; bestDist = d }
                 }
-            } else if let exact = table.first(where: { $0.key == key }) {
-                best = exact; bestDist = 0   // short word, exact letters: only fix capitalisation (iOS, API, PR)
+                // Too many letters off, but it sounds the same: dashball → dashboard.
+                if best == nil, !identifier, !realWord, let t = candidates.first(where: { CodeTerms.soundsLike(word, String($0.key)) }) {
+                    best = t; bestDist = 1
+                }
             }
             var replacement = word
             if let best {

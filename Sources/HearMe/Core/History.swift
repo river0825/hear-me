@@ -11,6 +11,8 @@ struct HistoryEntry: Codable, Identifiable {
     var audioSeconds: Double
     var transcribeSeconds: Double
     var polishSeconds: Double
+    /// The output is a translation, so a fix to it is not a fix to what was heard.
+    var translated: Bool?
 }
 
 /// Append-only JSONL on disk, kept on this machine only (matches "on-device history").

@@ -42,7 +42,7 @@ enum CLI {
     static func usage() -> String {
         """
         HearMe  (no args)                                 啟動選單列 app
-        HearMe --transcribe <audio> [--locale zh_TW] [--locale2 en_US] [--dict 詞,詞] [--polish] [--tone general|formal|casual|verbatim] [--lang same|english|japanese|traditionalChinese] [--app 名稱]
+        HearMe --transcribe <audio> [--locale zh_TW] [--locale2 en_US] [--dict 詞,詞] [--polish] [--tone general|formal|casual|aiPrompt|verbatim] [--one-line] [--lang same|english|japanese|traditionalChinese] [--app 名稱]
         HearMe --polish-text "<逐字稿>" [--tone …] [--lang …] [--dict …] [--app …]
         HearMe --command "<選取文字>" --say "<指令>"
         HearMe --simulate-live <audio> [--polish] [--verbose]   把音檔當麥克風串流走即時路徑
@@ -85,7 +85,13 @@ enum CLI {
         }
         func polishAndPrint(raw: String) async {
             let t = Date()
-            var (out, used) = await Polisher.polish(PolishRequest(raw: raw, tone: tone, outputLanguage: lang, dictionary: dict, appName: app, speechLocale: locale, corrections: store.items))
+            let request = PolishRequest(raw: raw, tone: tone, outputLanguage: lang, dictionary: dict, appName: app, speechLocale: locale, corrections: store.items)
+            if tone == .aiPrompt, let draft = await Polisher.prompt(request, english: false)?.mapText({ store.apply($0).0 }) {
+                print("prompt (\(draft.usedModel ? "on-device model" : "rules"), \(String(format: "%.2f", Date().timeIntervalSince(t)))s, lang=\(lang.rawValue), untranslated=\(draft.untranslated.count)):")
+                print(draft.text(oneLine: args.contains("--one-line")))
+                return
+            }
+            var (out, used) = await Polisher.polish(request)
             if lang == .same || lang == .traditionalChinese { out = TaiwanText.repair(out, localeId: locale) }
             out = store.apply(out).0
             print("polished (\(used ? "on-device model" : "rules"), \(String(format: "%.2f", Date().timeIntervalSince(t)))s, tone=\(tone.rawValue), lang=\(lang.rawValue)):")
@@ -197,7 +203,9 @@ enum CLI {
                     await polishAndPrint(raw: applyCorrections(raw))
                 } else if let selected = value("--command", in: args), let say = value("--say", in: args) {
                     let t = Date()
-                    let out = try await Polisher.applyCommand(selected: selected, instruction: say, speechLocale: locale)
+                    let intent = await Explainer.decide(say)
+                    print("intent: \(intent)")
+                    let out = intent == .answer ? try await Explainer.answer(selected: selected, question: say) : try await Polisher.applyCommand(selected: selected, instruction: say, speechLocale: locale)
                     print("result (\(String(format: "%.2f", Date().timeIntervalSince(t)))s):")
                     print(out)
                 } else {

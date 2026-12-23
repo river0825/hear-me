@@ -97,4 +97,25 @@ enum TaiwanText {
         }
         return s
     }
+
+    // MARK: simplified text written by the model
+
+    /// Mainland terms of programming, after conversion. Only for answers, never for what the user said.
+    private static let programmingTerms: [(String, String)] = words("""
+    組件>元件 默認>預設 變量>變數 函數>函式 源代碼>原始碼 代碼>程式碼 運行>執行 調用>呼叫 數組>陣列 服務器>伺服器 接口>介面 數據庫>資料庫 數據>資料
+    軟件>軟體 硬件>硬體 網絡>網路 信息>訊息 屏幕>螢幕 內存>記憶體 線程>執行緒 進程>行程 字符串>字串 異步>非同步 加載>載入 緩存>快取 依賴項>相依套件
+    """)
+
+    /// Only characters that exist in simplified writing alone are converted, so 里, 后 or 只 in good text stay.
+    static func fromSimplified(_ text: String) -> String {
+        var s = String(text.map { c -> Character in
+            guard !c.isASCII else { return c }
+            let one = String(c)
+            guard let hant = one.applyingTransform(StringTransform("Hans-Hant"), reverse: false), hant != one, hant.count == 1,
+                  one.applyingTransform(StringTransform("Hant-Hans"), reverse: false) == one, !"里后只面干台松谷斗才卷系制准冲划回当向须朱辟采借叶吁据".contains(c) else { return c }
+            return hant.first!
+        })
+        for (a, b) in programmingTerms { s = s.replacingOccurrences(of: a, with: b) }
+        return repair(s)
+    }
 }

@@ -16,5 +16,8 @@ enum DevVocabulary {
         "download", "upload", "sync", "cache", "crash", "log", "console", "terminal", "script", "function", "class",
         "variable", "type", "string", "array", "JSON", "YAML", "Markdown", "HTML", "CSS", "URL", "HTTP", "SSH",
         "Wi-Fi", "Bluetooth", "USB", "CPU", "GPU", "RAM", "SSD", "croc", "zip", "PNG", "PDF", "SVG",
+        "Cloudflare Tunnel", "tunnel", "worker", "webhook", "endpoint", "localhost", "timeout", "component", "middleware",
+        "VS Code", "Cursor", "Codex", "Ghostty", "iTerm", "Homebrew", "SQLite", "Postgres", "Redis", "Vite", "Playwright",
+        "typecheck", "changelog", "README", "OAuth", "WebSocket", "regex", "async", "framework",
     ]
 }

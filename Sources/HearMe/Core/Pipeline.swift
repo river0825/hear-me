@@ -27,6 +27,30 @@ struct HUDNotice: Equatable {
     var seconds: TimeInterval
 }
 
+/// What the HUD says about a pasted dictation besides its text.
+struct PasteReport: Equatable {
+    var rows: [String] = []
+    var translated = false
+    var untranslated: [String] = []
+    enum Fallback: Equatable { case none, notPolished, notTranslated }
+    var fallback = Fallback.none
+    /// The first prompt after the update: say what changed and offer the way back.
+    var isNews = false
+
+    init() {}
+    init(_ d: PromptDraft) {
+        rows = d.isSectioned ? d.rows : []
+        untranslated = d.untranslated
+        let allLeft = d.english && untranslated.count == d.lines.count
+        translated = d.english && !allLeft
+        fallback = allLeft ? .notTranslated : d.usedModel ? .none : .notPolished
+        if allLeft { untranslated = [] }
+    }
+}
+
+/// A question about the selection, for the answer window.
+struct Question: Equatable { var selected: String; var text: String; var app: String? }
+
 enum DictationMode: String { case dictate, command }
 
 /// Orchestrates one dictation: hotkey → mic → transcriber → polisher → paste → history.
@@ -49,7 +73,11 @@ final class Pipeline: ObservableObject {
     var fixedCopy: String?
     /// True while the pointer rests on the HUD; a finished result then stays.
     var isHovered: () -> Bool = { false }
+    private(set) var report = PasteReport()
+    var onQuestion: ((Question) -> Void)?
+    private var toldModelMissing = false
     private var hideAt = Date.distantPast
+    private var shownAt = Date.distantPast
     private var hideTimer: Timer?
     private var startTask: Task<Void, Never>?
     private var startFinished = false
@@ -85,6 +113,7 @@ final class Pipeline: ObservableObject {
         TextInjector.settle()
         unpastedText = nil
         self.mode = mode
+        report = PasteReport()
         targetApp = Self.frontApp()
         finalText = ""
         volatileText = ""
@@ -197,7 +226,16 @@ final class Pipeline: ObservableObject {
             let tone = settings.tone(forBundleId: bundleId)
             let t1 = Date()
             var output: String
+            var prompt: PromptDraft?
             if mode == .command, let selected = selectedText {
+                if await Explainer.decide(raw) == .answer {
+                    guard session == mine else { return }
+                    EventLog.record("question", chars: selected.count, app: bundleId)
+                    setIdle()
+                    onQuestion?(Question(selected: selected, text: raw, app: bundleId))
+                    return
+                }
+                guard session == mine else { return }
                 do {
                     output = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
                 } catch {
@@ -207,12 +245,21 @@ final class Pipeline: ObservableObject {
                     return
                 }
             } else if settings.polishEnabled {
-                (output, _) = await Polisher.polish(PolishRequest(
+                let request = PolishRequest(
                     raw: raw, tone: tone, outputLanguage: settings.outputLanguage,
                     dictionary: settings.dictionary, appName: targetApp?.localizedName,
                     speechLocale: spokenLocale, corrections: CorrectionStore.shared.items
-                ))
-                if settings.outputLanguage == .same || settings.outputLanguage == .traditionalChinese {
+                )
+                if tone == .aiPrompt {
+                    prompt = await Polisher.prompt(request, english: settings.promptInEnglish)?.mapText { CorrectionStore.shared.apply($0).0 }
+                }
+                if let prompt {
+                    output = prompt.text(oneLine: Settings.isTerminal(bundleId))
+                } else {
+                    (output, _) = await Polisher.polish(request)
+                    if tone == .aiPrompt, Settings.isTerminal(bundleId) { output = output.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression) }
+                }
+                if prompt == nil, settings.outputLanguage == .same || settings.outputLanguage == .traditionalChinese {
                     output = TaiwanText.repair(output, localeId: spokenLocale)
                 }
             } else {
@@ -220,7 +267,7 @@ final class Pipeline: ObservableObject {
             }
             guard session == mine else { return }
             // Last word goes to what the user taught us: the model may have written the mistake itself.
-            if mode == .dictate { output = CorrectionStore.shared.apply(output).0 }
+            if mode == .dictate, prompt == nil { output = CorrectionStore.shared.apply(output).0 }
             let polishSeconds = Date().timeIntervalSince(t1)
             guard !output.isEmpty else {
                 finish(.error("整理後是空的"), after: 1.5)
@@ -241,9 +288,11 @@ final class Pipeline: ObservableObject {
             History.shared.append(HistoryEntry(
                 date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: tone.rawValue,
                 raw: raw, output: output, audioSeconds: audioSeconds,
-                transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds
+                transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds,
+                translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (settings.polishEnabled && settings.outputLanguage != .same && tone != .verbatim)
             ))
             guard session == mine else { return }
+            if let prompt { report = makeReport(prompt) }
             show(outcome, of: output)
         }
     }
@@ -259,10 +308,23 @@ final class Pipeline: ObservableObject {
         return outcome
     }
 
+    func makeReport(_ prompt: PromptDraft) -> PasteReport {
+        var r = PasteReport(prompt)
+        if r.fallback == .notPolished, !Polisher.isAvailable {
+            // The model is off: once is enough.
+            if toldModelMissing { r.fallback = .none }
+            toldModelMissing = true
+        }
+        r.isNews = !settings.promptNews.isEmpty
+        return r
+    }
+
     func show(_ outcome: TextInjector.PasteOutcome, of output: String) {
         switch outcome {
         // A long sentence takes longer to check for wrong characters.
-        case .pasted: finish(.done(output), after: min(12, 6 + Double(output.count) / 10))
+        case .pasted:
+            let least: Double = report.isNews ? 20 : !report.untranslated.isEmpty || report.fallback == .notTranslated ? 8 : 0
+            finish(.done(output), after: max(least, min(12, 6 + Double(output.count) / 10)))
         case .notRead: finish(.notPasted(output, noPermission: false), after: 12)
         case .noPermission: finish(.notPasted(output, noPermission: true), after: 15)
         }
@@ -305,7 +367,8 @@ final class Pipeline: ObservableObject {
     }
 
     /// Test/evidence hook: put the pipeline in a given state without any audio.
-    func debugSet(state: PipelineState, finalText: String, volatileText: String) {
+    func debugSet(state: PipelineState, finalText: String, volatileText: String, report: PasteReport = PasteReport()) {
+        self.report = report
         self.finalText = finalText
         self.volatileText = volatileText
         self.state = state
@@ -348,6 +411,7 @@ final class Pipeline: ObservableObject {
 
     private func finish(_ result: PipelineState, after seconds: TimeInterval) {
         state = result
+        shownAt = Date()
         endActivity()
         RunMarker.stage("idle")
         hideAt = Date().addingTimeInterval(seconds)
@@ -356,6 +420,7 @@ final class Pipeline: ObservableObject {
         let timer = Timer(timeInterval: 0.2, repeats: true) { [weak self] t in
             MainActor.assumeIsolated {
                 guard let self, self.state.isFinished else { t.invalidate(); return }
+                if case .done = self.state, self.report.isNews, Date().timeIntervalSince(self.shownAt) >= 5 { self.settings.promptNewsSeen() }
                 if self.isHovered() { self.hideAt = max(self.hideAt, Date().addingTimeInterval(2)) }
                 if Date() >= self.hideAt { self.dismissResult() }
             }

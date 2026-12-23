@@ -103,6 +103,7 @@ enum Polisher {
             case .general: return "natural and clear, like everyday typed text."
             case .formal: return "formal and polite, suitable for email to a client or manager."
             case .casual: return "relaxed and conversational, like a message to a friend."
+            case .aiPrompt: return "clear and direct, like instructions for a task."
             case .verbatim: return "verbatim."
             }
         }()
@@ -170,6 +171,18 @@ enum Polisher {
         let keptRatio = Double(kept) / Double(rawChars.count)
         // Fillers and self-corrections legitimately drop characters; below 45% the model has rewritten the content.
         return grewTooMuch || keptRatio < 0.45
+    }
+
+    /// The prompt tone, or nil when the ordinary cleanup has to do it: Japanese speech, or a translation to
+    /// anything but English.
+    static func prompt(_ r: PolishRequest, english: Bool) async -> PromptDraft? {
+        guard r.speechLocale.hasPrefix("zh") || r.speechLocale.hasPrefix("en") else { return nil }
+        let toEnglish = english || r.outputLanguage == .english
+        if !toEnglish {
+            if r.outputLanguage == .japanese { return nil }
+            if r.outputLanguage == .traditionalChinese, !PromptText.hasHan(r.raw) { return nil }
+        }
+        return await PromptBuilder.build(r.raw, english: toEnglish)
     }
 
     /// Returns (text, usedModel).
