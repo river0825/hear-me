@@ -1,0 +1,45 @@
+# evidence-run Q1068
+$ /private/tmp/claude-501/s/581821684159/scratchpad/uit.sh .build-tsan/debug/HearMe /private/tmp/claude-501/s/581821684159/scratchpad/uit-tsan
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 53aeff4e9142c09ba6074c3b260653806cdbaced (q1068-impl, dirty)   start: 2026-12-23T12:29:22+08:00
+2026-12-23 12:29:25.301 HearMe[78310:256740780] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+ok   no history: HUD says so
+ok   ⌃⌥⌘E registered
+ok   HUD takes clicks while it has a button
+ok   HUD does not take the keyboard
+ok   click beside the button does nothing
+ok   first click on 改這句 opens the panel
+skip panel has the keyboard: the screen is locked
+ok   HUD is gone
+ok   Hear Me did not become the active app
+ok   shows the pasted sentence, not the command
+ok   cursor at the end
+ok   Enter without a change keeps the panel
+ok   Enter/Esc while composing are left to the input method
+ok   preview offers 界麵→介面
+ok   dictation is refused while editing
+ok   Tab moves to the checkbox
+ok   ⇧Tab moves back to the text
+ok   Enter remembers and closes
+ok   a new sentence is fixed
+note posting ⌃⌥⌘E to this process only does not reach Carbon; calling the handler
+ok   shortcut opens the panel
+ok   undoing it offers to forget
+ok   Space unticks (Optional(0) 複製整句 FocusCheckbox); only 複製整句 is left
+ok   forgotten
+ok   Esc closes
+ok   losing the keyboard closes an untouched panel
+ok   a changed panel stays
+ok   long text scrolls inside the panel
+ok   ⌘A ⌘X empties the text
+ok   ⌘Z brings it back: 23
+ok   ⌘Enter copies the sentence
+ok   paste into a text field: pasted
+ok   clipboard restored
+ok   nothing takes the text: notRead
+ok   the user's own ⌘V works and is noticed
+ok   unpasted text stays on the clipboard
+ok   export has events and no dictated text
+ui-test: all passed
+
+# end: 2026-12-23T12:29:33+08:00  duration: 11.0s
+exit 0

@@ -1,0 +1,17 @@
+# evidence-run Q1068
+$ bash /private/tmp/claude-501/s/581821684159/scratchpad/herdr.sh .build/debug/HearMe 79914
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 53aeff4e9142c09ba6074c3b260653806cdbaced (q1068-impl, dirty)   start: 2026-12-23T12:30:30+08:00
+{"status":null,"turn":0}
+1. a shell in Herdr has the keyboard
+paste to 79914: pasted after 109 ms
+╰─ 聽寫測試 Q1068 介面
+2. the terminal has ended, nothing in Herdr takes text
+{"address":"t1","argv":["/bin/zsh","-l"],"cols":123,"created_ms":1797998943703,"cwd":"/private/tmp","die_with_parent":false,"exit_code":1,"finished_ms":1798000233106,"identity":"ghostty 1.3.2-dev","keep":true,"labels":{"herdr.seen":"0","herdr.space":"sp81de77da91a243a634082a84a9991fe0","herdr.tab":"tbe626f4743a3bf2c7da444c7184d581d2","where":"q1068 / 1"},"name":null,"notify":true,"parent":null,"pid":79984,"reason":"killed","reported":false,"rm":false,"rows":38,"screen":"exact","signal":null,"state":"finished","status":null,"status_ms":null,"template":null,"title":"riverlin@MacBook-Pro-U:/private/tmp","turn":0}
+{"hidden_finished":1,"terminals":[]}
+
+paste to 79914: notRead after 1594 ms
+3. a process that never reads the clipboard
+paste to 86101: notRead after 1593 ms
+
+# end: 2026-12-23T12:30:39+08:00  duration: 8.6s
+exit 0

@@ -1,0 +1,56 @@
+# evidence-run Q1068
+$ bash /private/tmp/claude-501/s/581821684159/scratchpad/uit.sh .build/debug/HearMe docs/evidence/Q1068/ui
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 2fe56558143cb7bdfc25227f55c150a0b9f7a625 (q1068-impl, dirty)   start: 2026-12-23T12:43:07+08:00
+2026-12-23 12:43:10.207 HearMe[36860:257037524] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+ok   no history: HUD says so
+ok   ⌃⌥⌘E registered
+ok   HUD takes clicks while it has a button
+ok   HUD does not take the keyboard
+ok   click beside the button puts the HUD away
+ok   first click on 改這句 opens the panel
+skip panel has the keyboard: the screen is locked
+ok   HUD is gone
+ok   Hear Me did not become the active app
+ok   shows the pasted sentence, not the command
+ok   cursor at the end
+ok   Enter without a change keeps the panel
+ok   Enter/Esc while composing are left to the input method
+ok   composing: says what Enter does, buttons off
+ok   dictation is refused while composing
+ok   composing given up: back to the first hint
+ok   preview offers 界麵→介面
+ok   dictation is refused while editing
+ok   Tab moves to the checkbox
+ok   ⇧Tab moves back to the text
+ok   Enter remembers and closes
+ok   a new sentence is fixed
+note posting ⌃⌥⌘E to this process only does not reach Carbon; calling the handler
+ok   shortcut opens the panel
+ok   undoing it offers to forget
+ok   Space unticks (Optional(0) 複製整句 FocusCheckbox); only 複製整句 is left
+ok   forgotten
+ok   Esc closes
+ok   Esc closes with the focus on a checkbox
+ok   Esc closes with the focus on a button
+ok   Enter on 關閉 closes without remembering
+ok   two Tabs reach 記住並複製整句
+ok   Enter on 記住並複製整句 also copies
+ok   unpasted: the hint says it goes to the clipboard
+ok   unpasted: 先點一下要輸入的位置，再按 ⌘V。
+ok   dictation closes an untouched panel
+ok   losing the keyboard closes an untouched panel
+ok   a changed panel stays
+ok   long text scrolls inside the panel
+ok   ⌘A ⌘X empties the text
+ok   ⌘Z brings it back: 23
+ok   ⌘Enter copies the sentence
+ok   paste into a text field: pasted
+ok   clipboard restored
+ok   nothing takes the text: notRead
+ok   the user's own ⌘V works and is noticed
+ok   unpasted text stays on the clipboard
+ok   export has events and no dictated text
+ui-test: all passed
+
+# end: 2026-12-23T12:43:19+08:00  duration: 12.0s
+exit 0

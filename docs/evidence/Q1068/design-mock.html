@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q1068 低保真圖：Hear Me 改上一句與貼上結果</title>
+<style>
+  :root { font-family: -apple-system, "PingFang TC", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e6e9; color: #1d1d1f; }
+  header { padding: 20px 24px 4px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 13px; color: #55585e; }
+  .themes { display: flex; flex-wrap: wrap; }
+  .theme { flex: 1 1 540px; padding: 20px 24px 28px; }
+  .light { --bg:#e4e6e9; --panel:#f7f7f8; --text:#1d1d1f; --sub:#5a5d63; --line:#c3c6cb; --btn:#fff; --field:#fff; --ok:#1d7a34; --warn:#a85400; --accent:#0060cc; }
+  .dark { --bg:#17181a; --panel:#2a2b2e; --text:#f2f2f3; --sub:#b0b3b9; --line:#4d5056; --btn:#404247; --field:#1b1c1e; --ok:#4cd471; --warn:#ffad42; --accent:#0a66d0; }
+  .theme { background: var(--bg); color: var(--text); }
+  h2 { font-size: 15px; margin: 0 0 14px; }
+  h3 { font-size: 12px; font-weight: 500; color: var(--sub); margin: 18px 0 6px; }
+  .hud, .panel, .menu { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; max-width: 100%; }
+  .hud { width: 380px; padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .ic { width: 16px; font-size: 14px; line-height: 18px; font-weight: 700; text-align: center; flex: none; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .tx { flex: 1; min-width: 0; }
+  .tt { font-size: 13px; font-weight: 600; line-height: 18px; }
+  .bd { font-size: 12px; line-height: 17px; color: var(--sub); margin-top: 3px; }
+  .act { display: flex; gap: 8px; align-items: center; flex: none; }
+  .kbd { font-size: 11px; color: var(--sub); }
+  .btn { height: 28px; padding: 0 11px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--btn); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .off { opacity: .45; }
+  .panel { width: 480px; padding: 16px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .x { width: 24px; height: 24px; display: grid; place-items: center; color: var(--sub); }
+  .field { margin: 10px 0; min-height: 44px; border: 2px solid var(--accent); border-radius: 7px; background: var(--field); padding: 9px 10px; font-size: 14px; line-height: 20px; }
+  .caret { display: inline-block; width: 1px; height: 16px; background: var(--text); vertical-align: -3px; }
+  .chk { font-size: 12px; min-height: 24px; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .box { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); color: #fff; font-size: 10px; display: grid; place-items: center; flex: none; }
+  .menu { width: 320px; border-radius: 9px; padding: 5px; font-size: 13px; }
+  .mi { display: flex; justify-content: space-between; padding: 4px 10px; }
+  .mi span:last-child { color: var(--sub); }
+  .dim { color: var(--sub); }
+  .new { font-weight: 600; }
+  .sep { height: 1px; background: var(--line); margin: 5px 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hear Me：改上一句與貼上結果（低保真）</h1>
+  <p>靜態圖，按鈕不能點。尺寸 1:1（pt）。文案與行為以 design.md 為準。</p>
+</header>
+<div class="themes" id="themes"></div>
+
+<template id="t">
+  <h3>1 已貼上，6 秒，滑鼠移上去就暫停</h3>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上</div><div class="bd">這個設定頁的界麵很清楚，但是按鈕太小。</div></div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div>
+
+  <h3>2 編輯面板：改好字，按 Enter</h3>
+  <div class="panel">
+    <div class="row"><div class="tt">把錯字改對</div><div class="x">✕</div></div>
+    <div class="field">這個設定頁的介面很清楚，但是按鈕太小。<span class="caret"></span></div>
+    <div class="chk"><span class="box">✓</span>以後把「界麵」換成「介面」</div>
+    <div class="row"><span class="kbd">Esc 取消</span><div class="act"><span class="btn">記住並複製整句</span><span class="btn pri">記住</span></div></div>
+  </div>
+
+  <h3>2a 編輯面板：剛打開，還沒改</h3>
+  <div class="panel">
+    <div class="row"><div class="tt">把錯字改對</div><div class="x">✕</div></div>
+    <div class="field">這個設定頁的界麵很清楚，但是按鈕太小。<span class="caret"></span></div>
+    <div class="chk dim">直接改上面的錯字，以後會自動換掉。</div>
+    <div class="row"><span class="kbd">Esc 取消</span><div class="act"><span class="btn off">記住並複製整句</span><span class="btn pri off">記住</span></div></div>
+  </div>
+
+  <h3>3 記住了，3 秒</h3>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">記住了</div><div class="bd">界麵 → 介面</div></div></div>
+
+  <h3>3a 記住並複製整句，5 秒</h3>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">記住了，整句已複製</div><div class="bd">要換掉原本那句，先選取它再按 ⌘V。</div></div></div>
+
+  <h3>4 沒貼上，12 秒；對方讀了剪貼簿就改成「已貼上」</h3>
+  <div class="hud"><div class="ic warn">▲</div><div class="tx"><div class="tt">沒貼上，請按 ⌘V</div><div class="bd">文字已在剪貼簿。先點一下要輸入的位置，再按 ⌘V。</div></div><div class="act"><span class="btn">改這句</span></div></div>
+
+  <h3>5 沒有輔助使用權限，15 秒（圖示用鎖頭）</h3>
+  <div class="hud"><div class="ic warn"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M3.5 7V4.5a3 3 0 0 1 6 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="6.5" width="11" height="8" rx="1.8" fill="currentColor"/></svg></div><div class="tx"><div class="tt">沒貼上，請按 ⌘V</div><div class="bd">文字已在剪貼簿。允許「輔助使用」後就會自動貼上。</div></div><div class="act"><span class="btn">打開設定</span></div></div>
+
+  <h3>6 選單下半部（粗體是改過的項目，列數不變）</h3>
+  <div class="menu">
+    <div class="mi"><span>最近（點一下複製）</span><span>›</span></div>
+    <div class="mi new"><span>改上一句…</span><span>⌃⌥⌘E</span></div>
+    <div class="mi new"><span>已記住的更正…</span><span></span></div>
+    <div class="sep"></div>
+    <div class="mi"><span>設定…</span><span>⌘,</span></div>
+    <div class="mi"><span>檢查權限…</span><span></span></div>
+    <div class="mi"><span>檢查更新…</span><span></span></div>
+    <div class="mi new"><span>匯出診斷資料…</span><span></span></div>
+    <div class="sep"></div>
+    <div class="mi"><span>結束 Hear Me</span><span>⌘Q</span></div>
+  </div>
+
+  <h3>6a 上次異常結束時，選單最上面（下方的匯出項目同時隱藏）</h3>
+  <div class="menu">
+    <div class="mi new"><span>上次沒有正常結束，匯出診斷資料…</span><span></span></div>
+    <div class="sep"></div>
+    <div class="mi dim"><span>Hear Me：待命</span><span></span></div>
+  </div>
+</template>
+
+<script>
+  const tpl = document.getElementById('t');
+  for (const [cls, name] of [['light', '淺色'], ['dark', '深色']]) {
+    const s = document.createElement('section');
+    s.className = 'theme ' + cls;
+    const h = document.createElement('h2');
+    h.textContent = name;
+    s.append(h, tpl.content.cloneNode(true));
+    document.getElementById('themes').append(s);
+  }
+</script>
+</body>
+</html>

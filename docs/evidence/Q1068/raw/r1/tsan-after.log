@@ -1,0 +1,52 @@
+# evidence-run Q1068
+$ nice swift build --sanitize=thread --scratch-path .build-tsan 2>&1 | tail -2 && .build-tsan/debug/HearMe --stress-live /private/tmp/claude-501/s/312611546216/scratchpad/live.wav --rounds 12 2>&1
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 53aeff4e9142c09ba6074c3b260653806cdbaced (q1068-impl, dirty)   start: 2026-12-23T12:28:12+08:00
+[12 / 14] HearMe-product
+Build complete! (2.72秒)
+round 1 ok
+round 2 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 3 ok
+round 4 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 5 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 6 ok
+round 7 ok
+round 8 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 9 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 10 ok
+round 11 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 12 ok
+==================
+WARNING: ThreadSanitizer: data race (pid=74096)
+  Write of size 1 at 0x000109302e50 by thread T10:
+    #0 $defer #1 () in closure #1 in static CLI.run(_:) Main.swift:98 (HearMe:arm64+0x10009900c)
+    #1 closure #1 in static CLI.run(_:) Main.swift (HearMe:arm64+0x10007d550)
+    #2 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Previous read of size 1 at 0x000109302e50 by main thread:
+    #0 static CLI.run(_:) Main.swift:203 (HearMe:arm64+0x1000719fc)
+    #1 static HearMeMain.main() Main.swift:29 (HearMe:arm64+0x10006ffec)
+    #2 static HearMeMain.$main() /<compiler-generated> (HearMe:arm64+0x100071c50)
+    #3 main Main.swift (HearMe:arm64+0x10009a58c)
+
+  Location is heap block of size 17 at 0x000109302e40 allocated by main thread:
+    #0 malloc <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67d68)
+    #1 _malloc_type_malloc_outlined <null> (libsystem_malloc.dylib:arm64e+0x1eed4)
+    #2 static HearMeMain.main() Main.swift:29 (HearMe:arm64+0x10006ffec)
+    #3 static HearMeMain.$main() /<compiler-generated> (HearMe:arm64+0x100071c50)
+    #4 main Main.swift (HearMe:arm64+0x10009a58c)
+
+  Thread T10 (tid=256717043, running) is a GCD worker thread
+
+SUMMARY: ThreadSanitizer: data race Main.swift:98 in $defer #1 () in closure #1 in static CLI.run(_:)
+==================
+ThreadSanitizer: reported 1 warnings
+bash: 第 1 列：74096 Abort trap: 6              .build-tsan/debug/HearMe --stress-live /private/tmp/claude-501/s/312611546216/scratchpad/live.wav --rounds 12 2>&1
+
+# end: 2026-12-23T12:28:24+08:00  duration: 12.1s
+exit 134

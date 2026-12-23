@@ -1,0 +1,60 @@
+# evidence-run Q1068
+$ bash /private/tmp/claude-501/s/581821684159/scratchpad/cases.sh .build/debug/HearMe
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 2d6c9d7b29a1c54444f5ae67b4e715630c5aea9a (q1068-impl, clean)   start: 2026-12-23T13:16:50+08:00
+clips in /private/tmp/claude-501/s/581821684159/scratchpad/clips
+
+$ HearMe --transcribe /private/tmp/claude-501/s/581821684159/scratchpad/clips/zh-correction.wav --polish --app 備忘錄
+transcript (zh_TW, 1.61s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+polished (on-device model, 8.47s, tone=general, lang=same):
+我明天下午四點要跟客戶開會，你幫我記一下。
+
+$ HearMe --polish-text 嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下
+raw:
+嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下
+polished (on-device model, 1.48s, tone=general, lang=same):
+我明天下午四點要跟客戶開會，你幫我記一下。
+
+$ HearMe --transcribe /private/tmp/claude-501/s/581821684159/scratchpad/clips/zh-list.wav --polish --app Slack --tone casual --dict release notes
+transcript (zh_TW, 0.91s):
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 realeasenotes。
+after rules:
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 release notes。
+polished (on-device model, 1.51s, tone=casual, lang=same):
+這次發版要做三件事：
+1. 更新登入頁
+2. 修掉閃退的問題
+3. 寫 release notes
+
+$ HearMe --transcribe /private/tmp/claude-501/s/581821684159/scratchpad/clips/zh-dict.wav --dict IronNote,拆招,匯出 --polish --tone formal --app 郵件
+transcript (zh_TW, 0.48s):
+請幫我把 Irannote的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+after rules:
+請幫我把 IronNote 的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+polished (on-device model, 2.41s, tone=formal, lang=same):
+請協助將 IronNote 的訓練紀錄繪出，並傳至拆招 的測試伺服器。
+
+$ HearMe --transcribe /private/tmp/claude-501/s/581821684159/scratchpad/clips/en-filler.wav --locale en_US --polish --app Mail --tone formal
+transcript (en_US, 1.43s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+polished (on-device model, 1.83s, tone=formal, lang=same):
+I think we should ship the login page first and then fix the crash.
+
+$ HearMe --transcribe /private/tmp/claude-501/s/581821684159/scratchpad/clips/zh-correction.wav --polish --lang english
+transcript (zh_TW, 1.00s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+polished (on-device model, 2.36s, tone=general, lang=english):
+I have a meeting with the client at four tomorrow afternoon. Please make a note of it.
+
+$ HearMe --polish-text 欸 這首歌的背景是什麼
+raw:
+欸 這首歌的背景是什麼
+polished (on-device model, 1.36s, tone=general, lang=same):
+這首歌的背景是什麼？
+
+# end: 2026-12-23T13:17:37+08:00  duration: 46.6s
+exit 0

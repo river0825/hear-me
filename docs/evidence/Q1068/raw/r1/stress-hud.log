@@ -1,0 +1,7 @@
+# evidence-run Q1068
+$ .build/debug/HearMe --stress-hud 200
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 53aeff4e9142c09ba6074c3b260653806cdbaced (q1068-impl, dirty)   start: 2026-12-23T12:28:24+08:00
+hud rounds 200 ok
+
+# end: 2026-12-23T12:28:26+08:00  duration: 1.3s
+exit 0

@@ -1,0 +1,36 @@
+# evidence-run Q1068
+$ .build-tsan/debug/HearMe --stress-live /private/tmp/claude-501/s/312611546216/scratchpad/live.wav --rounds 20
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 53aeff4e9142c09ba6074c3b260653806cdbaced (q1068-impl, dirty)   start: 2026-12-23T12:29:18+08:00
+round 1 ok
+round 2 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 3 ok
+round 4 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 5 ok
+round 6 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 7 ok
+round 8 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 9 ok
+round 10 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 11 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 12 ok
+round 13 ok
+round 14 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 15 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 16 ok
+round 17 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 18 ok
+round 19 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 20 ok
+
+# end: 2026-12-23T12:29:22+08:00  duration: 4.6s
+exit 0

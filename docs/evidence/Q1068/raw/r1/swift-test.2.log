@@ -1,0 +1,238 @@
+# evidence-run Q1068
+$ swift test
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 2fe56558143cb7bdfc25227f55c150a0b9f7a625 (q1068-impl, dirty)   start: 2026-12-23T12:42:24+08:00
+Building for debugging...
+[Computing dependencies]
+[1 / 12] HearMeTests-product
+[1 / 13]
+[2 / 10] HearMe
+[10 / 18] HearMe
+[11 / 19] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/Sources/HearMe/App/AppDelegate.swift:445:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m441 |[0;0m         updateStatus = "準備中…"
+[0;36m442 |[0;0m         rebuildMenu()
+[0;36m443 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m444 |[0;0m             do {
+[0;36m445 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m446 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m447 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/Sources/HearMe/Core/Pipeline.swift:113:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+ [0;36m98 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+ [0;36m99 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m100 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m101 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m102 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m111 |[0;0m                 let t = Transcriber()
+[0;36m112 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m113 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m114 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m115 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/Sources/HearMe/Core/Pipeline.swift:162:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m160 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m161 |[0;0m             if !startFinished {
+[0;36m162 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m163 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m164 |[0;0m             }
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/Sources/HearMe/Core/Pipeline.swift:236:113: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m157 |[0;0m         state = .polishing
+[0;36m158 |[0;0m         RunMarker.stage("polishing")
+[0;36m159 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m160 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m161 |[0;0m             if !startFinished {
+    [0;36m:[0;0m
+[0;36m234 |[0;0m             }
+[0;36m235 |[0;0m             RunMarker.stage("pasting")
+[0;36m236 |[0;0m             let outcome = await TextInjector.paste(output, restoreClipboard: settings.restoreClipboard) { [weak self] in
+    [0;36m|[0;0m                                                                                                                 |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                                                                 `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m237 |[0;0m                 guard let self, self.session == mine else { return }
+[0;36m238 |[0;0m                 self.pastedLate(output)
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[17 / 25] HearMe
+[20 / 25] HearMeTests-product
+[26 / 31] HearMeTests-product
+[29 / 32] HearMeTests-product
+[31 / 35] HearMeTests-product
+[32 / 35] HearMeTests-product
+Build complete! (9.71秒)
+Test Suite 'All tests' started at 2026-12-23 12:42:40.401.
+Test Suite 'HearMeTests.xctest' started at 2026-12-23 12:42:40.405.
+Test Suite 'CorrectionTests' started at 2026-12-23 12:42:40.405.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' started.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' passed (0.005 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' passed (0.001 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' passed (0.001 seconds).
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' started.
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' passed (0.004 seconds).
+Test Suite 'CorrectionTests' passed at 2026-12-23 12:42:40.417.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'DevVocabularyTests' started at 2026-12-23 12:42:40.417.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' passed (0.002 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' passed (0.005 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' passed (0.000 seconds).
+Test Suite 'DevVocabularyTests' passed at 2026-12-23 12:42:40.433.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'DiagnosticsTests' started at 2026-12-23 12:42:40.433.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' passed (0.006 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' passed (0.012 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' passed (0.012 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' passed (0.008 seconds).
+Test Suite 'DiagnosticsTests' passed at 2026-12-23 12:42:40.475.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.041 (0.042) seconds
+Test Suite 'FixLastTests' started at 2026-12-23 12:42:40.475.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' passed (0.010 seconds).
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' passed (0.002 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' passed (0.009 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' passed (0.008 seconds).
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' started.
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' started.
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' started.
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' passed (0.005 seconds).
+Test Suite 'FixLastTests' passed at 2026-12-23 12:42:40.510.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.034 (0.035) seconds
+Test Suite 'HistoryTests' started at 2026-12-23 12:42:40.510.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' started.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' passed (0.002 seconds).
+Test Suite 'HistoryTests' passed at 2026-12-23 12:42:40.512.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'LanguagePickTests' started at 2026-12-23 12:42:40.512.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' started.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' passed (0.003 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' started.
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' passed (0.000 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' started.
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' passed (0.000 seconds).
+Test Suite 'LanguagePickTests' passed at 2026-12-23 12:42:40.516.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'PolishGuardTests' started at 2026-12-23 12:42:40.516.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' started.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' started.
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' passed (0.000 seconds).
+Test Suite 'PolishGuardTests' passed at 2026-12-23 12:42:40.516.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'PolisherPromptTests' started at 2026-12-23 12:42:40.516.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' started.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' passed (0.000 seconds).
+Test Suite 'PolisherPromptTests' passed at 2026-12-23 12:42:40.517.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PushToTalkTests' started at 2026-12-23 12:42:40.517.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' started.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' started.
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' started.
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' started.
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' passed (0.000 seconds).
+Test Suite 'PushToTalkTests' passed at 2026-12-23 12:42:40.517.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'TaiwanTextTests' started at 2026-12-23 12:42:40.517.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' passed (0.002 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' passed (0.006 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' passed (0.002 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' passed (0.000 seconds).
+Test Suite 'TaiwanTextTests' passed at 2026-12-23 12:42:40.530.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'TextRulesTests' started at 2026-12-23 12:42:40.530.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' started.
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' passed (0.003 seconds).
+Test Suite 'TextRulesTests' passed at 2026-12-23 12:42:40.537.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'ToneResolverTests' started at 2026-12-23 12:42:40.537.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' started.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' started.
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' started.
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' passed (0.000 seconds).
+Test Suite 'ToneResolverTests' passed at 2026-12-23 12:42:40.538.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'UpdaterSignatureTests' started at 2026-12-23 12:42:40.538.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' started.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' passed (0.005 seconds).
+Test Suite 'UpdaterSignatureTests' passed at 2026-12-23 12:42:40.543.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'UpdaterTests' started at 2026-12-23 12:42:40.543.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' started.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' passed (0.001 seconds).
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' started.
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' passed (0.000 seconds).
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' started.
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' passed (0.000 seconds).
+Test Suite 'UpdaterTests' passed at 2026-12-23 12:42:40.545.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HearMeTests.xctest' passed at 2026-12-23 12:42:40.545.
+	 Executed 54 tests, with 0 failures (0 unexpected) in 0.133 (0.139) seconds
+Test Suite 'All tests' passed at 2026-12-23 12:42:40.545.
+	 Executed 54 tests, with 0 failures (0 unexpected) in 0.133 (0.143) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+
+# end: 2026-12-23T12:42:40+08:00  duration: 16.7s
+exit 0

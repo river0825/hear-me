@@ -1,0 +1,113 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=86235)
+  Read of size 8 at 0x00010d304bd0 by thread T1:
+    #0 Transcriber.finish() Transcriber.swift:160 (HearMe:arm64+0x10011c558)
+    #1 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Previous write of size 8 at 0x00010d304bd0 by thread T5:
+    #0 Transcriber.feed(_:at:) Transcriber.swift:149 (HearMe:arm64+0x10011a5a8)
+    #1 closure #2 in static Stress.live(_:rounds:locale:secondary:) Stress.swift:21 (HearMe:arm64+0x10008c52c)
+    #2 partial apply for closure #2 in static Stress.live(_:rounds:locale:secondary:) /<compiler-generated> (HearMe:arm64+0x10008c5e0)
+    #3 thunk for @escaping @callee_guaranteed @Sendable () -> () /<compiler-generated> (HearMe:arm64+0x10000b07c)
+    #4 __NSThread__start__ <null> (Foundation:arm64e+0x53c94)
+
+  Location is heap block of size 72 at 0x00010d304ba0 allocated by thread T1:
+    #0 malloc <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67d68)
+    #1 _malloc_type_malloc_outlined <null> (libsystem_malloc.dylib:arm64e+0x1eed4)
+    #2 static Stress.live(_:rounds:locale:secondary:) Stress.swift:18 (HearMe:arm64+0x100088a98)
+    #3 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Thread T1 (tid=256265675, running) is a GCD worker thread
+
+  Thread T5 (tid=256265694, running) created by thread T1 at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33bac)
+    #1 -[NSThread startAndReturnError:] <null> (Foundation:arm64e+0x211914)
+    #2 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+SUMMARY: ThreadSanitizer: data race Transcriber.swift:160 in Transcriber.finish()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=86235)
+  Read of size 8 at 0x00010cf07418 by thread T1:
+    #0 Transcriber.Track.text.getter Transcriber.swift:31 (HearMe:arm64+0x10010ba78)
+    #1 Transcriber.currentText.getter Transcriber.swift:47 (HearMe:arm64+0x10010d65c)
+    #2 Transcriber.finish() Transcriber.swift:160 (HearMe:arm64+0x10011c620)
+    #3 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Previous write of size 8 at 0x00010cf07418 by thread T8:
+    #0 closure #1 in Transcriber.start(localeId:secondaryLocaleId:contextualStrings:progressive:) Transcriber.swift:124 (HearMe:arm64+0x1001183a4)
+    #1 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Location is heap block of size 96 at 0x00010cf073e0 allocated by thread T3:
+    #0 malloc <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67d68)
+    #1 _malloc_type_malloc_outlined <null> (libsystem_malloc.dylib:arm64e+0x1eed4)
+    #2 Transcriber.start(localeId:secondaryLocaleId:contextualStrings:progressive:) Transcriber.swift:94 (HearMe:arm64+0x1001129c8)
+    #3 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Thread T1 (tid=256265675, running) is a GCD worker thread
+
+  Thread T8 (tid=256265711, running) is a GCD worker thread
+
+  Thread T3 (tid=256265681, running) is a GCD worker thread
+
+SUMMARY: ThreadSanitizer: data race Transcriber.swift:31 in Transcriber.Track.text.getter
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=86235)
+  Read of size 8 at 0x00010cf07420 by thread T1:
+    #0 Transcriber.Track.text.getter Transcriber.swift:31 (HearMe:arm64+0x10010ba88)
+    #1 Transcriber.currentText.getter Transcriber.swift:47 (HearMe:arm64+0x10010d65c)
+    #2 Transcriber.finish() Transcriber.swift:160 (HearMe:arm64+0x10011c620)
+    #3 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Previous write of size 8 at 0x00010cf07420 by thread T8:
+    #0 closure #1 in Transcriber.start(localeId:secondaryLocaleId:contextualStrings:progressive:) Transcriber.swift:124 (HearMe:arm64+0x1001183b8)
+    #1 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Location is heap block of size 96 at 0x00010cf073e0 allocated by thread T3:
+    #0 malloc <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67d68)
+    #1 _malloc_type_malloc_outlined <null> (libsystem_malloc.dylib:arm64e+0x1eed4)
+    #2 Transcriber.start(localeId:secondaryLocaleId:contextualStrings:progressive:) Transcriber.swift:94 (HearMe:arm64+0x1001129c8)
+    #3 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Thread T1 (tid=256265675, running) is a GCD worker thread
+
+  Thread T8 (tid=256265711, running) is a GCD worker thread
+
+  Thread T3 (tid=256265681, running) is a GCD worker thread
+
+SUMMARY: ThreadSanitizer: data race Transcriber.swift:31 in Transcriber.Track.text.getter
+==================
+round 1 ok
+round 2 ok
+[hearme] [en_US] results stream ended: CancellationError()
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 3 ok
+[hearme] [en_US] results stream ended: CancellationError()
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 4 ok
+==================
+WARNING: ThreadSanitizer: data race (pid=86235)
+  Write of size 1 at 0x00010bf02e50 by thread T4:
+    #0 $defer #1 () in closure #1 in static CLI.run(_:) Main.swift:91 (HearMe:arm64+0x10006cc98)
+    #1 closure #1 in static CLI.run(_:) Main.swift (HearMe:arm64+0x10005120c)
+    #2 swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef) <null> (libswift_Concurrency.dylib:arm64e+0x2c4c)
+
+  Previous read of size 1 at 0x00010bf02e50 by main thread:
+    #0 static CLI.run(_:) Main.swift:196 (HearMe:arm64+0x10004464c)
+    #1 static HearMeMain.main() Main.swift:24 (HearMe:arm64+0x100041d14)
+    #2 static HearMeMain.$main() /<compiler-generated> (HearMe:arm64+0x1000448a0)
+    #3 main Main.swift (HearMe:arm64+0x10006e218)
+
+  Location is heap block of size 17 at 0x00010bf02e40 allocated by main thread:
+    #0 malloc <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67d68)
+    #1 _malloc_type_malloc_outlined <null> (libsystem_malloc.dylib:arm64e+0x1eed4)
+    #2 static HearMeMain.main() Main.swift:24 (HearMe:arm64+0x100041d14)
+    #3 static HearMeMain.$main() /<compiler-generated> (HearMe:arm64+0x1000448a0)
+    #4 main Main.swift (HearMe:arm64+0x10006e218)
+
+  Thread T4 (tid=256265692, running) is a GCD worker thread
+
+SUMMARY: ThreadSanitizer: data race Main.swift:91 in $defer #1 () in closure #1 in static CLI.run(_:)
+==================
+ThreadSanitizer: reported 4 warnings
