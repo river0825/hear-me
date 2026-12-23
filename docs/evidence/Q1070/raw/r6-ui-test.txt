@@ -1,0 +1,97 @@
+2026-12-23 16:46:07.229 HearMe[44815:262011876] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+ok   no history: HUD says so
+ok   ⌃⌥⌘E registered
+ok   HUD takes clicks while it has a button
+ok   HUD does not take the keyboard
+ok   click beside the button puts the HUD away
+ok   first click on 改這句 opens the panel
+skip panel has the keyboard: the screen is locked
+ok   HUD is gone
+ok   Hear Me did not become the active app
+ok   shows the pasted sentence, not the command
+ok   cursor at the end
+ok   Enter without a change keeps the panel
+ok   Enter/Esc while composing are left to the input method
+ok   composing: says what Enter does, buttons off
+ok   dictation is refused while composing
+ok   composing given up: back to the first hint
+ok   preview offers 界麵→介面
+ok   dictation is refused while editing
+ok   Tab moves to the checkbox
+ok   ⇧Tab moves back to the text
+ok   Enter remembers and closes
+ok   a new sentence is fixed
+ok   reopened after 記住: the fix is in the sentence
+note posting ⌃⌥⌘E to this process only does not reach Carbon; calling the handler
+ok   shortcut opens the panel
+ok   undoing it offers to forget
+ok   Space unticks (Optional(0) 複製整句 FocusCheckbox); only 複製整句 is left
+ok   forgotten
+ok   Esc closes
+ok   Esc closes with the focus on a checkbox
+ok   Esc closes with the focus on a button
+ok   Enter on 關閉 closes without remembering
+ok   two Tabs reach 記住並複製整句
+ok   Enter on 記住並複製整句 also copies
+ok   unpasted: the hint says it goes to the clipboard
+ok   unpasted: 先點一下要輸入的位置，再按 ⌘V。
+ok   reopened: the first fix is still there
+ok   reopened: does not claim it was or was not pasted
+ok   reopened: Enter copies both fixes
+ok   他→她 is only copied
+ok   他→她 taught nothing
+ok   dictation closes an untouched panel
+ok   losing the keyboard closes an untouched panel
+ok   a changed panel stays
+ok   long text scrolls inside the panel
+ok   ⌘A ⌘X empties the text
+ok   ⌘Z brings it back: 20
+ok   ⌘Enter copies the sentence
+ok   paste into a text field: pasted
+ok   clipboard restored
+ok   nothing takes the text: notRead
+ok   the user's own ⌘V works and is noticed
+ok   unpasted text stays on the clipboard
+ok   not pasted: a click puts the HUD away
+ok   panel says 還沒貼上
+ok   ⌘V inside the panel is not the user's paste
+ok   not pasted: a click puts the HUD away
+ok   the user pastes it after that
+ok   panel does not say 還沒貼上
+ok   after deleting a word the hint says to go on typing
+ok   after the update Terminal uses the prompt tone
+ok   改回原來的方式 puts every app back
+ok   says so: 改回更新前的方式了
+ok   the note is not shown again
+ok   改這句 opens with the pasted text
+ok   changing a title teaches nothing
+ok   a translation teaches nothing
+ok   a question opens the window at once
+ok   Hear Me is still not the active app
+ok   no answer: offers another try
+ok   再試一次 answers
+ok   the answer is in the history, the selection is not
+ok   複製回答 copies the answer only
+ok   ⌘C without a selection copies everything
+ok   Enter copies too
+ok   Esc closes
+ok   changed code is shown at once and not asked again
+ok   複製改好的內容 copies and stays open
+ok   an edit only opens the window; the text is untouched
+ok   Esc: the text stays
+ok   Enter closes the window and asks for the replacement once
+ok   換掉原文 replaces only the selection: 前面。改好的後面。
+ok   and the clipboard comes back
+ok   ⌘Z brings the original back
+ok   a whole line keeps its line break
+ok   something else is selected by now: nothing is replaced, the result is on the clipboard
+ok   換掉原文 works with the mouse
+ok   in a terminal there is only copying
+ok   and Enter copies
+ok   does not take the keyboard from someone typing
+ok   nor when the answer arrives
+ok   a long answer scrolls
+ok   a new dictation closes it
+ok   closed while thinking: stays closed
+ok   export has events and no dictated text
+ui-test: all passed

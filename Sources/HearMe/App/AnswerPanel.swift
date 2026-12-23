@@ -129,7 +129,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         actionButton.isEnabled = !loading
         switch new {
         case .loading: status.stringValue = "正在這台電腦上想答案，通常要 4–8 秒。"
-        case .answered(let t): text = t
+        case .answered(let t): text = withoutLastBreak(t)
         case .failed(.noAnswer):
             status.stringValue = "這次沒有答出來\n換個問法，或只選出錯的那幾行。"
             actionButton.title = "再試一次"
@@ -159,10 +159,13 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// A copied line break would run a command that is pasted into a terminal.
+    private func withoutLastBreak(_ s: String) -> String { s.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression) }
+
     @objc func act() {
         switch phase {
         case .answered(let text):
-            TextInjector.leaveOnClipboard(text)
+            TextInjector.leaveOnClipboard(withoutLastBreak(text))
             actionButton.title = "已複製"
             announce("已複製")
             copied?.invalidate()

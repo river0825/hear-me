@@ -1,0 +1,13 @@
+=== [npm run lint~] <- 改成跑測試 (app com.google.Chrome)
+intent: edit
+original kept: shown with 換掉原文
+result (0.43s):
+npm run test
+=== [    return w * h] <- 改成回傳兩倍 (app com.google.Chrome)
+intent: edit
+error: May contain unsafe content
+=== [第一段寫的是今天的天氣很好我們去公園。~] <- 加上標點 (app com.google.Chrome)
+intent: edit
+original kept: shown with 換掉原文
+result (0.53s):
+今天的天氣很好，我們去公園。

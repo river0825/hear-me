@@ -1,0 +1,42 @@
+=== [各位住戶大家好，因為最近垃圾分類的狀況不太理想，所以管委會想要跟大家提醒一下，紙類跟塑膠請務必要分開來放，謝謝大家的配合。] <- 改短一點 
+intent: edit
+original kept: shown with 換掉原文
+result (0.94s):
+各位住戶，最近垃圾分類不太理想，請紙類與塑膠務必分開丟，謝謝配合。
+=== [各位住戶大家好，因為最近垃圾分類的狀況不太理想，所以管委會想要跟大家提醒一下，紙類跟塑膠請務必要分開來放，謝謝大家的配合。] <- 改成條列 
+intent: edit
+original kept: shown with 換掉原文
+result (0.76s):
+- 紙類跟塑膠務必要分開來放  
+- 謝謝大家的配合
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 把三天改成五天 
+intent: edit
+original kept: shown with 換掉原文
+result (0.77s):
+社區游泳池下週二開始換水，預計五天，換水期間淋浴間照常開放。
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 翻成英文 
+intent: edit
+original kept: shown with 換掉原文
+result (1.32s):
+The community swimming pool will start changing water next Tuesday, with a three-day period expected. Shower rooms will remain open during the water change.
+=== [Thanks for coming to the workshop on Saturday. We will send the slides next week.] <- 改正式一點 
+intent: edit
+original kept: shown with 換掉原文
+result (1.51s):
+Thank you for attending the workshop on Saturday. We will send the slides next week.
+=== [Thanks for coming to the workshop on Saturday. We will send the slides next week.] <- 把 Saturday 改成 Sunday 
+intent: edit
+original kept: shown with 換掉原文
+result (0.61s):
+Thanks for coming to the workshop on Sunday. We will send the slides next week.
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 語氣親切一點 
+intent: edit
+original kept: shown with 換掉原文
+result (0.89s):
+社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放，大家放心使用。
+=== [明天下午兩點開會。] <- 改短一點 
+intent: edit
+error: noAnswer
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 改成跟原本一樣 
+intent: edit
+error: noAnswer

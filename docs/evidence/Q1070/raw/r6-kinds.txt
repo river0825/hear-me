@@ -1,0 +1,15 @@
+=== 把購物車的總價改成含稅。不要動折扣的算法。最後拿三張舊訂單算一次，看金額對不對。
+[aiPrompt] prompt (on-device model, 1.30s, lang=same, untranslated=0): 目標：把購物車的總價改成含稅。 | 限制：不要動折扣的算法。 | 驗收：最後拿三張舊訂單算一次，看金額對不對。 
+[aiPrompt] prompt (on-device model, 0.94s, lang=same, untranslated=0): 目標：把購物車的總價改成含稅。 | 限制：不要動折扣的算法。 | 驗收：最後拿三張舊訂單算一次，看金額對不對。 
+=== 幫我把日期的格式統一成年月日。資料庫裡的不要改。改完打開報表看日期對不對。
+[aiPrompt] prompt (on-device model, 1.01s, lang=same, untranslated=0): 目標：幫我把日期的格式統一成年月日。 | 限制：資料庫裡的不要改。 | 驗收：改完打開報表看日期對不對。 
+[aiPrompt] prompt (on-device model, 0.96s, lang=same, untranslated=0): 目標：幫我把日期的格式統一成年月日。 | 限制：資料庫裡的不要改。 | 驗收：改完打開報表看日期對不對。 
+=== 幫我加一個批次上傳的按鈕。一次最多二十個檔案。最後上傳二十個大檔案看會不會當掉。
+[aiPrompt] prompt (on-device model, 1.49s, lang=same, untranslated=0): 目標：幫我加一個批次上傳的按鈕。一次最多二十個檔案。 | 驗收：最後上傳二十個大檔案看會不會當掉。 
+[aiPrompt] prompt (on-device model, 1.53s, lang=same, untranslated=0): 目標：幫我加一個批次上傳的按鈕。一次最多二十個檔案。 | 驗收：最後上傳二十個大檔案看會不會當掉。 
+=== 把搜尋改成打完字才送出。不要改搜尋的介面。做完連續打十個字，看會不會變慢。
+[aiPrompt] prompt (on-device model, 0.97s, lang=same, untranslated=0): 目標：把搜尋改成打完字才送出。 | 限制：不要改搜尋的介面。 | 驗收：做完連續打十個字，看會不會變慢。 
+[aiPrompt] prompt (on-device model, 0.95s, lang=same, untranslated=0): 目標：把搜尋改成打完字才送出。 | 限制：不要改搜尋的介面。 | 驗收：做完連續打十個字，看會不會變慢。 
+=== 幫我把登入改成記住帳號。密碼不能存。最後關掉瀏覽器再打開，看帳號有沒有留著。
+[aiPrompt] prompt (on-device model, 1.51s, lang=same, untranslated=0): 目標：幫我把登入改成記住帳號。 | 限制：密碼不能存。 | 驗收：最後關掉瀏覽器再打開，看帳號有沒有留著。 
+[aiPrompt] prompt (on-device model, 1.52s, lang=same, untranslated=0): 目標：幫我把登入改成記住帳號。 | 限制：密碼不能存。 | 驗收：最後關掉瀏覽器再打開，看帳號有沒有留著。 

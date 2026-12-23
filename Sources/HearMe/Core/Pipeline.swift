@@ -85,7 +85,7 @@ struct Question: Equatable {
     /// Text on a terminal screen cannot be replaced; pasting would land at the prompt.
     var canReplace: Bool { rewritten != nil && !Settings.isTerminal(app) }
     func isStillSelected(_ now: String?) -> Bool {
-        now?.trimmingCharacters(in: .whitespacesAndNewlines) == selected.trimmingCharacters(in: .whitespacesAndNewlines)
+        now == selected     // exactly: the line break of a whole line is put back with the change
     }
 }
 
@@ -435,7 +435,8 @@ final class Pipeline: ObservableObject {
     }
 
     /// Test/evidence hook: put the pipeline in a given state without any audio.
-    func debugSet(state: PipelineState, finalText: String, volatileText: String, report: PasteReport = PasteReport()) {
+    func debugSet(state: PipelineState, finalText: String, volatileText: String, report: PasteReport = PasteReport(), mode: DictationMode = .dictate) {
+        self.mode = mode
         self.report = report
         self.finalText = finalText
         self.volatileText = volatileText

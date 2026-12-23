@@ -1,0 +1,6 @@
+=== [明天的會議改到下午三點開始，請大家先看附件。~] <- 改短一點
+intent:.edit~original.kept:.shown.with.換掉原文~result.(1.80s):~明天的會議改到下午三點，請先看附件。~
+=== [    total = price * count~    return total~] <- 把 total 改名叫 amount
+intent:.edit~original.kept:.shown.with.換掉原文~result.(0.52s):~amount.=.price.*.count~return.amount~
+=== [~npm run lint~~] <- 改成跑測試
+intent:.edit~original.kept:.shown.with.換掉原文~result.(0.48s):~npm.run.test~

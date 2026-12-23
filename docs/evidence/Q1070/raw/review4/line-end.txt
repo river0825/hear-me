@@ -1,0 +1,12 @@
+two commands
+  before:   npm run lint⏎npm run build⏎
+  selected: [npm run lint⏎]
+  after:    npm run testnpm run build⏎
+two paragraphs
+  before:   明天的會議改到下午三點開始。⏎請大家先看附件。⏎
+  selected: [明天的會議改到下午三點開始。⏎]
+  after:    會議改到明天下午三點。請大家先看附件。⏎
+indented Python
+  before:   def area(w, h):⏎    r = w * h⏎    return r⏎
+  selected: [    r = w * h⏎]
+  after:    def area(w, h):⏎r = 2 * w * h    return r⏎

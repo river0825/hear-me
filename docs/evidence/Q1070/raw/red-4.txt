@@ -1,0 +1,239 @@
+load 25, start 16:44:49
+Building for debugging...
+[1 / 1]
+[3 / 14] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Explainer.swift:123:118: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m121 |[0;0m             do {
+[0;36m122 |[0;0m                 let r = try await LanguageModelSession(instructions: instructions)
+[0;36m123 |[0;0m                     .respond(to: "選取的文字：\n<<<\n\(selected)\n>>>\n\n使用者問：\(question)", options: GenerationOptions(sampling: .greedy))
+    [0;36m|[0;0m                                                                                                |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                                                                                `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+[0;36m124 |[0;0m                 return .success(r.content)
+[0;36m125 |[0;0m             } catch LanguageModelSession.GenerationError.exceededContextWindowSize { return .failure(Failure.tooLong) }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[7 / 18] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Explainer.swift:123:118: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m121 |[0;0m             do {
+[0;36m122 |[0;0m                 let r = try await LanguageModelSession(instructions: instructions)
+[0;36m123 |[0;0m                     .respond(to: "選取的文字：\n<<<\n\(selected)\n>>>\n\n使用者問：\(question)", options: GenerationOptions(sampling: .greedy))
+    [0;36m|[0;0m                                                                                                |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                                                                                `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+[0;36m124 |[0;0m                 return .success(r.content)
+[0;36m125 |[0;0m             } catch LanguageModelSession.GenerationError.exceededContextWindowSize { return .failure(Failure.tooLong) }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[21 / 32] HearMe
+[21 / 32] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:182:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m167 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+[0;36m168 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m169 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m170 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m171 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m180 |[0;0m                 let t = Transcriber()
+[0;36m181 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m182 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m183 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m184 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:232:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m230 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m231 |[0;0m             if !startFinished {
+[0;36m232 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m233 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m234 |[0;0m             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[26 / 37] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:182:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m167 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+[0;36m168 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m169 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m170 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m171 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m180 |[0;0m                 let t = Transcriber()
+[0;36m181 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m182 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m183 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m184 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:232:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m230 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m231 |[0;0m             if !startFinished {
+[0;36m232 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m233 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m234 |[0;0m             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/App/AppDelegate.swift:474:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m470 |[0;0m         updateStatus = "準備中…"
+[0;36m471 |[0;0m         rebuildMenu()
+[0;36m472 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m473 |[0;0m             do {
+[0;36m474 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m475 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m476 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/App/AppDelegate.swift:474:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m470 |[0;0m         updateStatus = "準備中…"
+[0;36m471 |[0;0m         rebuildMenu()
+[0;36m472 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m473 |[0;0m             do {
+[0;36m474 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m475 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m476 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[26 / 37] HearMe-product
+[30 / 37] HearMe
+[30 / 39] HearMe-product
+[34 / 39] HearMeTests-product
+[37 / 42] HearMeTests-product
+[42 / 45] HearMeTests-product
+[44 / 48] HearMeTests-product
+Build complete! (4.86秒)
+Test Suite 'Selected tests' started at 2026-12-23 16:44:56.675.
+Test Suite 'HearMeTests.xctest' started at 2026-12-23 16:44:56.676.
+Test Suite 'PromptTextTests' started at 2026-12-23 16:44:56.677.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' passed (0.008 seconds).
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' started.
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:250: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertEqual failed: ("npm run test") is not equal to ("npm run test
+")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:251: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertEqual failed: ("r = 2 * w * h") is not equal to ("    r = 2 * w * h
+")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:252: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertEqual failed: ("if b {
+  x()
+}") is not equal to ("    if b {
+      x()
+    }
+
+")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:254: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertEqual failed: ("a
+
+b") is not equal to ("
+	a
+
+	b")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:255: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertEqual failed: ("    if a {
+      x()
+    }
+") is not equal to ("if a {
+  x()
+}
+")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:256: error: -[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges] : XCTAssertFalse failed - the line break would be added twice
+Test Case '-[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges]' failed (1.911 seconds).
+Test Case '-[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 最後拿三張舊訂單算一次，看金額對不對。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 改完匯出一次，看日期對不對。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 最後跑一次，看結果對不對。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 最後開十個分頁，看會不會當掉。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 改完連點五下，看會不會當掉。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:242: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.context)") is not equal to ("Optional(HearMe.PromptSection.verify)") - 最後用舊手機打開，看會不會變慢。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:245: error: -[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext] : XCTAssertNotEqual failed: ("Optional(HearMe.PromptSection.context)") is equal to ("Optional(HearMe.PromptSection.context)")
+Test Case '-[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext]' failed (0.005 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' started.
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' passed (0.029 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' started.
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' started.
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLayout]' started.
+Test Case '-[HearMeTests.PromptTextTests testLayout]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' started.
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' started.
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' started.
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' started.
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' started.
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' started.
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' started.
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' started.
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' started.
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' passed (0.000 seconds).
+Test Suite 'PromptTextTests' failed at 2026-12-23 16:44:58.659.
+	 Executed 29 tests, with 13 failures (0 unexpected) in 1.980 (1.983) seconds
+Test Suite 'HearMeTests.xctest' failed at 2026-12-23 16:44:58.659.
+	 Executed 29 tests, with 13 failures (0 unexpected) in 1.980 (1.983) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 16:44:58.659.
+	 Executed 29 tests, with 13 failures (0 unexpected) in 1.980 (1.985) seconds
+Note: Some test targets reported failures:
+  - HearMeTests (XCTest)

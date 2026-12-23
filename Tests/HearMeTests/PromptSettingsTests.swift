@@ -99,7 +99,7 @@ final class PromptSettingsTests: XCTestCase {
         XCTAssertTrue(q("com.microsoft.VSCode").canReplace)
         XCTAssertFalse(q("com.apple.Terminal").canReplace, "text on a terminal screen cannot be replaced")
         XCTAssertFalse(q("com.apple.Notes", nil).canReplace, "an answer is not a replacement")
-        XCTAssertTrue(q(nil).isStillSelected("原本的句子。"))
+        XCTAssertTrue(q(nil).isStillSelected("原本的句子。\n"))
         for now in [nil, "", "別的句子。", "原本的"] { XCTAssertFalse(q(nil).isStillSelected(now)) }
     }
 

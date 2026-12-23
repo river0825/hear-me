@@ -241,7 +241,7 @@ enum Polisher {
     /// "Speak to edit selected text": apply a spoken instruction to the selection.
     static func applyCommand(selected: String, instruction: String, speechLocale: String) async throws -> String {
         guard !Explainer.isTooLong(selected) else { throw Explainer.Failure.tooLong }
-        let zhTW = speechLocale.hasPrefix("zh_TW")
+        let zhTW = speechLocale.hasPrefix("zh_TW"), body = Explainer.unindented(selected).trimmingCharacters(in: .whitespacesAndNewlines)
         let instructions = """
         你是文字編輯助手。使用者選取了一段文字，並用說的下了一個指令（指令是語音辨識的逐字稿，可能有填充詞）。
         照指令處理那段文字：可能是改短、改長、換語氣、翻譯、修文法、改寫、摘要、回覆，或根據那段文字回答問題。
@@ -252,16 +252,16 @@ enum Polisher {
             let response = try await LanguageModelSession(instructions: instructions).respond(to: prompt, options: GenerationOptions(temperature: 0.3))
             return TextRules.postProcess(response.content)
         }
-        let edited = try await run(instructions, "選取的文字：\n\(selected)\n\n指令：\(instruction)")
+        let edited = try await run(instructions, "選取的文字：\n\(body)\n\n指令：\(instruction)")
         // Nothing changed: say so instead of showing the original as the result.
-        if edited == selected.trimmingCharacters(in: .whitespacesAndNewlines) { throw Explainer.Failure.noAnswer }
-        guard !Explainer.hasCode(selected), Explainer.changesLanguage(edited, from: selected, instruction: instruction) else { return edited }
+        if edited.isEmpty || edited == body { throw Explainer.Failure.noAnswer }
+        guard !Explainer.hasCode(selected), Explainer.changesLanguage(edited, from: selected, instruction: instruction) else { return Explainer.fit(edited, to: selected) }
         // Chinese instructions pull the small model into Chinese; English ones keep it in English.
         let again = try await run("""
         You edit text. The user selected an English text and said how to change it, in Chinese or English. Apply that change and output the whole changed text in English. Never translate it into Chinese. Output only the changed text: no introduction, no explanation, no quotes.
-        """, "Selected text:\n\(selected)\n\nChange to make: \(instruction)\n\nThe changed text, in English:")
+        """, "Selected text:\n\(body)\n\nChange to make: \(instruction)\n\nThe changed text, in English:")
         // Pasting a translation nobody asked for is worse than saying that it did not work.
         if Explainer.changesLanguage(again, from: selected, instruction: instruction) { throw Explainer.Failure.noAnswer }
-        return again
+        return Explainer.fit(again, to: selected)
     }
 }

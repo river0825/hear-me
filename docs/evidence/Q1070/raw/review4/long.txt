@@ -1,0 +1,42 @@
+=== 相簿頁往下滑的時候圖片會閃一下應該是每次都重新載入幫我把看過的圖片留在記憶體最多留一百張超過就丟掉最舊的縮圖的尺寸不要改最後用舊手機滑到底看會不會當掉
+[aiPrompt] prompt (on-device model, 2.07s, lang=same, untranslated=0): 目標：相簿頁往下滑的時候圖片會閃一下，應該是每次都重新載入。幫我把看過的圖片留在記憶體，最多留一百張，超過就丟掉，最舊的縮圖的尺寸不要改。 | 背景：最後用舊手機滑到底看會不會當掉。 
+[aiPrompt] prompt (on-device model, 2.00s, lang=same, untranslated=0): 目標：相簿頁往下滑的時候圖片會閃一下，應該是每次都重新載入。幫我把看過的圖片留在記憶體，最多留一百張，超過就丟掉，最舊的縮圖的尺寸不要改。 | 背景：最後用舊手機滑到底看會不會當掉。 
+[aiPrompt] prompt (on-device model, 1.96s, lang=same, untranslated=0): 目標：相簿頁往下滑的時候圖片會閃一下，應該是每次都重新載入。幫我把看過的圖片留在記憶體，最多留一百張，超過就丟掉，最舊的縮圖的尺寸不要改。 | 背景：最後用舊手機滑到底看會不會當掉。 
+[general] polished (on-device model, 1.65s, tone=general, lang=same): 相簿頁往下滑的時候圖片會閃一下，應該是每次都重新載入，幫我把看過的圖片留在記憶體，最多留一百張，超過就丟掉，最舊的縮圖的尺寸不要改，最後用舊手機滑到底看會不會當掉。 
+[general] polished (on-device model, 1.55s, tone=general, lang=same): 相簿頁往下滑的時候圖片會閃一下，應該是每次都重新載入，幫我把看過的圖片留在記憶體，最多留一百張，超過就丟掉，最舊的縮圖的尺寸不要改，最後用舊手機滑到底看會不會當掉。 
+=== 匯出報表現在要等很久使用者以為壞掉了先加一個進度條再看看查詢能不能快一點資料表的結構不可以動欄位名稱也維持原樣做完拿一萬筆的資料測一次把時間寫給我
+[aiPrompt] prompt (on-device model, 3.23s, lang=same, untranslated=0): 匯出報表現在要等很久，使用者以為壞掉了，先加一個進度條，再看看查詢能不能快一點，資料表的結構不可以動，欄位名稱也維持原樣，做完拿一萬筆的資料測一次，把時間寫給我。 
+[aiPrompt] prompt (on-device model, 3.20s, lang=same, untranslated=0): 匯出報表現在要等很久，使用者以為壞掉了，先加一個進度條，再看看查詢能不能快一點，資料表的結構不可以動，欄位名稱也維持原樣，做完拿一萬筆的資料測一次，把時間寫給我。 
+[aiPrompt] prompt (on-device model, 3.17s, lang=same, untranslated=0): 匯出報表現在要等很久，使用者以為壞掉了，先加一個進度條，再看看查詢能不能快一點，資料表的結構不可以動，欄位名稱也維持原樣，做完拿一萬筆的資料測一次，把時間寫給我。 
+[general] polished (on-device model, 1.64s, tone=general, lang=same): 匯出報表現在要等很久，使用者以為壞掉了，先加一個進度條，再看看查詢能不能快一點，資料表的結構不可以動，欄位名稱也維持原樣，做完拿一萬筆的資料測一次，把時間寫給我。 
+[general] polished (on-device model, 1.65s, tone=general, lang=same): 匯出報表現在要等很久，使用者以為壞掉了，先加一個進度條，再看看查詢能不能快一點，資料表的結構不可以動，欄位名稱也維持原樣，做完拿一萬筆的資料測一次，把時間寫給我。 
+=== 會員改了信箱之後舊的信箱還是收得到通知這樣不對你先找出寄信的地方有幾個列出來等我確認再改不要直接刪掉舊的資料因為客服還要查改完寄一封給新的信箱試試看
+[aiPrompt] prompt (rules, 4.26s, lang=same, untranslated=0): 會員改了信箱之後舊的信箱還是收得到通知這樣不對你先找出寄信的地方有幾個列出來等我確認再改，不要直接刪掉舊的資料，因為客服還要查，改完寄一封給新的信箱試試看。 
+[aiPrompt] prompt (rules, 4.36s, lang=same, untranslated=0): 會員改了信箱之後舊的信箱還是收得到通知這樣不對你先找出寄信的地方有幾個列出來等我確認再改，不要直接刪掉舊的資料，因為客服還要查，改完寄一封給新的信箱試試看。 
+[aiPrompt] prompt (rules, 4.61s, lang=same, untranslated=0): 會員改了信箱之後舊的信箱還是收得到通知這樣不對你先找出寄信的地方有幾個列出來等我確認再改，不要直接刪掉舊的資料，因為客服還要查，改完寄一封給新的信箱試試看。 
+[general] polished (on-device model, 2.13s, tone=general, lang=same): 會員改了信箱之後舊的信箱還是收得到通知，你先找出寄信的地方有幾個列出來等我確認再改，不要直接刪除舊的資料，因為客服還要查，改完寄一封給新的信箱試試看。 
+[general] polished (on-device model, 1.52s, tone=general, lang=same): 會員改了信箱之後舊的信箱還是收得到通知，你先找出寄信的地方有幾個列出來等我確認再改，不要直接刪掉舊的資料，因為客服還要查，改完寄一封給新的信箱試試看。 
+=== 預約的時段現在可以重複訂同一個人訂兩次也不會擋我要的是同一個時段只能有一個人如果有人正在付款就先保留十分鐘管理員可以不受這個限制付款的流程先不要碰然後模擬兩個人同時按看結果對不對
+[aiPrompt] prompt (on-device model, 2.83s, lang=same, untranslated=0): 目標：預約的時段現在可以重複訂同一個人訂兩次也不會擋。我要的是同一個時段只能有一個人。 | 背景：模擬兩個人同時按看結果對不對。 | 限制：如果有人正在付款就先保留十分鐘。管理員可以不受這個限制付款的流程，先不要碰。 
+[aiPrompt] prompt (on-device model, 3.09s, lang=same, untranslated=0): 目標：預約的時段現在可以重複訂同一個人訂兩次也不會擋。我要的是同一個時段只能有一個人。 | 背景：模擬兩個人同時按看結果對不對。 | 限制：如果有人正在付款就先保留十分鐘。管理員可以不受這個限制付款的流程，先不要碰。 
+[aiPrompt] prompt (on-device model, 3.07s, lang=same, untranslated=0): 目標：預約的時段現在可以重複訂同一個人訂兩次也不會擋。我要的是同一個時段只能有一個人。 | 背景：模擬兩個人同時按看結果對不對。 | 限制：如果有人正在付款就先保留十分鐘。管理員可以不受這個限制付款的流程，先不要碰。 
+[general] polished (on-device model, 1.80s, tone=general, lang=same): 預約的時段現在可以重複訂同一個人訂兩次也不會擋，我要的是同一個時段只能有一個人，如果有人正在付款就先保留十分鐘，管理員可以不受這個限制付款的流程先不要碰，然後模擬兩個人同時按看結果。 
+[general] polished (on-device model, 1.68s, tone=general, lang=same): 預約的時段現在可以重複訂同一個人訂兩次也不會擋，我要的是同一個時段只能有一個人，如果有人正在付款就先保留十分鐘，管理員可以不受這個限制付款的流程先不要碰，然後模擬兩個人同時按看結果。 
+=== 深色模式的時候圖表的線看不清楚把顏色換成亮一點的淺色模式維持現在的樣子圖例的文字也要一起調整不要用紅色跟綠色分好壞因為有人分不出來改完兩種模式各截一張圖給我
+[aiPrompt] prompt (on-device model, 1.46s, lang=same, untranslated=0): 目標：深色模式的時候圖表的線看不清楚，把顏色換成亮一點的淺色模式維持現在的樣子，圖例的文字也要一起調整。 | 限制：不要用紅色跟綠色分好壞，因為有人分不出來。 | 驗收：改完兩種模式各截一張圖給我。 
+[aiPrompt] prompt (on-device model, 1.48s, lang=same, untranslated=0): 目標：深色模式的時候圖表的線看不清楚，把顏色換成亮一點的淺色模式維持現在的樣子，圖例的文字也要一起調整。 | 限制：不要用紅色跟綠色分好壞，因為有人分不出來。 | 驗收：改完兩種模式各截一張圖給我。 
+[aiPrompt] prompt (on-device model, 1.53s, lang=same, untranslated=0): 目標：深色模式的時候圖表的線看不清楚，把顏色換成亮一點的淺色模式維持現在的樣子，圖例的文字也要一起調整。 | 限制：不要用紅色跟綠色分好壞，因為有人分不出來。 | 驗收：改完兩種模式各截一張圖給我。 
+[general] polished (on-device model, 1.88s, tone=general, lang=same): 深色模式時圖表的線看不清楚，把顏色換成亮一點的淺色模式，維持現在的樣子，圖例的文字也要一起調整，不要用紅色跟綠色分好壞，改完兩種模式各截一張圖給我。 
+[general] polished (on-device model, 1.76s, tone=general, lang=same): 深色模式時圖表的線看不清楚，把顏色換成亮一點的淺色模式，維持現在的樣子，圖例的文字也要一起調整，不要用紅色跟綠色分好壞，改完兩種模式各截一張圖給我。 
+=== the export button does nothing on safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on safari and chrome
+[aiPrompt] after rules: the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome prompt (on-device model, 2.21s, lang=same, untranslated=0): Goal: The export button does nothing on Safari. Please open the file in the same tab instead. | Context: I think the popup is blocked. | Constraints: Don't change the file name and keep the csv format. | Verify: Test it on Safari and Chrome. 
+[aiPrompt] after rules: the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome prompt (on-device model, 2.33s, lang=same, untranslated=0): Goal: The export button does nothing on Safari. Please open the file in the same tab instead. | Context: I think the popup is blocked. | Constraints: Don't change the file name and keep the csv format. | Verify: Test it on Safari and Chrome. 
+[aiPrompt] after rules: the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome prompt (on-device model, 3.38s, lang=same, untranslated=0): Goal: The export button does nothing on Safari. Please open the file in the same tab instead. | Context: I think the popup is blocked. | Constraints: Don't change the file name and keep the csv format. | Verify: Test it on Safari and Chrome. 
+[general] after rules: the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome polished (rules, 2.08s, tone=general, lang=same): the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome 
+[general] after rules: the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome polished (rules, 1.93s, tone=general, lang=same): the export button does nothing on Safari I think the popup is blocked please open the file in the same tab instead don't change the file name and keep the csv format then test it on Safari and Chrome 
+=== 把首頁的輪播拿掉改成一張固定的圖圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著手機版的高度不要超過半個螢幕其他頁面有用到輪播的不要動改完看一下首頁載入變快多少
+[aiPrompt] prompt (on-device model, 5.40s, lang=same, untranslated=0): 把首頁的輪播拿掉改成一張固定的圖，圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著，手機版的高度不要超過半個螢幕，其他頁面有用到輪播的不要動，改完看一下首頁載入變快多少。 
+[aiPrompt] prompt (on-device model, 5.26s, lang=same, untranslated=0): 把首頁的輪播拿掉改成一張固定的圖，圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著，手機版的高度不要超過半個螢幕，其他頁面有用到輪播的不要動，改完看一下首頁載入變快多少。 
+[aiPrompt] prompt (on-device model, 5.44s, lang=same, untranslated=0): 把首頁的輪播拿掉改成一張固定的圖，圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著，手機版的高度不要超過半個螢幕，其他頁面有用到輪播的不要動，改完看一下首頁載入變快多少。 
+[general] polished (on-device model, 2.06s, tone=general, lang=same): 把首頁的輪播拿掉改成一張固定的圖，圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著，手機版的高度不要超過半個螢幕，其他頁面有用到輪播的不要動，改完看一下首頁載入變快多少。 
+[general] polished (on-device model, 2.03s, tone=general, lang=same): 把首頁的輪播拿掉改成一張固定的圖，圖片我等一下給你先用灰色的方塊代替按鈕的文字跟連結都留著，手機版的高度不要超過半個螢幕，其他頁面有用到輪播的不要動，改完看一下首頁載入變快多少。 

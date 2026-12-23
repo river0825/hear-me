@@ -1,0 +1,4 @@
+390 light {"scroll":390,"height":3431,"over":[],"imgs":["hud-prompt-news.png 380 146 318 122","answer-done.png 480 223 318 148","answer-rewritten-text.png 480 208 318 138","hud-replaced.png 380 58 318 49"]}
+390 dark {"scroll":390,"height":3431,"over":[],"imgs":["hud-prompt-news.png 380 146 318 122","answer-done.png 480 223 318 148","answer-rewritten-text.png 480 208 318 138","hud-replaced.png 380 58 318 49"]}
+1280 light {"scroll":1280,"height":2463,"over":[],"imgs":["hud-prompt-news.png 380 146 380 146","answer-done.png 480 223 480 223","answer-rewritten-text.png 480 208 480 208","hud-replaced.png 380 58 380 58"]}
+1280 dark {"scroll":1280,"height":2491,"over":[],"imgs":["hud-prompt-news.png 380 146 380 146","answer-done.png 480 223 480 223","answer-rewritten-text.png 480 208 480 208","hud-replaced.png 380 58 380 58"]}

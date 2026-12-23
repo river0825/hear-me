@@ -1,0 +1,42 @@
+=== [def area(w, h):~    if w < 0:~        return None~    return w * h] <- 把 area 改名叫 size (app com.microsoft.VSCode)
+intent: edit
+original kept: shown with 換掉原文
+result (0.76s):
+def size(w, h):
+    if w < 0:
+        return None
+    return w * h
+=== [def area(w, h):~    if w < 0:~        return None~    return w * h] <- 加上型別註記 
+intent: edit
+original kept: shown with 換掉原文
+result (0.90s):
+def area(w: float, h: float) -> float:
+    if w < 0:
+        return None
+    return w * h
+=== [for (let i = 0; i <= list.length; i++) { show(list[i].name) }] <- 修掉超出範圍的錯誤 
+intent: edit
+original kept: shown with 換掉原文
+result (0.76s):
+for (let i = 0; i < list.length; i++) { show(list[i].name) }
+=== [chmod 644 deploy.sh] <- 改成可以執行 
+intent: edit
+original kept: shown with 換掉原文
+result (0.48s):
+chmod +x deploy.sh
+=== [chmod 644 deploy.sh] <- 改成可以執行 (app com.apple.Terminal)
+intent: edit
+original kept: shown to be copied
+result (0.49s):
+chmod +x deploy.sh
+=== [retries: 3~timeout: 30] <- 把 timeout 改成 60 
+intent: edit
+original kept: shown with 換掉原文
+result (0.63s):
+retries: 3
+timeout: 60
+=== [SELECT * FROM orders WHERE paid = 0] <- 改成只抓前十筆 
+intent: edit
+original kept: shown with 換掉原文
+result (0.65s):
+SELECT * FROM orders WHERE paid = 0 LIMIT 10

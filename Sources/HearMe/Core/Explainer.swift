@@ -65,6 +65,27 @@ enum Explainer {
         return changesLanguage(result, from: selected, instruction: instruction)
     }
 
+    /// The indentation every line shares. The model loses it on the first line and guesses the rest.
+    private static func indent(of text: String) -> String {
+        let all = text.components(separatedBy: "\n").filter { !$0.allSatisfy(\.isWhitespace) }.map { String($0.prefix { $0 == " " || $0 == "\t" }) }
+        return all.dropFirst().reduce(all.first ?? "") { $0.commonPrefix(with: $1) }
+    }
+
+    static func unindented(_ text: String) -> String {
+        let n = indent(of: text).count
+        return n == 0 ? text : text.components(separatedBy: "\n").map { $0.allSatisfy(\.isWhitespace) ? $0 : String($0.dropFirst(n)) }.joined(separator: "\n")
+    }
+
+    /// `changed` with the indentation, spaces and line breaks around `selected`: a whole line is selected with its line
+    /// break, and without it the next line would be joined on.
+    static func fit(_ changed: String, to selected: String) -> String {
+        let margin = indent(of: selected), body = unindented(selected)
+        guard !body.allSatisfy(\.isWhitespace) else { return changed }
+        let lead = body.prefix { $0.isWhitespace }, tail = String(body.reversed().prefix { $0.isWhitespace }.reversed())
+        let lines = (lead + changed.trimmingCharacters(in: .whitespacesAndNewlines)).components(separatedBy: "\n")
+        return lines.map { $0.allSatisfy(\.isWhitespace) ? $0 : margin + $0 }.joined(separator: "\n") + tail
+    }
+
     static func hasCode(_ text: String) -> Bool { lines(of: text).code > 0 }
 
     /// Lines that are code, and lines of plain language outside comments, strings and tags.

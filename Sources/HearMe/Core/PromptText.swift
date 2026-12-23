@@ -313,11 +313,14 @@ enum PromptText {
         if has("(?:不要|不能|不准|不可以)(?:改|動|加|刪|碰|升級)") && !has("為什麼|幫我") { return .constraint }
         if !has("為什麼|why"), opens("(?:要|幫我|請)*(?:再)?(?:確認|驗證|跑(?:一下|一次|過)?\\s*(?:測試|[a-z./])|測試一下|測一下)|(?:please )?(?:run|verify|make sure|confirm|check that)\\b") { return .verify }
         if sentence.range(of: "^(?:最後|改完|改好|做完|做好).*(?:看看|試一次)。?$", options: .regularExpression) != nil { return .verify }
+        // "…算一次，看金額對不對": asked for after the work, whatever the ending sounds like.
+        let asks = "(?:對不對|會不會|有沒有|是不是|能不能|正不正確)"
+        if sentence.range(of: "^(?:最後|改完|改好|做完|做好|修好).*看.*\(asks)", options: .regularExpression) != nil { return .verify }
         if !has("為什麼|幫我|是不是"), has("試一下|試試看|截.{0,3}圖") { return .verify }
         if opens("(?:請|麻煩|幫我|我想要?|我要|我希望|希望|我需要|需要|把|加(?:一個|上)|新增|修掉|修好)|i(?: want| need|'d like| would like)|(?:please|can you|could you|help me|add|fix|change|create|implement)\\b") { return .goal }
         if opens("(?:是不是|為什麼|怎麼|有沒有|能不能|why|what|how|is it|does it)") { return .goal }
         // How it misbehaves now.
-        if !has("幫我|想要?|希望|為什麼|不要|不能|如果|確認|want|should"),
+        if !has("幫我|想要?|希望|為什麼|不要|不能|如果|確認|want|should|" + asks),
            has("(?:卡住|閃退|當掉|當機|很慢|變慢|失敗|壞了|壞掉|沒反應|沒有反應|跑不起來|不見了?|報錯|出錯|不對)了?。?$|(?:does nothing|crashe?s|freezes|is slow|fails|is broken|(?:doesn't|does not) work)\\.?$") { return .context }
         if !has("幫我|想要|希望"), opens("(?:我)?(?:現在|目前|正在)|剛剛|昨天|今天|因為|原本|之前|i'?m |i am |currently|right now|at the moment") { return .context }
         return nil

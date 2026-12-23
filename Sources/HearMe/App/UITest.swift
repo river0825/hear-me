@@ -448,6 +448,11 @@ enum UITest {
         await key(6, .maskCommand)
         check("⌘Z brings the original back", field.string == "前面。原本的句子。後面。")
         app.pipeline.dismissResult()
+        let lines = NSRange(location: 0, length: 5)
+        field.string = "第一行。\n第二行。"; field.setSelectedRange(lines); window.makeFirstResponder(field)
+        await app.pipeline.replaceSelection(Question(selected: "第一行。\n", text: "改一下", app: "test", rewritten: Explainer.fit("改好了。", to: "第一行。\n")), pid: getpid())
+        check("a whole line keeps its line break", field.string == "改好了。\n第二行。")
+        app.pipeline.dismissResult()
         reset(select: NSRange(location: 0, length: 3))
         await app.pipeline.replaceSelection(edit("原本的句子。"), pid: getpid())
         check("something else is selected by now: nothing is replaced, the result is on the clipboard",

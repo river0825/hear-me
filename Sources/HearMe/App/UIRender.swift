@@ -45,7 +45,7 @@ enum UIRender {
         var plain = long; plain.usedModel = false
         reports.append(("hud-prompt-notpolished", PasteReport(plain), plain.text(oneLine: true)))
         for (name, report, text) in reports {
-            pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report)
+            pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report, mode: report.replaced ? .command : .dictate)
             written.append(try snapshot(NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings)), to: dir.appendingPathComponent("\(name).png")))
         }
         let answer = "這個錯誤表示程式對 undefined 呼叫了 map。最可能的原因是 OrderList.tsx 第 24 行的資料還沒載入就先畫出來。先檢查那一行用的變數有沒有初始值。"

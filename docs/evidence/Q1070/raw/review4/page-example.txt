@@ -1,0 +1,4 @@
+raw:
+登入頁的 LoginForm 送出以後畫面會卡住我想要送出的時候按鈕先停用失敗的時候要顯示錯誤訊息不要動到後端的 API 改完跑一下測試
+prompt (on-device model, 2.24s, lang=same, untranslated=0):
+目標：我想要送出的時候按鈕先停用，失敗的時候要顯示錯誤訊息。 | 背景：登入頁的 LoginForm 送出以後畫面會卡住。 | 限制：不要動到後端的 API。 | 驗收：改完跑一下測試。

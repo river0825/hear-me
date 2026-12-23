@@ -236,6 +236,26 @@ final class PromptTextTests: XCTestCase {
         XCTAssertTrue(PromptText.isCutWell(["修登入頁。", "跑測試。"]))
     }
 
+    /// Design review 4: "看金額對不對" ended in 不對, so a check became the way things are now.
+    func testACheckAtTheEndIsNotContext() {
+        for s in ["最後拿三張舊訂單算一次，看金額對不對。", "改完匯出一次，看日期對不對。", "最後跑一次，看結果對不對。", "最後開十個分頁，看會不會當掉。", "改完連點五下，看會不會當掉。", "最後用舊手機打開，看會不會變慢。"] {
+            XCTAssertEqual(PromptText.section(of: s), .verify, s)
+        }
+        for s in ["匯出的金額不對。", "首頁變慢了。", "按下去就當掉。"] { XCTAssertEqual(PromptText.section(of: s), .context, s) }
+        XCTAssertNotEqual(PromptText.section(of: "看一下金額對不對。"), .context)
+    }
+
+    /// Design review 4: a whole line comes with its line break and indentation, which the model drops.
+    func testAChangedLineKeepsItsEdges() {
+        XCTAssertEqual(Explainer.fit("npm run test", to: "npm run lint\n"), "npm run test\n")
+        XCTAssertEqual(Explainer.fit("r = 2 * w * h", to: "    r = w * h\n"), "    r = 2 * w * h\n")
+        XCTAssertEqual(Explainer.fit("if b {\n  x()\n}", to: "    if a {\n      x()\n    }\n\n"), "    if b {\n      x()\n    }\n\n")
+        XCTAssertEqual(Explainer.fit("短一點。", to: "長一點的句子。"), "短一點。")
+        XCTAssertEqual(Explainer.fit("a\n\nb", to: "\n\ta\n\tb"), "\n\ta\n\n\tb")
+        XCTAssertEqual(Explainer.unindented("    if a {\n      x()\n    }\n"), "if a {\n  x()\n}\n")
+        XCTAssertFalse(Question(selected: "原本的句子。\n", text: "").isStillSelected("原本的句子。"), "the line break would be added twice")
+    }
+
     func testTheHUDSaysWhatHappened() {
         var r = PasteReport()
         r.replaced = true

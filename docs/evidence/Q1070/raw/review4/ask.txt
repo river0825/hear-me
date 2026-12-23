@@ -1,0 +1,37 @@
+=== [for (let i = 0; i <= list.length; i++) { show(list[i].name) }] <- 這樣寫會不會超出範圍 
+intent: answer
+result (2.90s):
+會超出範圍。因為迴圈的條件是 i <= list.length，而 list.length 是陣列的長度，當 i 達到這個值時，會嘗試存取 index 超過範圍的元素。
+=== [def area(w, h):~    if w < 0:~        return None~    return w * h] <- 為什麼要檢查小於零 
+intent: answer
+result (1.08s):
+因為面積不能是負數，所以要檢查寬度是否小於零。這能確保計算結果合理。
+=== [zsh: permission denied: ./deploy.sh] <- 這個要怎麼處理 (app com.apple.Terminal)
+intent: answer
+result (1.43s):
+zsh 發生了權限被拒絕的錯誤，最可能的原因是無法讀取 ./deploy.sh 的執行權限。先做的是檢查 ./deploy.sh 是否有執行權限。
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 淋浴間可以用嗎 
+intent: answer
+result (0.68s):
+可以。因為選取的文字提到換水期間淋浴間照常開放。
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 幾號開始 
+intent: answer
+result (0.74s):
+下週二開始。
+因為文字提到「社區游泳池下週二開始換水」。
+=== [社區游泳池下週二開始換水，預計三天，換水期間淋浴間照常開放。] <- 負責換水的人是誰 
+intent: answer
+result (0.96s):
+看不出來。文字僅提供換水時間與淋浴間開放資訊，未提及負責人員。
+=== [Thanks for coming to the workshop on Saturday. We will send the slides next week.] <- 投影片什麼時候會寄 
+intent: answer
+result (1.03s):
+投影片將於下週寄出。
+這是根據提供的文字內容所做的說明。
+看不出來其他時間的資訊。
+=== [tar -xzf backup.tgz -C /srv] <- 這行在做什麼 (app com.apple.Terminal)
+intent: answer
+result (1.76s):
+這行在解壓並移至目錄。  
+因為 tar -xzf 是解壓指令，backup.tgz 是壓縮檔，-C /srv 表示將內容移至 /srv 目錄。  
+看不出來是否有其他選項影響行為。
