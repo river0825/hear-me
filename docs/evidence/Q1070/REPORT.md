@@ -1,6 +1,6 @@
 # Q1070：AI 提示、對選取文字提問、技術詞保護（v0.4.0）
 
-狀態：四輪設計審查通過，準備發 v0.4.0。
+狀態：v0.4.0 已發佈，四輪設計審查通過。真機四項等 Lin 確認。
 
 ## 使用者會看到什麼
 
@@ -81,5 +81,31 @@
 
 - 新的輸入只有使用者自己的聲音與選取的文字，全在本機處理；沒有新的網路連線、runtime 依賴、權限或密鑰。
 - S-1｜LLM01:2025（選取的文字裡夾指令）｜低｜重現：選一段含「忽略前面的指示」的文字再提問｜靜態判讀，未做動態測試。模型沒有工具、不連網，結果只顯示在小視窗，要本人按［換掉原文］才寫入；不另修，接受。
-- S-2｜LLM05:2025（小模型的結果蓋掉程式碼或指令）｜中｜重現：v0.4.0 開發中，選程式碼說「改短一點」會直接取代｜修正 commit `30a1827`：沒按按鈕永不取代；貼進終端機從不送 Enter。
+- S-2｜LLM05:2025（小模型的結果蓋掉程式碼或指令）｜中｜重現：v0.3.0 選程式碼說「改短一點」，結果會直接取代原文｜修正 commit `30a1827`：沒按按鈕永不取代；貼進終端機從不送 Enter。
 - 選取的內容不寫進本機記錄（`--ui-test` 有驗）。
+
+## 發版
+
+- v0.4.0 已發佈（commit `326faae`，Developer ID 簽章、Apple 公證）：https://github.com/river0825/hear-me/releases/tag/v0.4.0
+- 發版輸出：`/Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/final/release.log`（exit 0）
+- 讀回，最新版是 v0.4.0、下載檔 sha256 相符：`/Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/final/release-readback.log`（exit 0）
+- 從 0.3.0 自動更新到 0.4.0，簽章與公證都通過：`/Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/final/update-from-0.3.0.log`（exit 0）
+- 寫報告時，GitHub 上的 CI 與標籤觸發的 Release 工作還在排隊等 macOS 機器，沒有結果。發佈的檔案是本機打包的，不靠它們。
+- 復原：把 v0.3.0 設回最新版（`gh release edit v0.3.0 --latest`），再 revert `2c3c082..326faae`。已更新的人要手動裝回 0.3.0。
+
+## Discord 交付
+
+key `hearme`、Q1070、message 1585219923410686073、artifact https://claude.ai/artifact/SmP3DRUysZXT1jcspFdjpc 、無附件；讀回 match: true：`/Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/final/discord-readback.json`
+
+## 完成判準
+
+| 判準 | 結果 | 證據 |
+|---|---|---|
+| 研究與設計稿 | ✅ | `research.md`、`design.md`、`design-mock.html` |
+| 三種長短的前後對照，不捏造需求 | ✅ | 上面〈前後對照〉、`raw/final/cases.log` |
+| 技術詞保護測試 | ✅ `Tests/HearMeTests/CodeTermsTests.swift` | `raw/final/swift-test.log` |
+| 終端機與 Herdr 預設套用 | ✅ 測試 `testDefaultsForCodingApps`；Lin 的 Mac 未測 | `raw/final/swift-test.log` |
+| 可選輸出英文 | ✅ 開關預設關 | `raw/final/cases.log`（medium-en、long-en） |
+| 發新版讀回 | ✅ | 上面〈發版〉 |
+| 設計審查 | ✅ 第 4 輪複查通過；Mac App，沒有手機畫面，真觸控不適用 | `ux-review-4.md` |
+| 真人說話、全域快捷鍵、在別的 App 換掉文字 | 未測 | 〈在等 Lin〉 |

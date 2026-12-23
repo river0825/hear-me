@@ -1,0 +1,23 @@
+# evidence-run Q1070
+$ bash docs/evidence/Q1070/raw/update.sh /private/tmp/claude-501/s/615870484679/scratchpad/upd
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1070   git: 326faae43553b8709386d45074441ebd4d95460b (q1070-impl, dirty)   start: 2026-12-23T16:57:28+08:00
+before: 0.3.0
+current: 0.3.0
+latest: v0.4.0 https://github.com/river0825/hear-me/releases/download/v0.4.0/HearMe.zip sha256: true
+update available
+target: /private/tmp/claude-501/s/615870484679/scratchpad/upd/HearMe.app version: 0.3.0 latest: v0.4.0
+  下載 v0.4.0…
+  驗證簽章…
+  安裝…
+installed v0.4.0 → Info.plist says 0.4.0 (8.2s)
+after: 0.4.0
+HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+signature ok
+current: 0.4.0
+latest: v0.4.0 https://github.com/river0825/hear-me/releases/download/v0.4.0/HearMe.zip sha256: true
+up to date
+
+# end: 2026-12-23T16:57:52+08:00  duration: 24.4s
+exit 0

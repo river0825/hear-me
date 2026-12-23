@@ -1,0 +1,31 @@
+{
+  "read_at": "2026-12-23T16:58:06+08:00",
+  "message_id": "1585219923410686073",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-23T08:58:01.703000+00:00",
+  "content_first_line": "✅ Hear Me 0.4.0 出了：對 AI 說話會自動分成目標、背景、限制、驗收；選取文字可以用問的；改字先看過，按 Enter 才換掉。要請 Lin 在自己的 Mac 上試四件事，列在說明頁最後。從選單「有新版本」就能更新。 🔗 https://claude.ai/artifact/SmP3DRUysZXT1jcspFdjpc",
+  "attachments": [],
+  "artifacts": [
+    "https://claude.ai/artifact/SmP3DRUysZXT1jcspFdjpc"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-23T16:58:02+08:00",
+    "project": "hearme",
+    "agent": "t384",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585219923410686073",
+    "kind": "done",
+    "cards": [
+      "Q1070"
+    ],
+    "files": [],
+    "artifacts": [
+      "https://claude.ai/artifact/SmP3DRUysZXT1jcspFdjpc"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
