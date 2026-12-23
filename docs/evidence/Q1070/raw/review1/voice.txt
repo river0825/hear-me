@@ -1,0 +1,30 @@
+=== 1
+transcript (zh_TW, 0.36s):
+把重事次數改成三次不對五次好了 ，然後餘時維持 10秒不要動。
+after rules:
+把重事次數改成三次不對五次好了 ，然後餘時維持 10 秒不要動。
+prompt (on-device model, 2.10s, lang=same, untranslated=0):
+把重事次數改成三次不對五次好了，然後餘時維持 10 秒不要動。
+
+=== 2
+transcript (zh_TW, 0.48s):
+嗯搜尋框打字的時候每安一個鍵就打一次 AKI這樣後端會被打爆 ，所以我想等使用者停下來再送就得請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下
+after rules:
+嗯搜尋框打字的時候每安一個鍵就打一次 AKI 這樣後端會被打爆 ，所以我想等使用者停下來再送就得請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下
+prompt (on-device model, 1.91s, lang=same, untranslated=0):
+搜尋框打字的時候每安一個鍵就打一次 AKI。這樣後端會被打爆，所以我想等使用者停下來再送就得請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下。
+
+=== 3
+transcript (zh_TW, 0.42s):
+首頁的輪波圖在 Ivant上會被切掉一半我猜是高度寫死了把高度改成跟著比例走手機版不要弄壞改好之後結一。張圖給我看
+after rules:
+首頁的輪波圖在 Ivant 上會被切掉一半我猜是高度寫死了把高度改成跟著比例走手機版不要弄壞改好之後結一。張圖給我看
+prompt (on-device model, 1.91s, lang=same, untranslated=0):
+目標：首頁的輪波圖在 Ivant 上會被切掉一半。把高度改成跟著比例走手機版。 | 背景：我猜是高度寫死了。 | 限制：不要弄壞改好之後結一。 | 驗收：張圖給我看。
+
+=== 4
+transcript (zh_TW, 0.16s):
+這型有沒有問題
+prompt (on-device model, 0.61s, lang=same, untranslated=0):
+這型有沒有問題。
+

@@ -1,0 +1,76 @@
+=== 訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint --tone aiPrompt --one-line
+訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint
+prompt (on-device model, 2.58s, lang=same, untranslated=0):
+目標：訂單列表在手機上會跑版。我想要改成一欄。 | 限制：不要動桌機的版面。 | 驗收：改完跑一下 npm run lint。
+
+=== 嗯幫我看一下為什麼匯出 CSV 的時候中文會變亂碼昨天還好好的 --tone aiPrompt --one-line
+嗯幫我看一下為什麼匯出 CSV 的時候中文會變亂碼昨天還好好的
+prompt (on-device model, 0.85s, lang=same, untranslated=0):
+幫我看一下為什麼匯出 CSV 的時候中文會變亂碼昨天還好好的。
+
+=== 把 retry 次數改成三次不對五次好了然後逾時維持十秒不要動 --tone aiPrompt --one-line
+把 retry 次數改成三次不對五次好了然後逾時維持十秒不要動
+prompt (on-device model, 2.34s, lang=same, untranslated=0):
+把 retry 次數改成三次不對五次好了。逾時維持十秒。不要動。
+
+=== git status --tone aiPrompt --one-line
+git status
+prompt (on-device model, 0.00s, lang=same, untranslated=0):
+git status
+
+=== 好繼續 --tone aiPrompt --one-line
+好繼續
+prompt (on-device model, 0.59s, lang=same, untranslated=0):
+好，繼續。
+
+=== 目前登入只支援 email 之後會加 Google 登入先幫我列出要改哪些檔案先不要寫程式 --tone aiPrompt
+目前登入只支援 email 之後會加 Google 登入先幫我列出要改哪些檔案先不要寫程式
+prompt (on-device model, 0.98s, lang=same, untranslated=0):
+目前登入只支援 email。之後會加 Google 登入。先幫我列出要改哪些檔案。先不要寫程式。
+
+=== the settings page loses my changes when I switch tabs keep the draft in local storage don't add a library then run the unit tests --tone aiPrompt --locale en_US
+the settings page loses my changes when I switch tabs keep the draft in local storage don't add a library then run the unit tests
+prompt (on-device model, 1.62s, lang=same, untranslated=0):
+Goal: The settings page loses my changes when I switch tabs.
+Constraints: Keep the draft in local storage. Don't add a library.
+Verify: Run the unit tests.
+
+=== 通知信寄出去之後標題會變成問號我懷疑是編碼的問題你先找原因再修然後補一個測試確認中文標題寄得出去資料庫的欄位不要改 --tone aiPrompt
+通知信寄出去之後標題會變成問號我懷疑是編碼的問題你先找原因再修然後補一個測試確認中文標題寄得出去資料庫的欄位不要改
+prompt (on-device model, 1.80s, lang=same, untranslated=0):
+目標：通知信寄出去之後標題會變成問號。
+背景：我懷疑是編碼的問題。
+限制：你先找原因再修。補一個測試確認中文標題寄得出去資料庫的欄位不要改。
+
+=== 第一把首頁的按鈕改成藍色第二把字放大第三把 footer 的連結拿掉 --tone aiPrompt --one-line
+第一把首頁的按鈕改成藍色第二把字放大第三把 footer 的連結拿掉
+prompt (on-device model, 1.53s, lang=same, untranslated=0):
+目標：第一把首頁的按鈕改成藍色。第二把字放大。 | 限制：第三把 footer 的連結拿掉。
+
+=== 呃那個我在想啊搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響 --tone aiPrompt --one-line
+呃那個我在想啊搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響
+prompt (on-device model, 2.13s, lang=same, untranslated=0):
+我在想啊。搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響。
+
+=== 這個函式太長了幫我拆成小一點的但是行為要一模一樣 --tone aiPrompt --one-line
+這個函式太長了幫我拆成小一點的但是行為要一模一樣
+prompt (on-device model, 1.36s, lang=same, untranslated=0):
+目標：這個函式太長了。幫我拆成小一點的。 | 限制：但是行為要一模一樣。
+
+=== 訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint --tone aiPrompt --one-line --lang english
+訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint
+prompt (on-device model, 3.95s, lang=english, untranslated=0):
+Goal: The order list will run on the mobile phone. I want to change a column. | Constraints: Do not move the desktop version. | Verify: Run npm run lint.
+
+=== 通知信寄出去之後標題會變成問號你先找原因再修資料庫的欄位不要改 --tone aiPrompt --lang english
+通知信寄出去之後標題會變成問號你先找原因再修資料庫的欄位不要改
+prompt (on-device model, 2.71s, lang=english, untranslated=0):
+Goal: After the notice is sent, the title will become a question mark.
+Constraints: Find the reason first, then do not modify the database columns.
+
+=== 我跟客戶約禮拜五下午兩點不對三點開會記得提醒我帶合約 --tone aiPrompt
+我跟客戶約禮拜五下午兩點不對三點開會記得提醒我帶合約
+prompt (on-device model, 1.98s, lang=same, untranslated=0):
+目標：我跟客戶約禮拜五下午三點開會。
+限制：記得提醒我帶合約。
+
