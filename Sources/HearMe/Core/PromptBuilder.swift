@@ -61,7 +61,7 @@ enum PromptBuilder {
     /// `raw` has been through `TextRules.prepare`. Whatever is not ready at the deadline stays as it was said.
     /// `cleanup` is the ordinary polish, for a stretch the model could not cut into sentences.
     static func build(_ raw: String, english: Bool, seconds: Double? = nil, cleanup: ((String) async -> String?)? = nil) async -> PromptDraft {
-        let text = PromptText.applyCorrections(PromptText.tidy(raw))
+        let text = PromptText.separateOpposites(PromptText.applyCorrections(PromptText.tidy(raw)))
         if PromptText.isShortCommand(text) {
             return PromptDraft(lines: text.isEmpty ? [] : [PromptLine(text: text)], usedModel: true, englishTitles: true)
         }
@@ -85,22 +85,34 @@ enum PromptBuilder {
             if cut.count > 1 {
                 var again: [String] = []
                 for s in cut {
-                    guard PromptText.isRunOn(s), let r: Sentences = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + s, until: deadline) else { again.append(s); continue }
+                    guard PromptText.isRunOn(s, limit: 24), let r: Sentences = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + s, until: deadline) else { again.append(s); continue }
                     again += PromptText.split(s, proposed: r.sentences)
                 }
                 cut = again
             }
-            if cut.contains(where: { PromptText.isRunOn($0) }) {
-                // Not cut: no sections, and never a wall of characters under "已貼上".
-                let plainSource = chunks.count == 1 && PromptText.applyCorrections(raw) == raw ? raw : chunk
-                let left = max(3, deadline.timeIntervalSinceNow)
-                if let cleanup, let plain = await withTimeout(left, { await cleanup(plainSource) }) ?? nil, PromptText.acceptsCleanup(plain, of: chunk) {
+            cut = PromptText.joinBareRestrictions(cut)
+            if !PromptText.isCutWell(cut) {
+                // One doubtful cut is enough: no sections, and never a wall of characters under "已貼上".
+                let plainSource = chunks.count == 1 && PromptText.separateOpposites(PromptText.applyCorrections(raw)) == raw ? raw : chunk
+                var plain: String?, paused: String?
+                // It does not say the same thing every time, so one refused version gets a second try.
+                for attempt in 0..<2 where cleanup != nil && plain == nil && (attempt == 0 || deadline.timeIntervalSinceNow > 2) {
+                    let left = max(3, deadline.timeIntervalSinceNow)
+                    if let p = await withTimeout(left, { await cleanup!(plainSource) }) ?? nil, !p.isEmpty {
+                        if PromptText.acceptsCleanup(p, of: plainSource) { plain = p; break }
+                        // It changed what was said; where it paused is still good.
+                        let marked = PromptText.punctuation(of: p, on: chunk)
+                        if PromptText.isRunOn(marked) { paused = marked } else { plain = marked }
+                    }
+                }
+                if let plain {
                     cleaned = true
                     draft.usedModel = true
                     sentences += translating ? PromptText.sentencesByPunctuation(plain) : [plain]
                     continue
                 }
                 asSaid = true
+                cut = PromptText.sentencesByPunctuation(paused ?? chunk)
             }
             for s in cut {
                 // The model likes to break right before 不對; the correction needs what it corrects.

@@ -192,24 +192,85 @@ enum PromptText {
             .contains { $0.count(where: { hasHan(String($0)) }) > limit }
     }
 
+    /// Sections are only shown when every sentence is whole. A wrong cut can turn "change this too" into "do not
+    /// touch it", and under a title nobody notices; the ordinary cleanup of the whole text has no such trap.
+    static func isCutWell(_ sentences: [String]) -> Bool {
+        !sentences.contains { s in
+            func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
+            guard hasHan(s) else { return false }
+            let no = "(?:不要|不能|不准|不可以|別(?!的|人))"
+            return isRunOn(s, limit: 24)
+                // Ends or begins in the middle of something.
+                || has("(?:我想要?|然後|因為|所以|但是?|只是|而且|還有|如果|或是|以及|把|的時候)[。，]?$")
+                || has("^(?:的|了|著|會|一起|也(?!不|別)|[張個筆頁]\\p{Han})") || has("[一二兩三四五六七八九十]。?$")
+                || has("^\(no)(?:再)?(?:變|動|改|碰|刪)(?:只|但|也|然後|因為|，|。|$)")
+                // "不要動匯出的檔案也要一起改"
+                || has("\(no)(?:變|動|改|碰|刪)[^，,。；]*(?:也要|一起|要改)")
+                // A restriction run together with the work before it.
+                || has("(?:\\p{Han}[^，,、。；：？！\\p{Han}]*){13,}\(no)")
+                // Two things in one breath: "不受影響不要用套件然後在 Safari 上試一次".
+                || has("\(no)[^，,。；]{2,}(?:然後|最後|改完)") || has("不(?!要|能|准|可)[^，,。；]{2,}\(no)")
+        }
+    }
+
     /// "不要動。" on its own reads as "do nothing"; what must not be touched is in the sentence before it.
     static func joinBareRestrictions(_ sentences: [String]) -> [String] {
         sentences.reduce(into: []) { out, s in
             if let last = out.last, hasHan(last),
-               s.range(of: "^(?:先|都)?(?:不要|不能|別|不准)(?:再)?(?:動|改|碰|刪|弄壞|改壞)(?:到|掉|它|喔|哦)*。?$", options: .regularExpression) != nil {
+               s.range(of: "^(?:先|都)?(?:不要|不能|別|不准)(?:再)?(?:動|改|變|碰|刪|弄壞|改壞)(?:到|掉|它|喔|哦)*。?$", options: .regularExpression) != nil {
                 out[out.count - 1] = last.trimmingCharacters(in: CharacterSet(charactersIn: "。，")) + "，" + s
             } else { out.append(s) }
         }
     }
 
-    /// The ordinary cleanup of a stretch is only used when every name in it and every "不要" survived.
+    /// The ordinary cleanup of a stretch is only used when every name in it and every "不要" survived, and nothing
+    /// was added: the model likes to say the end of one sentence again at the start of the next.
     static func acceptsCleanup(_ polished: String, of raw: String) -> Bool {
         func restrictions(_ s: String) -> Int {
             s.replacingOccurrences(of: "不要|不能|不可以?|不准|別(?!的|人)|勿|不得", with: "\u{0}", options: .regularExpression).count(where: { $0 == "\u{0}" })
         }
         let low = polished.lowercased()
         return !content(polished).isEmpty && !isRunOn(polished) && restrictions(polished) >= restrictions(raw)
-            && CodeTerms.latinTokens(raw).allSatisfy { low.contains($0.lowercased()) }
+            && CodeTerms.latinTokens(raw).allSatisfy { low.contains($0.lowercased()) } && !addsWords(polished, to: raw)
+    }
+
+    /// Only the punctuation of `polished`, where both sides of a mark are also neighbours in `raw`.
+    static func punctuation(of polished: String, on raw: String) -> String {
+        func gaps(_ s: String) -> (letters: [Character], after: [String]) {
+            var letters: [Character] = [], after = [""]
+            for c in s { if c.isLetter || c.isNumber { letters.append(c); after.append("") } else { after[after.count - 1].append(c) } }
+            return (letters, after)
+        }
+        let r = gaps(raw), m = gaps(polished), a = r.letters.map { $0.lowercased() }, b = m.letters.map { $0.lowercased() }
+        var common = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in a.indices.reversed() { for j in b.indices.reversed() { common[i][j] = a[i] == b[j] ? common[i + 1][j + 1] + 1 : max(common[i + 1][j], common[i][j + 1]) } }
+        var match = Array(repeating: -1, count: a.count), i = 0, j = 0
+        while i < a.count, j < b.count {
+            if a[i] == b[j] { match[i] = j; i += 1; j += 1 } else if common[i + 1][j] >= common[i][j + 1] { i += 1 } else { j += 1 }
+        }
+        var out = r.after[0]
+        for i in a.indices {
+            out.append(r.letters[i])
+            let mine = r.after[i + 1], last = i + 1 == a.count
+            let mark = !last && match[i] >= 0 && match[i + 1] == match[i] + 1 ? m.after[match[i] + 1].first { "，、：；？！。".contains($0) } : nil
+            if let mark, !mine.contains(where: { !$0.isWhitespace }) { out.append(mark) } else { out += mine }
+        }
+        return finish(out)
+    }
+
+    /// "不要動匯出的檔案也要一起改": what has to change as well cannot be what must not be touched.
+    static func separateOpposites(_ s: String) -> String {
+        s.replacingOccurrences(of: "((?:不要|別)(?:動|改|變))(?=[^，,。\\s動改變][^，,。]{0,10}也要(?:一起|跟著)?(?:改|換|更新|變|調))", with: "$1，", options: .regularExpression)
+    }
+
+    private static func addsWords(_ polished: String, to raw: String) -> Bool {
+        func count(_ keys: [String]) -> [String: Int] { keys.reduce(into: [:]) { $0[$1, default: 0] += 1 } }
+        func pairs(_ s: String) -> [String] { let c = content(s); return zip(c, c.dropFirst()).map { "\($0)\($1)" }.filter(hasHan) }
+        func han(_ s: String) -> [String] { content(s).map { String($0) }.filter(hasHan) }
+        let said = count(pairs(raw)), chars = count(han(raw))
+        if count(pairs(polished)).contains(where: { said[$0.key] != nil && $0.value > said[$0.key]! }) { return true }
+        // A corrected character or two is what the cleanup is for.
+        return count(han(polished)).reduce(0) { $0 + max(0, $1.value - (chars[$1.key] ?? 0)) } > 3
     }
 
     private static func capitalized(_ s: String, like model: String) -> String {
@@ -265,8 +326,10 @@ enum PromptText {
         func opens(_ p: String) -> Bool { s.range(of: "^(?:\(p))", options: .regularExpression) != nil }
         func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
         if opens("(?:請|先|千萬)*(?:不要|別(?!的|人)|不能|不准|不可以|只能|禁止)|(?:please )?(?:don'?t|do not|never|only use|must not|avoid)\\b") { return .constraint }
+        if opens("(?:我想要?(?!不|別)|我要(?!不)|改成|換成)") { return .goal }
         if has("(?:不要|不能|不准|不可以)(?:改|動|加|刪|碰|升級)") && !has("為什麼|幫我") { return .constraint }
         if !has("為什麼|why"), opens("(?:要|幫我|請)*(?:再)?(?:確認|驗證|跑(?:一下|一次|過)?\\s*(?:測試|[a-z./])|測試一下|測一下)|(?:please )?(?:run|verify|make sure|confirm|check that)\\b") { return .verify }
+        if sentence.range(of: "^(?:最後|改完|改好|做完|做好).*(?:看看|試一次)。?$", options: .regularExpression) != nil { return .verify }
         if !has("為什麼|幫我|是不是"), has("試一下|試試看|截.{0,3}圖") { return .verify }
         if opens("(?:請|麻煩|幫我|我想要?|我要|我希望|希望|我需要|需要|把|加(?:一個|上)|新增|修掉|修好)|i(?: want| need|'d like| would like)|(?:please|can you|could you|help me|add|fix|change|create|implement)\\b") { return .goal }
         if opens("(?:是不是|為什麼|怎麼|有沒有|能不能|why|what|how|is it|does it)") { return .goal }

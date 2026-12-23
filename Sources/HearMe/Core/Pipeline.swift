@@ -255,13 +255,12 @@ final class Pipeline: ObservableObject {
             var output: String
             var prompt: PromptDraft?
             if mode == .command, let selected = selectedText {
-                if Explainer.intent(of: raw) == .answer {
-                    guard session == mine else { return }
+                @MainActor func ask() {
                     EventLog.record("question", chars: selected.count, app: bundleId)
                     setIdle()
                     onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt))
-                    return
                 }
+                if Explainer.intent(of: raw) == .answer { return ask() }
                 guard session == mine else { return }
                 do {
                     output = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
@@ -271,6 +270,8 @@ final class Pipeline: ObservableObject {
                     await fail(Polisher.editFailure(error), seconds: 8)
                     return
                 }
+                guard session == mine else { return }
+                if Explainer.isExplanation(output, insteadOf: selected, instruction: raw) { return ask() }
             } else if settings.polishEnabled {
                 let request = PolishRequest(
                     raw: raw, tone: tone, outputLanguage: settings.outputLanguage,

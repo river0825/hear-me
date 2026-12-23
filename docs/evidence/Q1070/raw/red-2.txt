@@ -1,0 +1,456 @@
+Building for debugging...
+[1 / 15]
+[3 / 14] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Explainer.swift:68:118: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m66 |[0;0m             do {
+[0;36m67 |[0;0m                 let r = try await LanguageModelSession(instructions: instructions)
+[0;36m68 |[0;0m                     .respond(to: "選取的文字：\n<<<\n\(selected)\n>>>\n\n使用者問：\(question)", options: GenerationOptions(sampling: .greedy))
+   [0;36m|[0;0m                                                                                                |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+   [0;36m|[0;0m                                                                                                `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+[0;36m69 |[0;0m                 return .success(r.content)
+[0;36m70 |[0;0m             } catch LanguageModelSession.GenerationError.exceededContextWindowSize { return .failure(Failure.tooLong) }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[10 / 21] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Explainer.swift:68:118: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m66 |[0;0m             do {
+[0;36m67 |[0;0m                 let r = try await LanguageModelSession(instructions: instructions)
+[0;36m68 |[0;0m                     .respond(to: "選取的文字：\n<<<\n\(selected)\n>>>\n\n使用者問：\(question)", options: GenerationOptions(sampling: .greedy))
+   [0;36m|[0;0m                                                                                                |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+   [0;36m|[0;0m                                                                                                `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+[0;36m69 |[0;0m                 return .success(r.content)
+[0;36m70 |[0;0m             } catch LanguageModelSession.GenerationError.exceededContextWindowSize { return .failure(Failure.tooLong) }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[14 / 34] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[16 / 40] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:170:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m155 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+[0;36m156 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m157 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m158 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m159 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m168 |[0;0m                 let t = Transcriber()
+[0;36m169 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m170 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m171 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m172 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:220:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m218 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m219 |[0;0m             if !startFinished {
+[0;36m220 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m221 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m222 |[0;0m             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/App/AppDelegate.swift:473:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m469 |[0;0m         updateStatus = "準備中…"
+[0;36m470 |[0;0m         rebuildMenu()
+[0;36m471 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m472 |[0;0m             do {
+[0;36m473 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m474 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m475 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[21 / 40] HearMe-product
+[27 / 42] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[30 / 43] HearMe-product
+[32 / 43] HearMe-product
+[36 / 45] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/App/AppDelegate.swift:473:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m469 |[0;0m         updateStatus = "準備中…"
+[0;36m470 |[0;0m         rebuildMenu()
+[0;36m471 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m472 |[0;0m             do {
+[0;36m473 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m474 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m475 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:170:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m155 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+[0;36m156 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m157 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m158 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m159 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m168 |[0;0m                 let t = Transcriber()
+[0;36m169 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m170 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m171 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m172 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/Pipeline.swift:220:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m218 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m219 |[0;0m             if !startFinished {
+[0;36m220 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m221 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m222 |[0;0m             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[38 / 45] HearMe
+[42 / 47] HearMeTests-product
+[45 / 50] HearMeTests-product
+[51 / 53] HearMeTests-product
+[52 / 56] HearMeTests-product
+Build complete! (4.46秒)
+Test Suite 'All tests' started at 2026-12-23 15:30:41.145.
+Test Suite 'HearMeTests.xctest' started at 2026-12-23 15:30:41.147.
+Test Suite 'CodeTermsTests' started at 2026-12-23 15:30:41.147.
+Test Case '-[HearMeTests.CodeTermsTests testChineseWordsThatOnlySoundLikeSymbols]' started.
+Test Case '-[HearMeTests.CodeTermsTests testChineseWordsThatOnlySoundLikeSymbols]' passed (0.010 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testCodeIsLeftAlone]' started.
+Test Case '-[HearMeTests.CodeTermsTests testCodeIsLeftAlone]' passed (0.028 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testDictionaryIdentifiers]' started.
+Test Case '-[HearMeTests.CodeTermsTests testDictionaryIdentifiers]' passed (0.012 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testRealEnglishWordsAreNotTechnicalTerms]' started.
+Test Case '-[HearMeTests.CodeTermsTests testRealEnglishWordsAreNotTechnicalTerms]' passed (0.019 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testSoundAlikesOfDashboard]' started.
+Test Case '-[HearMeTests.CodeTermsTests testSoundAlikesOfDashboard]' passed (0.028 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testSpokenSymbols]' started.
+Test Case '-[HearMeTests.CodeTermsTests testSpokenSymbols]' passed (0.005 seconds).
+Test Suite 'CodeTermsTests' passed at 2026-12-23 15:30:41.250.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.102 (0.103) seconds
+Test Suite 'CorrectionTests' started at 2026-12-23 15:30:41.250.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' started.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' passed (0.005 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' passed (0.001 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' started.
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' passed (0.001 seconds).
+Test Suite 'CorrectionTests' passed at 2026-12-23 15:30:41.257.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'DevVocabularyTests' started at 2026-12-23 15:30:41.257.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' passed (0.010 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' passed (0.015 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' passed (0.000 seconds).
+Test Suite 'DevVocabularyTests' passed at 2026-12-23 15:30:41.291.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'DiagnosticsTests' started at 2026-12-23 15:30:41.291.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' passed (0.002 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' passed (0.002 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' passed (0.002 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' passed (0.002 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' passed (0.001 seconds).
+Test Suite 'DiagnosticsTests' passed at 2026-12-23 15:30:41.301.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'FixLastTests' started at 2026-12-23 15:30:41.301.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' passed (0.003 seconds).
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' passed (0.006 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' passed (0.003 seconds).
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' started.
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testSoundAlikeEverydayCharactersAreNotLearned]' started.
+Test Case '-[HearMeTests.FixLastTests testSoundAlikeEverydayCharactersAreNotLearned]' passed (0.004 seconds).
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' started.
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' passed (0.000 seconds).
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' started.
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' passed (0.001 seconds).
+Test Suite 'FixLastTests' passed at 2026-12-23 15:30:41.320.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+Test Suite 'HistoryTests' started at 2026-12-23 15:30:41.320.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' started.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' passed (0.001 seconds).
+Test Suite 'HistoryTests' passed at 2026-12-23 15:30:41.321.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LanguagePickTests' started at 2026-12-23 15:30:41.321.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' started.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' passed (0.001 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' started.
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' passed (0.000 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' started.
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' passed (0.000 seconds).
+Test Suite 'LanguagePickTests' passed at 2026-12-23 15:30:41.322.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishGuardTests' started at 2026-12-23 15:30:41.322.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' started.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' started.
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' passed (0.000 seconds).
+Test Suite 'PolishGuardTests' passed at 2026-12-23 15:30:41.323.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PolisherPromptTests' started at 2026-12-23 15:30:41.323.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' started.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' passed (0.000 seconds).
+Test Suite 'PolisherPromptTests' passed at 2026-12-23 15:30:41.323.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PromptSettingsTests' started at 2026-12-23 15:30:41.323.
+Test Case '-[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - 使用 for 迴圈的效能較差，因為 reduce 需要遍歷整個陣列並進行累加。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - 這個變數用於計算所有項目價格的總和。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - 這項變更是否安全取決於資料庫的權限。若 `db.users` 集合的查詢權限足夠，則較為安全。建議使用 `.lean()`。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - This line adds up the price of every item by calling items.reduce().
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - const total = sum(items)
+
+這樣改會比較好讀。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:102: error: -[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode] : XCTAssertTrue failed - 套件版本互相衝突。
+Test Case '-[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode]' failed (3.097 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' passed (0.011 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 改成 for 迴圈效能差多少
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 把這個變數的用途講給我聽
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 說一下改成 for 迴圈的影響
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 幫我確認這段加上快取以後安不安全
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 修這個要多久
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 換個說法解釋一下
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 寫這段的人是想算總價吧
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - tell me if this change is safe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 加上 try catch 就不會壞了吧
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 換成 map 會比較快吧
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 改成這樣應該沒問題吧
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 刪掉這行沒關係吧
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 刪掉這行可以嗎
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 改成這樣可以嗎
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 加上索引查詢會變快
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 聽說改成 map 更快
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 我想知道改成 for 的結果
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 寫這段的人想算總價
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:87: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("edit") is not equal to ("answer") - 刪掉的話
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:90: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("answer") is not equal to ("edit") - 濃縮成一句話
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:90: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("answer") is not equal to ("edit") - 把為什麼要更新那句拿掉
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:90: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("answer") is not equal to ("edit") - 去掉最後一句
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:90: error: -[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection] : XCTAssertEqual failed: ("answer") is not equal to ("edit") - 精簡一點
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection]' failed (0.006 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' passed (0.001 seconds).
+Test Suite 'PromptSettingsTests' failed at 2026-12-23 15:30:44.452.
+	 Executed 11 tests, with 29 failures (0 unexpected) in 3.129 (3.129) seconds
+Test Suite 'PromptTextTests' started at 2026-12-23 15:30:44.452.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["不要動匯出的檔案也要一起改。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["匯出 CSV 的時候檔案超過一萬筆就會逾時我想。", "改成分批寫入。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["只是後端沒有理它回傳的格式。", "不要變只能多加一個 total。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["把其他 session 都清掉。", "目前這台不要登出然後。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["你幫我在改密碼成功的時候把其他 session 都清掉目前這台不要登出。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["我想改成一次傳三張傳失敗的那張自動重試兩次畫面上的進度條不要拿掉。"]
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:143: error: -[HearMeTests.PromptTextTests testABadCutIsNoticed] : XCTAssertFalse failed - ["改標題。", "也要改網址。", "的顏色不要動。"]
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' failed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' started.
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' started.
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' passed (0.004 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' started.
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCleanupThatLosesSomethingIsRefused]' started.
+Test Case '-[HearMeTests.PromptTextTests testCleanupThatLosesSomethingIsRefused]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCleanupThatSaysSomethingTwiceIsRefused]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:157: error: -[HearMeTests.PromptTextTests testCleanupThatSaysSomethingTwiceIsRefused] : XCTAssertFalse failed
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:158: error: -[HearMeTests.PromptTextTests testCleanupThatSaysSomethingTwiceIsRefused] : XCTAssertFalse failed
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:159: error: -[HearMeTests.PromptTextTests testCleanupThatSaysSomethingTwiceIsRefused] : XCTAssertFalse failed
+Test Case '-[HearMeTests.PromptTextTests testCleanupThatSaysSomethingTwiceIsRefused]' failed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLayout]' started.
+Test Case '-[HearMeTests.PromptTextTests testLayout]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' started.
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' started.
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' started.
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' started.
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' started.
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' started.
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' started.
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:153: error: -[HearMeTests.PromptTextTests testWorkIsNotARestriction] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.constraint)") is not equal to ("Optional(HearMe.PromptSection.goal)") - 我想改成分批寫入，欄位順序不要改。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:153: error: -[HearMeTests.PromptTextTests testWorkIsNotARestriction] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.constraint)") is not equal to ("Optional(HearMe.PromptSection.goal)") - 改成分批寫入每批一千筆，欄位順序不要改。
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:153: error: -[HearMeTests.PromptTextTests testWorkIsNotARestriction] : XCTAssertEqual failed: ("Optional(HearMe.PromptSection.constraint)") is not equal to ("Optional(HearMe.PromptSection.goal)") - 我要換一個圖表套件，不要動版面。
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' failed (0.001 seconds).
+Test Suite 'PromptTextTests' failed at 2026-12-23 15:30:44.471.
+	 Executed 23 tests, with 13 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Suite 'PushToTalkTests' started at 2026-12-23 15:30:44.471.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' started.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' started.
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' started.
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' started.
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' passed (0.000 seconds).
+Test Suite 'PushToTalkTests' passed at 2026-12-23 15:30:44.472.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TaiwanTextTests' started at 2026-12-23 15:30:44.472.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' passed (0.004 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' passed (0.002 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' passed (0.000 seconds).
+Test Suite 'TaiwanTextTests' passed at 2026-12-23 15:30:44.480.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'TextRulesTests' started at 2026-12-23 15:30:44.480.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' started.
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' passed (0.001 seconds).
+Test Suite 'TextRulesTests' passed at 2026-12-23 15:30:44.482.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ToneResolverTests' started at 2026-12-23 15:30:44.482.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' started.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' started.
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' started.
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' passed (0.000 seconds).
+Test Suite 'ToneResolverTests' passed at 2026-12-23 15:30:44.482.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'UpdaterSignatureTests' started at 2026-12-23 15:30:44.482.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' started.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' passed (0.002 seconds).
+Test Suite 'UpdaterSignatureTests' passed at 2026-12-23 15:30:44.484.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'UpdaterTests' started at 2026-12-23 15:30:44.484.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' started.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' passed (0.001 seconds).
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' started.
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' passed (0.000 seconds).
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' started.
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' passed (0.000 seconds).
+Test Suite 'UpdaterTests' passed at 2026-12-23 15:30:44.485.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HearMeTests.xctest' failed at 2026-12-23 15:30:44.485.
+	 Executed 95 tests, with 42 failures (0 unexpected) in 3.332 (3.338) seconds
+Test Suite 'All tests' failed at 2026-12-23 15:30:44.485.
+	 Executed 95 tests, with 42 failures (0 unexpected) in 3.332 (3.340) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+Note: Some test targets reported failures:
+  - HearMeTests (XCTest)

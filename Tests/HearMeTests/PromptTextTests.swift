@@ -134,6 +134,54 @@ final class PromptTextTests: XCTestCase {
         XCTAssertFalse(PromptText.acceptsCleanup("", of: raw))
     }
 
+    /// Design review 2: each of these went out as "已貼上", cut in the wrong place. One bad cut means no sections.
+    func testABadCutIsNoticed() {
+        for bad in [["不要動匯出的檔案也要一起改。"], ["匯出 CSV 的時候檔案超過一萬筆就會逾時我想。", "改成分批寫入。"],
+                    ["只是後端沒有理它回傳的格式。", "不要變只能多加一個 total。"], ["把其他 session 都清掉。", "目前這台不要登出然後。"],
+                    ["你幫我在改密碼成功的時候把其他 session 都清掉目前這台不要登出。"],
+                    ["我想改成一次傳三張傳失敗的那張自動重試兩次畫面上的進度條不要拿掉。"], ["改標題。", "也要改網址。", "的顏色不要動。"],
+                    ["桌面版不受影響不要用套件然後在 Safari 上試一次。"], ["改好之後結一。", "張圖給我看。"]] {
+            XCTAssertFalse(PromptText.isCutWell(bad), "\(bad)")
+        }
+        for good in [["登入頁的 LoginForm 送出以後畫面會卡住。", "我想要送出的時候按鈕先停用，失敗的時候要顯示錯誤訊息。", "不要動到後端的 API。", "改完跑一下測試。"],
+                     ["orderService.ts 裡面的 fetchOrders 函式不要改名字因為別的地方也在用。", "不要加新的套件。"], ["逾時維持十秒，不要動。"], ["圖片的檔名不要動。"],
+                     ["The login button does nothing.", "Don't touch config.json because the tests use it."]] {
+            XCTAssertTrue(PromptText.isCutWell(good), "\(good)")
+        }
+    }
+
+    func testWorkIsNotARestriction() {
+        for s in ["我想改成分批寫入，欄位順序不要改。", "改成分批寫入每批一千筆，欄位順序不要改。", "我要換一個圖表套件，不要動版面。"] { XCTAssertEqual(PromptText.section(of: s), .goal, s) }
+    }
+
+    /// A refused cleanup still knows where the pauses are. The words stay as said, and a doubtful place gets no mark.
+    func testPunctuationWithoutTheWords() {
+        XCTAssertEqual(PromptText.punctuation(of: "首頁變慢，我懷疑是圖表太大，就改成滑到那一區才載入其他頁面，其他頁面先不要動。", on: "首頁變慢我懷疑是那個圖表太大就改成滑到那一區才載入其他頁面先不要動"),
+                       "首頁變慢，我懷疑是那個圖表太大，就改成滑到那一區才載入其他頁面先不要動。")
+        XCTAssertEqual(PromptText.punctuation(of: "前後端都要擋，用現有的那一組，最後跑 npm test。", on: "你前後端都要擋用現有的那一組不要新增最後跑 npm test"), "你前後端都要擋，用現有的那一組不要新增最後跑 npm test。")
+        XCTAssertEqual(PromptText.punctuation(of: "完全不同。", on: "先看 ./run.sh 的輸出"), "先看 ./run.sh 的輸出。")
+    }
+
+    func testWhatMustChangeTooIsNotWhatMustStay() {
+        XCTAssertEqual(PromptText.separateOpposites("存的還是 UTC 不要動匯出的檔案也要一起改"), "存的還是 UTC 不要動，匯出的檔案也要一起改")
+        for same in ["不要動後端也要補測試", "不要改檔名"] { XCTAssertEqual(PromptText.separateOpposites(same), same) }
+    }
+
+    func testWhatIsSaidWhenNothingWorkedIsUntouched() async {
+        let raw = "首頁變慢我懷疑是圖表太大就改成滑到那一區才載入其他頁面先不要動改完再跟我說一下結果怎麼樣"
+        let said = await PromptBuilder.build(raw, english: false, seconds: 0) { _ in nil }
+        XCTAssertEqual(said.text(oneLine: true), raw + "。")
+        XCTAssertFalse(said.usedModel)
+        XCTAssertEqual(PromptText.section(of: "改完用兩個帳號互相留言看看。"), .verify)
+    }
+
+    func testCleanupThatSaysSomethingTwiceIsRefused() {
+        XCTAssertFalse(PromptText.acceptsCleanup("改成滑到那一區才載入其他頁面，其他頁面先不要動。", of: "改成滑到那一區才載入其他頁面先不要動"))
+        XCTAssertFalse(PromptText.acceptsCleanup("一個是付款網址，網址也要跟著變。", of: "一個是付款網址也要跟著變"))
+        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，請加上快取並且補測試。", of: "首頁很慢"))
+        XCTAssertTrue(PromptText.acceptsCleanup("首頁的輪播圖被切掉，不要弄壞。", of: "呃首頁的輪波圖被切掉不要弄壞"))
+    }
+
     func testAStretchThatCouldNotBeCutNeverClaimsToBeTidied() async {
         let raw = "登入頁在手機上會跑版按鈕被切掉我想要改成一欄不要動桌機版改完用手機寬度看一下有沒有問題"
         // No time for the model: nothing is cut.

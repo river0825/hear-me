@@ -78,6 +78,36 @@ final class PromptSettingsTests: XCTestCase {
         }
     }
 
+    /// Design review 2: "改成", "加上" and "刪掉" also open questions.
+    func testQuestionsAboutAChangeNeverReplaceTheSelection() {
+        for s in ["改成 for 迴圈效能差多少", "把這個變數的用途講給我聽", "說一下改成 for 迴圈的影響", "幫我確認這段加上快取以後安不安全", "修這個要多久", "換個說法解釋一下",
+                  "寫這段的人是想算總價吧", "tell me if this change is safe", "加上 try catch 就不會壞了吧", "換成 map 會比較快吧", "改成這樣應該沒問題吧", "刪掉這行沒關係吧",
+                  "user 如果是 null 會發生什麼事", "這裡少了 await 對吧", "告訴我這行的用途", "is this safe to remove", "講解一下這段", "id 沒傳進來的話呢",
+                  "刪掉這行可以嗎", "改成這樣可以嗎", "加上索引查詢會變快", "聽說改成 map 更快", "如果拿掉 await", "我想知道改成 for 的結果", "寫這段的人想算總價", "show me what to change", "刪掉的話", "移除這個套件的風險"] {
+            XCTAssertEqual(Explainer.intent(of: s), .answer, s)
+        }
+        for s in ["濃縮成一句話", "把為什麼要更新那句拿掉", "去掉最後一句", "精簡一點", "把最後一句刪掉", "把 total 改名叫 sum", "幫我把這段改成條列", "make it sound more friendly", "改短一點吧", "這段改成條列", "我想改成條列", "加上註解說明", "換個說法"] {
+            XCTAssertEqual(Explainer.intent(of: s), .edit, s)
+        }
+    }
+
+    /// Whatever the wording was: an explanation never goes over code.
+    func testAnExplanationIsNotAReplacementForCode() {
+        let sum = "const total = items.reduce((a, b) => a + b.price, 0)", user = "const user = await db.users.findOne({ id }); return user.name"
+        for (selected, result) in [
+            (sum, "使用 for 迴圈的效能較差，因為 reduce 需要遍歷整個陣列並進行累加。"), (sum, "這個變數用於計算所有項目價格的總和。"),
+            (user, "這項變更是否安全取決於資料庫的權限。若 `db.users` 集合的查詢權限足夠，則較為安全。建議使用 `.lean()`。"),
+            (sum, "This line adds up the price of every item by calling items.reduce()."),
+            (sum, "const total = sum(items)\n\n這樣改會比較好讀。"), ("npm ERR! code ERESOLVE", "套件版本互相衝突。"),
+        ] { XCTAssertTrue(Explainer.isExplanation(result, insteadOf: selected, instruction: "改一下"), result) }
+        for (selected, result, say) in [
+            (sum, "const sum = items.reduce((a, b) => a + b.price, 0)", "把 total 改名叫 sum"), (sum, "// 計算所有項目的總價\n\(sum)", "加上註解"),
+            ("def avg(xs): return sum(xs) / len(xs)", "def avg(xs):\n    \"\"\"\n    計算平均值。\n    \"\"\"\n    return sum(xs) / len(xs)", "加上註解"),
+            ("<h1>歡迎</h1>", "<h1>歡迎回來</h1>", "改成歡迎回來"), ("我們下週（三）會推出新版本。", "下週推出新版。", "改短一點"),
+            ("Please update the app next week.", "請在下週更新。", "翻成中文"), ("Please update the app next week.", "Please update soon.", "改短一點"),
+        ] { XCTAssertFalse(Explainer.isExplanation(result, insteadOf: selected, instruction: say), result) }
+    }
+
     func testAnswersArePlainTaiwanText() {
         XCTAssertEqual(Explainer.clean("**原因**：`items` 是 undefined，这个组件没有数据。\n```js\n  if (x) {}\n```"), "原因：items 是 undefined，這個元件沒有資料。\n  if (x) {}")
         XCTAssertEqual(TaiwanText.fromSimplified("程式碼在公里後面只有一台，乾淨的麵"), "程式碼在公里後面只有一台，乾淨的麵")

@@ -205,7 +205,11 @@ enum CLI {
                     let t = Date()
                     let intent = Explainer.intent(of: say)
                     print("intent: \(intent)")
-                    let out = intent == .answer ? try await Explainer.answer(selected: selected, question: say) : try await Polisher.applyCommand(selected: selected, instruction: say, speechLocale: locale)
+                    var out = intent == .answer ? try await Explainer.answer(selected: selected, question: say) : try await Polisher.applyCommand(selected: selected, instruction: say, speechLocale: locale)
+                    if intent == .edit, Explainer.isExplanation(out, insteadOf: selected, instruction: say) {
+                        print("explanation, not an edit: shown in the answer window, nothing pasted")
+                        out = try await Explainer.answer(selected: selected, question: say)
+                    }
                     print("result (\(String(format: "%.2f", Date().timeIntervalSince(t)))s):")
                     print(out)
                 } else {
