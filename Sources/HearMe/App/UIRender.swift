@@ -21,6 +21,7 @@ enum UIRender {
             ("hud-remembered-copied", .notice(HUDNotice(title: "記住了，整句已複製", detail: "要換掉原本那句，先選取它再按 ⌘V。", seconds: 5)), "", ""),
             ("hud-nohistory", .notice(HUDNotice(ok: false, title: "還沒有聽寫記錄", detail: "按住 fn／🌐 鍵說一句話，再回來改。", seconds: 3)), "", ""),
             ("hud-error", .error("這台電腦沒有麥克風輸入裝置"), "", ""),
+            ("hud-edit-failed", .error(Polisher.editFailure(Explainer.Failure.tooLong)), "", ""),
         ]
         for (name, state, final, volatile) in samples {
             pipeline.debugSet(state: state, finalText: final, volatileText: volatile)
@@ -39,6 +40,8 @@ enum UIRender {
         reports.append(("hud-prompt-news", news, long.text(oneLine: true)))
         english.lines[1] = PromptLine(text: "跑一下 npm test。", section: .verify, untranslated: true)
         reports.append(("hud-prompt-partly-english", PasteReport(english), english.text(oneLine: true)))
+        var replaced = PasteReport(); replaced.replaced = true
+        reports.append(("hud-replaced", replaced, "短一點的文字。"))
         var plain = long; plain.usedModel = false
         reports.append(("hud-prompt-notpolished", PasteReport(plain), plain.text(oneLine: true)))
         for (name, report, text) in reports {
