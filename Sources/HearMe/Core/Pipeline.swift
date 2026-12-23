@@ -75,7 +75,14 @@ struct PasteReport: Equatable {
 }
 
 /// A question about the selection, for the answer window.
-struct Question: Equatable { var selected: String; var text: String; var app: String?; var asked = Date() }
+struct Question: Equatable {
+    var selected: String
+    var text: String
+    var app: String?
+    var asked = Date()
+    /// A change that was asked for, already made: shown to be copied instead of pasted over the original.
+    var rewritten: String?
+}
 
 enum DictationMode: String { case dictate, command }
 
@@ -255,10 +262,10 @@ final class Pipeline: ObservableObject {
             var output: String
             var prompt: PromptDraft?
             if mode == .command, let selected = selectedText {
-                @MainActor func ask() {
-                    EventLog.record("question", chars: selected.count, app: bundleId)
+                @MainActor func ask(rewritten: String? = nil) {
+                    EventLog.record(rewritten == nil ? "question" : "rewrite-shown", chars: selected.count, app: bundleId)
                     setIdle()
-                    onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt))
+                    onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt, rewritten: rewritten))
                 }
                 if Explainer.intent(of: raw) == .answer { return ask() }
                 guard session == mine else { return }
@@ -272,6 +279,7 @@ final class Pipeline: ObservableObject {
                 }
                 guard session == mine else { return }
                 if Explainer.isExplanation(output, insteadOf: selected, instruction: raw) { return ask() }
+                if Explainer.keepsOriginal(selected, app: bundleId) { return ask(rewritten: output) }
             } else if settings.polishEnabled {
                 let request = PolishRequest(
                     raw: raw, tone: tone, outputLanguage: settings.outputLanguage,

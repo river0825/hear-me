@@ -91,6 +91,18 @@ final class PromptSettingsTests: XCTestCase {
         }
     }
 
+    /// Two reviews found a new wording that put a paragraph over the code, so code is not replaced at all.
+    func testCodeAndErrorsAreNeverReplaced() {
+        for s in ["const total = items.reduce((a, b) => a + b.price, 0)", "def avg(xs): return sum(xs) / len(xs)", "x = 1", "npm run build --prod", "zsh: command not found: pnpm", "Segmentation fault: 11",
+                  "npm ERR! code ERESOLVE", "{\n  \"name\": \"hearme\"\n}", "color: red;", "// 計算總價\nlet total = sum(items)", "TypeError: Cannot read properties of undefined (reading \"map\")", "SELECT id FROM users", "src/cart/Summary.tsx", "retries: 3", "user.name"] {
+            XCTAssertTrue(Explainer.keepsOriginal(s, app: "com.microsoft.VSCode"), s)
+        }
+        for s in ["我們下週（三）會推出新版本，請大家記得更新。", "Please update the app next week. Login is faster now.", "首頁的 dashboard 載入很慢，錯誤訊息也看不懂。", "會議改到三點"] {
+            XCTAssertFalse(Explainer.keepsOriginal(s, app: "com.apple.mail"), s)
+            XCTAssertTrue(Explainer.keepsOriginal(s, app: "com.apple.Terminal"), "text on a terminal screen cannot be replaced")
+        }
+    }
+
     /// Whatever the wording was: an explanation never goes over code.
     func testAnExplanationIsNotAReplacementForCode() {
         let sum = "const total = items.reduce((a, b) => a + b.price, 0)", user = "const user = await db.users.findOne({ id }); return user.name"

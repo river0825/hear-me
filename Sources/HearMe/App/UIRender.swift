@@ -56,6 +56,9 @@ enum UIRender {
             a.preview("這個錯誤是什麼意思", phase)
             written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
+        let rewritten = AnswerPanelController()
+        rewritten.preview("把 total 改名叫 sum", .answered("const sum = items.reduce((a, b) => a + b.price, 0)"), rewritten: true)
+        written.append(try snapshot(rewritten.panel.contentView!, to: dir.appendingPathComponent("answer-rewritten.png")))
         let settingsView = NSHostingView(rootView: SettingsView(settings: settings, height: 1700))
         written.append(try snapshot(settingsView, to: dir.appendingPathComponent("settings.png")))
         let store = CorrectionStore(url: dir.appendingPathComponent("demo-corrections.json"))

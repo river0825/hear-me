@@ -42,6 +42,18 @@ enum Explainer {
         return .answer
     }
 
+    /// Code, commands, logs and anything on a terminal screen: the result is shown to be copied, never pasted over it.
+    /// Wording alone cannot tell "改成 for 迴圈效能差很多" from a request, and the small model often breaks the code it
+    /// rewrites. A sentence taken for code only costs a copy and a paste.
+    static func keepsOriginal(_ selected: String, app: String?) -> Bool {
+        if Settings.isTerminal(app) { return true }
+        let n = lines(of: selected)
+        if n.code > 0, n.code >= n.prose { return true }
+        guard !PromptText.hasHan(selected) else { return false }
+        return looksLikeError(selected) || selected.range(of: "(?m)(?:^|\\s)--?[a-z][\\w-]*|[\\w-]+[./_][A-Za-z_]\\w*|^\\s*[\"']?[\\w.-]+[\"']?\\s*[:=]\\s*\\S+\\s*,?$|\\b[a-z]+[A-Z]\\w*|^\\s*(?i:select|insert|update|delete)\\s.*\\b(?:FROM|INTO|SET|from|into|set)\\b",
+                                                             options: .regularExpression) != nil
+    }
+
     /// True when the "edited" text talks about the selection instead of being a new version of it. Such text must not
     /// be pasted over code, whatever the instruction sounded like.
     static func isExplanation(_ result: String, insteadOf selected: String, instruction: String) -> Bool {

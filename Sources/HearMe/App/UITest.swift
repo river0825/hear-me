@@ -406,6 +406,16 @@ enum UITest {
         await key(esc)
         check("Esc closes", !panel.isOpen)
 
+        let code = "const sum = items.reduce((a, b) => a + b.price, 0)"
+        let asked = calls
+        panel.open(Question(selected: "const total = 0", text: "把 total 改名叫 sum", app: "test", rewritten: code), takeKeyboard: true)
+        check("changed code is shown at once and not asked again", panel.phase == .answered(code) && calls == asked && panel.heading.stringValue == "改好的內容" && panel.caution.stringValue.hasPrefix("原文沒有動"))
+        shot(panel.panel, "34-answer-rewritten")
+        TextInjector.leaveOnClipboard("別的")
+        await key(enter)
+        check("Enter copies the changed code", NSPasteboard.general.string(forType: .string) == code)
+        await key(esc)
+
         panel.answer = { _ in try await Task.sleep(nanoseconds: 300_000_000); return Array(repeating: words, count: 60).joined(separator: "\n") }
         panel.open(q, takeKeyboard: false)
         check("does not take the keyboard from someone typing", !panel.panel.isKeyWindow && panel.escLabel.isHidden)

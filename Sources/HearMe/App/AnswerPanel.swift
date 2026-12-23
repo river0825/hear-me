@@ -11,7 +11,8 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     let actionButton = FocusButton(title: "複製回答", target: nil, action: nil)
     let escLabel = NSTextField(labelWithString: "Esc 關閉")
     let status = NSTextField(wrappingLabelWithString: "")
-    let caution = NSTextField(wrappingLabelWithString: "這台電腦上的小模型回答的，可能有錯。改之前先確認。")
+    let caution = NSTextField(wrappingLabelWithString: "")
+    let heading = NSTextField(labelWithString: "回答")
     private(set) var phase: Phase = .loading
     /// Replaced by the UI test, which must not depend on what the model says.
     var answer: (Question) async throws -> String = { try await Explainer.answer(selected: $0.selected, question: $0.text) }
@@ -27,6 +28,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     private var question: Question?
     private var task: Task<Void, Never>?
     private var copied: Timer?
+    private var copyTitle = "複製回答"
 
     override init() {
         super.init()
@@ -39,20 +41,38 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     /// arrives the user may be typing again.
     func open(_ q: Question, takeKeyboard: Bool) {
         question = q
-        asked.stringValue = "你問：\(q.text)"
-        set(.loading)
+        label(q.text, rewritten: q.rewritten != nil)
+        set(q.rewritten.map { .answered($0) } ?? .loading)
         if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
         if takeKeyboard {
             panel.makeKeyAndOrderFront(nil)
             panel.makeFirstResponder(textView)
         } else { panel.orderFrontRegardless() }
         escLabel.isHidden = !panel.isKeyWindow
-        ask()
+        if let text = q.rewritten {
+            save(text, of: q, mode: "command", seconds: 0)
+            announce("改好了，原文沒有動")
+        } else { ask() }
+    }
+
+    private func label(_ text: String, rewritten: Bool) {
+        asked.stringValue = (rewritten ? "你說：" : "你問：") + text
+        heading.stringValue = rewritten ? "改好的內容" : "回答"
+        copyTitle = rewritten ? "複製改好的內容" : "複製回答"
+        caution.stringValue = rewritten ? "原文沒有動。這台電腦上的小模型改的，可能有錯，貼上前先確認。" : "這台電腦上的小模型回答的，可能有錯。改之前先確認。"
+        panel.setAccessibilityLabel(heading.stringValue)
+        textView.setAccessibilityLabel(heading.stringValue + "，唯讀")
+    }
+
+    /// The selected text is not kept.
+    private func save(_ text: String, of q: Question, mode: String, seconds: TimeInterval) {
+        History.shared.append(HistoryEntry(date: Date(), app: q.app, mode: mode, tone: "general", raw: q.text, output: text,
+                                           audioSeconds: 0, transcribeSeconds: 0, polishSeconds: seconds))
     }
 
     /// Evidence hook: a state without a question or a model.
-    func preview(_ text: String, _ phase: Phase) {
-        asked.stringValue = "你問：\(text)"
+    func preview(_ text: String, _ phase: Phase, rewritten: Bool = false) {
+        label(text, rewritten: rewritten)
         set(phase)
     }
 
@@ -77,9 +97,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             guard let self, !Task.isCancelled else { return }
             if case .answered(let text) = next {
                 EventLog.record("answered", seconds: Date().timeIntervalSince(started), chars: text.count)
-                // The selected code is not kept.
-                History.shared.append(HistoryEntry(date: Date(), app: q.app, mode: "answer", tone: "general", raw: q.text, output: text,
-                                                   audioSeconds: 0, transcribeSeconds: 0, polishSeconds: Date().timeIntervalSince(started)))
+                self.save(text, of: q, mode: "answer", seconds: Date().timeIntervalSince(started))
             }
             self.set(next)
             switch next {
@@ -96,7 +114,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         spinner.isHidden = !loading
         if loading { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
         var text = ""
-        actionButton.title = "複製回答"
+        actionButton.title = copyTitle
         actionButton.isHidden = false
         actionButton.isEnabled = !loading
         switch new {
@@ -115,8 +133,8 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             actionButton.isHidden = !why.canOpenSettings
         }
         let message = NSMutableAttributedString(string: status.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor])
-        let heading = (status.stringValue as NSString).range(of: "\n").location
-        if heading != NSNotFound { message.addAttribute(.font, value: NSFont.systemFont(ofSize: 13, weight: .semibold), range: NSRange(location: 0, length: heading)) }
+        let firstLine = (status.stringValue as NSString).range(of: "\n").location
+        if firstLine != NSNotFound { message.addAttribute(.font, value: NSFont.systemFont(ofSize: 13, weight: .semibold), range: NSRange(location: 0, length: firstLine)) }
         status.attributedStringValue = message
         textView.string = text
         textView.setSelectedRange(NSRange(location: 0, length: 0))
@@ -139,7 +157,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             announce("已複製")
             copied?.invalidate()
             copied = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
-                MainActor.assumeIsolated { self?.actionButton.title = "複製回答" }
+                MainActor.assumeIsolated { if let self { self.actionButton.title = self.copyTitle } }
             }
         case .failed(.noAnswer): set(.loading); ask()
         case .failed(.unavailable):
@@ -180,8 +198,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         background.state = .active
         background.maskImage = FixPanelController.roundedMask(14)
 
-        let title = NSTextField(labelWithString: "回答")
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        heading.font = .systemFont(ofSize: 13, weight: .semibold)
         closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "關閉")
         closeButton.isBordered = false
         closeButton.contentTintColor = .labelColor
@@ -191,7 +208,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         closeButton.action = #selector(closeClicked)
         closeButton.widthAnchor.constraint(equalToConstant: 24).isActive = true
         closeButton.heightAnchor.constraint(equalToConstant: 24).isActive = true
-        let top = NSStackView(views: [title, NSView(), closeButton])
+        let top = NSStackView(views: [heading, NSView(), closeButton])
 
         for (label, size) in [(asked, 12.0), (status, 13.0), (caution, 12.0), (escLabel, 12.0)] {
             label.font = .systemFont(ofSize: size)
