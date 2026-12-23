@@ -22,23 +22,46 @@ final class Transcriber {
     final class Track {
         let localeId: String
         let module: SpeechTranscriber
-        var finalText = ""
-        var volatileText = ""
-        var confidenceSum = 0.0
-        var confidenceWeight = 0.0
         var task: Task<Void, Never>?
+        // Written by the results task, read from the main thread and finish(): always under `lock`.
+        private let lock = NSLock()
+        private var _final = ""
+        private var _volatile = ""
+        private var confidenceSum = 0.0
+        private var confidenceWeight = 0.0
         init(localeId: String, module: SpeechTranscriber) { self.localeId = localeId; self.module = module }
-        var text: String { (finalText + volatileText).trimmingCharacters(in: .whitespacesAndNewlines) }
-        var meanConfidence: Double { confidenceWeight > 0 ? confidenceSum / confidenceWeight : 0 }
+        var finalText: String { lock.withLock { _final } }
+        var volatileText: String { lock.withLock { _volatile } }
+        var text: String { lock.withLock { _final + _volatile }.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var meanConfidence: Double { lock.withLock { confidenceWeight > 0 ? confidenceSum / confidenceWeight : 0 } }
+
+        /// Record one recognizer result; returns the (final, volatile) pair for the HUD.
+        func accept(_ text: String, isFinal: Bool, confidence: (sum: Double, weight: Double)) -> (String, String) {
+            lock.withLock {
+                if isFinal {
+                    _final += text; _volatile = ""
+                    confidenceSum += confidence.sum; confidenceWeight += confidence.weight
+                } else {
+                    _volatile = text
+                }
+                return (_final, _volatile)
+            }
+        }
     }
 
     struct Outcome { let text: String; let localeId: String; let alternatives: [(localeId: String, text: String, confidence: Double)] }
 
-    private var analyzer: SpeechAnalyzer?
-    private var tracks: [Track] = []
-    private var converter: BufferConverter?
-    private var continuation: AsyncStream<AnalyzerInput>.Continuation?
-    private(set) var fedBuffers = 0
+    // start() runs on a background executor, feed() on the audio thread, finish()/cancel() elsewhere.
+    // `lock` guards everything below; `feedLock` makes sure no buffer is being converted during teardown.
+    private let lock = NSLock()
+    private let feedLock = NSLock()
+    private var _analyzer: SpeechAnalyzer?
+    private var _tracks: [Track] = []
+    private var closed = false
+    private var converter: BufferConverter?                                 // feedLock
+    private var continuation: AsyncStream<AnalyzerInput>.Continuation?      // feedLock
+    private var fedBuffers = 0                                              // feedLock
+    private var tracks: [Track] { lock.withLock { _tracks } }
     /// (finalized so far, current volatile tail) of the primary language, for the live HUD.
     var onUpdate: ((String, String) -> Void)?
 
@@ -107,25 +130,16 @@ final class Transcriber {
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: modules.map(\.module)) else {
             throw TranscribeError.noAudioFormat
         }
-        converter = BufferConverter(targetFormat: format)
         let (stream, cont) = AsyncStream<AnalyzerInput>.makeStream()
-        continuation = cont
+        feedLock.withLock { converter = BufferConverter(targetFormat: format); continuation = cont; fedBuffers = 0 }
         for (index, track) in modules.enumerated() {
             track.task = Task { [weak self] in
                 do {
                     for try await result in track.module.results {
                         let text = String(result.text.characters)
-                        if result.isFinal {
-                            track.finalText += text
-                            track.volatileText = ""
-                            let c = Self.confidence(of: result.text)
-                            track.confidenceSum += c.sum; track.confidenceWeight += c.weight
-                        } else {
-                            track.volatileText = text
-                        }
-                        Log.info("[\(track.localeId)] final=\(result.isFinal) range=\(result.range.start.seconds)-\(result.range.end.seconds) text=\(text)")
+                        let (f, v) = track.accept(text, isFinal: result.isFinal, confidence: result.isFinal ? Self.confidence(of: result.text) : (0, 0))
+                        if result.isFinal { Log.info("[\(track.localeId)] final range=\(result.range.start.seconds)-\(result.range.end.seconds) text=\(Log.redact(text))") }
                         if index == 0, let self {
-                            let f = track.finalText, v = track.volatileText
                             DispatchQueue.main.async { self.onUpdate?(f, v) }
                         }
                     }
@@ -136,13 +150,33 @@ final class Transcriber {
             }
         }
         try await analyzer.start(inputSequence: stream)
-        self.analyzer = analyzer
-        self.tracks = modules
-        fedBuffers = 0
+        let abandoned = lock.withLock { () -> Bool in
+            if closed { return true }
+            _analyzer = analyzer; _tracks = modules
+            return false
+        }
+        if abandoned {
+            // cancel() ran while the model was still loading (20 s timeout, or the user let go early).
+            closeInput()
+            await analyzer.cancelAndFinishNow()
+            modules.forEach { $0.task?.cancel() }
+            throw CancellationError()
+        }
         Log.info("transcriber started (\(modules.map(\.localeId).joined(separator: "+")), analyzer format \(format.sampleRate) Hz)")
     }
 
+    /// Stop accepting audio. Waits for a buffer that is being converted right now.
+    private func closeInput() {
+        feedLock.withLock { continuation?.finish(); continuation = nil; converter = nil }
+    }
+
+    /// Take the analyzer and tracks away from everyone else; the second caller gets nothing.
+    private func detach() -> (SpeechAnalyzer?, [Track]) {
+        lock.withLock { closed = true; let r = (_analyzer, _tracks); _analyzer = nil; _tracks = []; return r }
+    }
+
     func feed(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime?) {
+        feedLock.lock(); defer { feedLock.unlock() }
         guard let converter, let continuation else { return }
         do {
             if let converted = try converter.convert(buffer) {
@@ -157,8 +191,10 @@ final class Transcriber {
 
     /// Flush, wait briefly for the last results, pick the best language and return everything.
     func finish() async -> Outcome {
-        Log.info("transcriber finish: fed \(fedBuffers) buffers, text so far \(currentText.count) chars")
-        continuation?.finish()
+        Log.info("transcriber finish: fed \(feedLock.withLock { fedBuffers }) buffers, text so far \(currentText.count) chars")
+        closeInput()
+        // Keep `tracks` readable while we wait: if this takes too long the pipeline falls back to currentText.
+        let (analyzer, tracks) = lock.withLock { closed = true; return (_analyzer, _tracks) }
         do {
             try await analyzer?.finalizeAndFinishThroughEndOfInput()
             Log.info("analyzer finished")
@@ -175,7 +211,7 @@ final class Transcriber {
             tasks.forEach { $0?.cancel() }
         }
         let outcome = Self.choose(tracks)
-        analyzer = nil; tracks = []; converter = nil; continuation = nil
+        _ = detach()
         return outcome
     }
 
@@ -215,7 +251,7 @@ final class Transcriber {
             }
         }
         if tracks.count > 1 {
-            Log.info("language pick: " + tracks.map { "\($0.localeId) conf=\(String(format: "%.2f", $0.meanConfidence)) script=\(String(format: "%.2f", scriptMatch($0.text, localeId: $0.localeId))) \"\($0.text.prefix(40))\"" }.joined(separator: " | ") + " → \(best.localeId)")
+            Log.info("language pick: " + tracks.map { "\($0.localeId) conf=\(String(format: "%.2f", $0.meanConfidence)) script=\(String(format: "%.2f", scriptMatch($0.text, localeId: $0.localeId))) \(Log.redact($0.text))" }.joined(separator: " | ") + " → \(best.localeId)")
         }
         return Outcome(text: best.text, localeId: best.localeId, alternatives: alts)
     }
@@ -234,10 +270,10 @@ final class Transcriber {
     }
 
     func cancel() async {
-        continuation?.finish()
+        closeInput()
+        let (analyzer, tracks) = detach()
         await analyzer?.cancelAndFinishNow()
         tracks.forEach { $0.task?.cancel() }
-        analyzer = nil; tracks = []; converter = nil; continuation = nil
     }
 
     // MARK: file (CLI test mode): same code path as the microphone, fed from a file.
@@ -264,10 +300,14 @@ enum Log {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("HearMe.log")
     }()
-    private static let queue = DispatchQueue(label: "hearme.log")
+    fileprivate static let queue = DispatchQueue(label: "hearme.log")
     private static let stamp: DateFormatter = {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"; return f
     }()
+
+    /// The log is what people send in when something breaks, so what they said must not be in it.
+    /// (history.jsonl on the same Mac keeps the text.) `--verbose` command-line runs print it in full.
+    static func redact(_ s: String) -> String { verbose ? "\"\(s)\"" : "(\(s.count) chars)" }
 
     static func info(_ s: String) { write(s, stderr: verbose) }
     static func warn(_ s: String) { write(s, stderr: true) }
@@ -276,6 +316,7 @@ enum Log {
         let line = "\(stamp.string(from: Date())) \(s)\n"
         if stderr { FileHandle.standardError.write(Data(("[hearme] " + s + "\n").utf8)) }
         queue.async {
+            rotateIfNeeded()
             if let h = try? FileHandle(forWritingTo: fileURL) {
                 defer { try? h.close() }
                 _ = try? h.seekToEnd()
@@ -284,6 +325,31 @@ enum Log {
                 try? Data(line.utf8).write(to: fileURL)
             }
         }
+    }
+}
+
+extension Log {
+    /// Logs up to v0.2.0 contain dictated text. Move such a file aside once so it is never exported.
+    static let redactedHeader = "# Hear Me log (no dictated text)\n"
+    static func retireUnredactedLog() {
+        queue.sync {
+            guard let h = try? FileHandle(forReadingFrom: fileURL) else { try? Data(redactedHeader.utf8).write(to: fileURL); return }
+            let head = (try? h.read(upToCount: redactedHeader.utf8.count)) ?? Data()
+            try? h.close()
+            guard head != Data(redactedHeader.utf8) else { return }
+            let old = fileURL.deletingLastPathComponent().appendingPathComponent("HearMe-before-0.3.log")
+            try? FileManager.default.moveItem(at: fileURL, to: old)
+            if !FileManager.default.fileExists(atPath: fileURL.path) { try? Data(redactedHeader.utf8).write(to: fileURL) }
+        }
+    }
+
+    /// Keep the log below ~2 MB; the previous one stays as HearMe.1.log.
+    fileprivate static func rotateIfNeeded() {
+        guard let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path))?[.size] as? Int, size > 2_000_000 else { return }
+        let old = fileURL.deletingLastPathComponent().appendingPathComponent("HearMe.1.log")
+        try? FileManager.default.removeItem(at: old)
+        try? FileManager.default.moveItem(at: fileURL, to: old)
+        try? Data(redactedHeader.utf8).write(to: fileURL)
     }
 }
 

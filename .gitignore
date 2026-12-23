@@ -1,4 +1,5 @@
 .build/
+.build-tsan/
 build/
 *.xcodeproj
 .DS_Store

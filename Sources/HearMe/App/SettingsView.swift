@@ -20,6 +20,12 @@ struct SettingsView: View {
                 }
                 Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。按住 ⇧ 加快捷鍵＝對選取的文字下指令。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
                     .font(.caption).foregroundStyle(.secondary)
+                Picker("改上一句", selection: $settings.fixHotkey) {
+                    ForEach(FixHotkeyChoice.allCases) { Text($0.label).tag($0) }
+                }
+                if settings.fixHotkeyTaken {
+                    Label("這組快捷鍵已被占用，請換一組。", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+                }
             }
             Section("語音") {
                 Picker("辨識語言", selection: $settings.speechLocale) {
@@ -80,6 +86,9 @@ struct SettingsView: View {
             Section("記錄") {
                 LabeledContent("聽寫記錄檔（只存在本機）") {
                     Button("在 Finder 顯示") { NSWorkspace.shared.activateFileViewerSelecting([History.shared.url]) }
+                }
+                LabeledContent("詳細記錄（舊版留下的檔案含你說過的內容，不要傳給別人）") {
+                    Button("在 Finder 顯示") { NSWorkspace.shared.activateFileViewerSelecting([Log.fileURL]) }
                 }
             }
             Section("更新") {

@@ -44,7 +44,14 @@ final class History {
     }
 
     func recent(_ n: Int) -> [HistoryEntry] {
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        // The menu is rebuilt on every state change; read the tail, not months of dictation.
+        guard let h = try? FileHandle(forReadingFrom: url) else { return [] }
+        defer { try? h.close() }
+        let size = (try? h.seekToEnd()) ?? 0
+        let tail: UInt64 = 256 * 1024
+        try? h.seek(toOffset: size > tail ? size - tail : 0)
+        // A cut in the middle of a character or line only spoils the first line, which fails to decode.
+        let text = String(decoding: (try? h.readToEnd()) ?? Data(), as: UTF8.self)
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
         return text.split(separator: "\n").suffix(n).reversed().compactMap { line in

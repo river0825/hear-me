@@ -151,8 +151,8 @@ final class CorrectionTests: XCTestCase {
 
     func testDiffMultipleAndAscii() {
         let reps = TextDiff.replacements(old: "請把 Irannote 的記錄繪出", new: "請把 IronNote 的記錄匯出")
-        XCTAssertEqual(reps.map(\.wrong), ["Irannote", "記錄繪"])
-        XCTAssertEqual(reps.map(\.right), ["IronNote", "記錄匯"])
+        XCTAssertEqual(reps.map(\.wrong), ["Irannote", "繪出"])
+        XCTAssertEqual(reps.map(\.right), ["IronNote", "匯出"])
     }
 
     func testDiffIgnoresPureInsertOrDelete() {
@@ -222,6 +222,11 @@ final class DevVocabularyTests: XCTestCase {
     func testDictionaryTermsGetFuzzyRepairToo() {
         let (out, _) = TextRules.repairAsciiWords("請把 Irannote 的記錄匯出到 github", terms: DevVocabulary.terms + ["IronNote"])
         XCTAssertEqual(out, "請把 IronNote 的記錄匯出到 GitHub")
+    }
+
+    func testRepairsCloudflare() {
+        let (out, _) = TextRules.repairAsciiWords("網站放在 clouefare 上面", terms: DevVocabulary.terms)
+        XCTAssertEqual(out, "網站放在 Cloudflare 上面")
     }
 
     func testKeepsInflectionsAndShortWords() {

@@ -35,6 +35,21 @@ enum HotkeyChoice: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// Shortcut that opens "改上一句".
+enum FixHotkeyChoice: String, CaseIterable, Codable, Identifiable {
+    case controlOptionCommandE, controlCommandE, off
+    var id: String { rawValue }
+    var label: String { self == .off ? "關閉" : keys }
+    var keys: String {
+        switch self {
+        case .controlOptionCommandE: return "⌃⌥⌘E"
+        case .controlCommandE: return "⌃⌘E"
+        case .off: return ""
+        }
+    }
+    var spoken: String { self == .controlCommandE ? "Control Command E" : "Control Option Command E" }
+}
+
 enum OutputLanguage: String, CaseIterable, Codable, Identifiable {
     case same, english, japanese, traditionalChinese
     var id: String { rawValue }
@@ -112,6 +127,9 @@ final class Settings: ObservableObject {
     private var saving = false
 
     @Published var hotkey: HotkeyChoice { didSet { save() } }
+    @Published var fixHotkey: FixHotkeyChoice { didSet { save() } }
+    /// Not saved: another app already owns the chosen shortcut.
+    @Published var fixHotkeyTaken = false
     @Published var speechLocale: String { didSet { save() } }
     /// Second language transcribed in parallel; "" = off.
     @Published var secondaryLocale: String { didSet { save() } }
@@ -129,6 +147,7 @@ final class Settings: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         hotkey = HotkeyChoice(rawValue: defaults.string(forKey: "hotkey") ?? "") ?? .fn
+        fixHotkey = FixHotkeyChoice(rawValue: defaults.string(forKey: "fixHotkey") ?? "") ?? .controlOptionCommandE
         speechLocale = defaults.string(forKey: "speechLocale") ?? "zh_TW"
         secondaryLocale = defaults.string(forKey: "secondaryLocale") ?? "en_US"
         polishEnabled = defaults.object(forKey: "polishEnabled") as? Bool ?? true
@@ -154,6 +173,7 @@ final class Settings: ObservableObject {
 
     private func save() {
         defaults.set(hotkey.rawValue, forKey: "hotkey")
+        defaults.set(fixHotkey.rawValue, forKey: "fixHotkey")
         defaults.set(speechLocale, forKey: "speechLocale")
         defaults.set(secondaryLocale, forKey: "secondaryLocale")
         defaults.set(polishEnabled, forKey: "polishEnabled")

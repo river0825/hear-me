@@ -6,24 +6,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = Settings.shared
     private(set) var pipeline: Pipeline!
     private var statusItem: NSStatusItem!
-    private var hud: HUDPanel!
+    private(set) var hud: HUDPanel!
     private let hotkey = HotkeyMonitor()
     private var ptt = PushToTalkMachine()
     private let settingsWindow = SettingsWindowController()
     private let correctionWindow = CorrectionWindowController()
     private var cancellables = Set<AnyCancellable>()
-    private var hideTimer: Timer?
+    let fixHotkey = FixHotkey()
+    private(set) var fixPanel: FixPanelController!
+    private var endedBadly = false
     private var availableUpdate: ReleaseInfo?
     private var updateStatus: String?   // non-nil while an install is running
     private var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        NSApp.mainMenu = Self.editMenu()
+        Log.retireUnredactedLog()
+        EventLog.enabled = true
+        EventLog.record("launch")
+        if let stage = RunMarker.begin() {
+            endedBadly = true
+            Log.warn("previous run did not end normally; it was: \(stage)")
+            switch stage {
+            case "listening": EventLog.record("previous-run-died", detail: "listening")
+            case "polishing": EventLog.record("previous-run-died", detail: "polishing")
+            case "pasting": EventLog.record("previous-run-died", detail: "pasting")
+            default: EventLog.record("previous-run-died", detail: "idle")
+            }
+        }
         pipeline = Pipeline(settings: settings)
-        hud = HUDPanel(pipeline: pipeline)
+        hud = HUDPanel(pipeline: pipeline, settings: settings,
+                       onFix: { [weak self] in self?.fixLast() },
+                       onOpenPermission: { [weak self] in self?.openPermission() })
+        pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
+        fixPanel = FixPanelController(store: .shared)
+        fixPanel.onDone = { [weak self] in self?.fixed($0, $1) }
         setupStatusItem()
         bindPipeline()
         setupHotkey()
+        fixHotkey.onPress = { [weak self] in self?.fixLast() }
         warmUp()
         Log.info("launched \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") on \(ProcessInfo.processInfo.operatingSystemVersionString); ax=\(Permissions.accessibilityTrusted(prompt: false)) mic=\(Permissions.microphoneStatus) model=\(Polisher.availability)")
         scheduleUpdateChecks()
@@ -31,10 +53,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Headless end-to-end test of the updater (check → download → verify → swap → relaunch).
             Task { await checkForUpdate(interactive: false); if availableUpdate != nil { installUpdate() } }
         }
+        if let dir = CLI.value("--ui-test", in: CommandLine.arguments) { UITest.run(self, to: dir) }
         if ProcessInfo.processInfo.environment["HEARME_DEMO"] == "1" {
             // Used to screenshot the HUD on a machine without a microphone.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [self] in pipeline.start(mode: .dictate) }
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        TextInjector.settle()
+        EventLog.record("quit")
+        _ = EventLog.contents()     // wait for the write
+        RunMarker.end()
+    }
+
+    /// A menu-bar app shows no menu, but ⌘A／⌘C／⌘V／⌘Z in our windows only work when one exists.
+    private static func editMenu() -> NSMenu {
+        let edit = NSMenu(title: "編輯")
+        edit.addItem(withTitle: "還原", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "重做", action: Selector(("redo:")), keyEquivalent: "Z")
+        edit.addItem(withTitle: "剪下", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "拷貝", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "貼上", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "全選", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let main = NSMenu()
+        main.addItem(NSMenuItem())      // the application menu slot
+        let item = NSMenuItem()
+        item.submenu = edit
+        main.addItem(item)
+        return main
     }
 
     // MARK: status item
@@ -53,7 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .listening: return ("mic.fill", .systemRed)
             case .polishing: return ("sparkles", .systemOrange)
             case .done: return ("checkmark.circle", .systemGreen)
+            case .notPasted: return ("exclamationmark.triangle", .systemOrange)
             case .error: return ("exclamationmark.triangle", .systemYellow)
+            case .notice: return ("mic", nil)
             }
         }()
         let image = NSImage(systemSymbolName: name, accessibilityDescription: "Hear Me")
@@ -75,8 +124,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(item)
             menu.addItem(.separator())
         }
+        if endedBadly {
+            menu.addItem(NSMenuItem(title: "上次沒有正常結束，匯出診斷資料…", action: #selector(exportDiagnostics), keyEquivalent: ""))
+            menu.addItem(.separator())
+        }
         let stateItem = NSMenuItem(title: stateLabel(), action: nil, keyEquivalent: "")
         stateItem.isEnabled = false
+        if !Permissions.accessibilityTrusted(prompt: false), pipeline.state == .idle || pipeline.state.isFinished {
+            stateItem.title = "沒有輔助使用權限，打開設定…"
+            stateItem.action = #selector(openPermission)
+            stateItem.isEnabled = true
+        }
         menu.addItem(stateItem)
         menu.addItem(NSMenuItem(title: pipeline.isListening ? "停止聽寫" : "開始聽寫（按住 \(settings.hotkey.label) 也可以）", action: #selector(toggleDictation), keyEquivalent: ""))
         if pipeline.state != .idle {
@@ -126,15 +184,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(recentItem)
         }
 
-        menu.addItem(NSMenuItem(title: "更正上一次聽寫…", action: #selector(openCorrections), keyEquivalent: "e"))
-        menu.addItem(NSMenuItem(title: "從選取文字學習（跟上一次貼上的比對）", action: #selector(learnFromSelection), keyEquivalent: "l"))
+        let fix = NSMenuItem(title: "改上一句…", action: #selector(fixLast), keyEquivalent: "")
+        if settings.fixHotkey != .off, !settings.fixHotkeyTaken {
+            fix.keyEquivalent = "e"
+            fix.keyEquivalentModifierMask = settings.fixHotkey == .controlCommandE ? [.control, .command] : [.control, .option, .command]
+        }
+        menu.addItem(fix)
+        menu.addItem(NSMenuItem(title: "已記住的更正…", action: #selector(openCorrections), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "設定…", action: #selector(openSettings), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "檢查權限…", action: #selector(checkPermissions), keyEquivalent: ""))
         if Updater.installedAppURL != nil, updateStatus == nil, availableUpdate == nil {
             menu.addItem(NSMenuItem(title: "檢查更新…", action: #selector(checkUpdateClicked), keyEquivalent: ""))
         }
-        menu.addItem(NSMenuItem(title: "顯示 log 檔", action: #selector(showLog), keyEquivalent: ""))
+        if !endedBadly {
+            menu.addItem(NSMenuItem(title: "匯出診斷資料…", action: #selector(exportDiagnostics), keyEquivalent: ""))
+        }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "結束 Hear Me", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
@@ -146,27 +211,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .listening: return "Hear Me：聽寫中"
         case .polishing: return "Hear Me：整理中"
         case .done: return "Hear Me：已貼上"
+        case .notPasted: return "Hear Me：沒貼上，文字在剪貼簿"
         case .error(let m): return "Hear Me：\(m)"
+        case .notice: return "Hear Me：待命"
         }
     }
 
     // MARK: bindings
 
     private func bindPipeline() {
-        pipeline.$state.receive(on: DispatchQueue.main).sink { [weak self] state in
+        pipeline.$state.receive(on: DispatchQueue.main).sink { [weak self] _ in
             guard let self else { return }
             self.updateIcon()
             self.rebuildMenu()
-            self.hideTimer?.invalidate()
-            switch state {
+            // Delivery is delayed, so look at the state now: an old "idle" used to hide the next dictation's HUD.
+            switch self.pipeline.state {
             case .idle:
                 self.hud.hide()
                 self.ptt.reset()
             case .listening, .polishing:
                 self.hud.show()
-            case .done, .error:
-                self.hud.relayout()
+            case .done, .notPasted, .notice:
                 self.hud.show()
+                self.announceState()
+            case .error(let message):
+                self.ptt.reset()
+                self.hud.show()
+                announce(message)
             }
         }.store(in: &cancellables)
         pipeline.$volatileText.merge(with: pipeline.$finalText).receive(on: DispatchQueue.main).sink { [weak self] _ in
@@ -175,6 +246,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.$hotkey.receive(on: DispatchQueue.main).sink { [weak self] choice in
             self?.hotkey.choice = choice
             self?.rebuildMenu()
+        }.store(in: &cancellables)
+        settings.$fixHotkey.receive(on: DispatchQueue.main).sink { [weak self] choice in
+            guard let self else { return }
+            let ok = self.fixHotkey.register(choice)
+            if self.settings.fixHotkeyTaken == ok { self.settings.fixHotkeyTaken = !ok }
         }.store(in: &cancellables)
         settings.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildMenu() }
@@ -186,7 +262,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey.onPress = { [weak self] shift in
             guard let self else { return }
             switch ptt.press(at: Date().timeIntervalSinceReferenceDate) {
-            case .start: pipeline.start(mode: shift ? .command : .dictate)
+            case .start: startDictation(shift ? .command : .dictate)
             case .stop: pipeline.stop()
             case .none: break
             }
@@ -215,10 +291,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: actions
 
     @objc private func toggleDictation() {
-        if pipeline.isListening { ptt.reset(); pipeline.stop() } else { ptt.reset(); pipeline.start(mode: .dictate) }
+        if pipeline.isListening { ptt.reset(); pipeline.stop() } else { ptt.reset(); startDictation(.dictate) }
+    }
+
+    func hotkeyPressedForTest() { hotkey.onPress?(false); hotkey.onRelease?() }
+
+    private func startDictation(_ mode: DictationMode) {
+        if fixPanel.isOpen, fixPanel.hasEdits {
+            ptt.reset()
+            fixPanel.refuseDictation()
+            return
+        }
+        fixPanel.close()
+        if !pipeline.start(mode: mode) {
+            ptt.reset()     // otherwise the next press counts as "stop"
+        }
     }
     @objc private func cancelDictation() { ptt.reset(); pipeline.cancel() }
-    @objc private func showLog() { NSWorkspace.shared.activateFileViewerSelecting([Log.fileURL]) }
     @objc private func togglePolish() { settings.polishEnabled.toggle() }
     @objc private func pickTone(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let t = Tone(rawValue: raw) { settings.defaultTone = t }
@@ -233,28 +322,96 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     @objc private func openSettings() { settingsWindow.show(settings: settings) }
 
-    @objc private func openCorrections() {
-        let last = History.shared.recent(1).first?.raw ?? ""
-        correctionWindow.show(store: CorrectionStore.shared, settings: settings, lastRaw: last)
+    @objc private func openCorrections() { correctionWindow.show(store: .shared) }
+
+    @objc private func openPermission() {
+        // Asking also puts Hear Me in the list, so the user only has to flip the switch.
+        _ = Permissions.accessibilityTrusted(prompt: true)
+        Permissions.openAccessibilitySettings()
     }
 
-    /// The user fixed the pasted text in place and selected it: diff against what we pasted and remember the changes.
-    @objc private func learnFromSelection() {
-        Task { @MainActor in
-            guard let last = History.shared.recent(1).first else { return alert("還沒有聽寫記錄可以比對。") }
-            guard let selected = await TextInjector.copySelection(), !selected.isEmpty else {
-                return alert("沒有抓到選取的文字。先在原本的 app 裡把貼上的句子改對、選起來，再選這個指令。")
-            }
-            let reps = TextDiff.replacements(old: last.output, new: selected)
-            guard !reps.isEmpty else { return alert("選取的文字跟上一次貼上的沒有可以學的差異（可能只是刪字或加字）。") }
-            var learned: [String] = []
-            for r in reps.prefix(5) where CorrectionStore.shared.learn(wrong: r.wrong, right: r.right) {
-                learned.append("「\(r.wrong)」→「\(r.right)」")
-                if !settings.dictionary.contains(r.right) { settings.dictionary.append(r.right) }
-            }
-            Log.info("learned from selection: \(learned.joined(separator: ", "))")
-            alert(learned.isEmpty ? "差異太短，沒有記住。" : "記住了 \(learned.count) 個更正：\n" + learned.joined(separator: "\n"))
+    // MARK: 改上一句
+
+    @objc private func fixLast() {
+        guard pipeline.state == .idle || pipeline.state.isFinished else { return }
+        guard let last = History.shared.recent(20).first(where: { $0.mode == DictationMode.dictate.rawValue }) else {
+            pipeline.notify(HUDNotice(ok: false, title: "還沒有聽寫記錄", detail: "按住 \(settings.hotkey.label)說一句話，再回來改。", seconds: 3))
+            return
         }
+        EventLog.record("fix-open")
+        let onlyOnClipboard = pipeline.unpastedText == last.output
+        pipeline.dismissResult()
+        // Fixed and copied before: go on from there, or the first fix would be lost.
+        if let copy = pipeline.fixedCopy { fixPanel.open(copy, origin: .copied) }
+        // Remembered but not copied: the fix must not come undone when the whole sentence is copied next time.
+        else { fixPanel.open(CorrectionStore.shared.apply(last.output).0, origin: onlyOnClipboard ? .unpasted : .pasted) }
+    }
+
+    private func fixed(_ result: FixPanelController.Result, _ sentence: String) {
+        // Asked now, not when the panel opened: the user may have pasted the old sentence meanwhile.
+        let howTo = pipeline.fixedCopy != nil ? "如果已經貼過，先選取那句，再按 ⌘V。"
+            : pipeline.unpastedText != nil ? "先點一下要輸入的位置，再按 ⌘V。" : "要換掉原本那句，先選取它再按 ⌘V。"
+        if case .remembered(_, copied: false) = result {} else {
+            pipeline.unpastedText = nil     // the clipboard holds the fixed sentence from here on
+            pipeline.fixedCopy = sentence
+        }
+        switch result {
+        case .copied:
+            pipeline.notify(HUDNotice(title: "整句已複製", detail: howTo, seconds: 5))
+        case .remembered(let items, let copied):
+            EventLog.record("fix-remembered")
+            let forgotten = items.compactMap(\.forget)
+            let learned = items.filter { $0.forget == nil }
+            let title = learned.isEmpty ? "忘掉了" : "記住了"
+            let detail = learned.isEmpty
+                ? "以後不再把" + forgotten.map { "「\($0.wrong)」換成「\($0.right)」" }.joined(separator: "、") + "。"
+                : "已貼上的那句不會變。" + learned.map { "\($0.wrong) → \($0.right)" }.joined(separator: "、")
+            pipeline.notify(copied ? HUDNotice(title: "\(title)，整句已複製", detail: howTo, seconds: 5)
+                                   : HUDNotice(title: title, detail: detail, seconds: 5))
+        }
+    }
+
+    private func announceState() {
+        switch pipeline.state {
+        case .done:
+            let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
+            announce("已貼上。" + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+        case .notPasted(_, let noPermission):
+            announce("沒貼上。文字在剪貼簿，請按 Command V。"
+                + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))
+        case .notice(let n): announce("\(n.title)，\(n.detail.replacingOccurrences(of: " → ", with: "改成"))")
+        default: break
+        }
+    }
+
+    // MARK: diagnostics
+
+    @objc private func exportDiagnostics() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = Diagnostics.fileName()
+        panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+        panel.message = "內容有版本、系統、權限狀態、貼上時所在的 App、事件時間與錯誤代碼。不含你說的話、剪貼簿、字典與更正。檔案只存在這台電腦，要不要傳給開發者由你決定。"
+        panel.prompt = "匯出"
+        NSApp.activate()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try Data(Diagnostics.report(summary: Self.systemSummary(settings)).utf8).write(to: url)
+            endedBadly = false
+            rebuildMenu()
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } catch {
+            alert("沒有存成功：\(error.localizedDescription)。請換一個位置再試。")
+        }
+    }
+
+    static func systemSummary(_ settings: Settings) -> [String] {
+        ["版本：\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "開發版")",
+         "macOS：\(ProcessInfo.processInfo.operatingSystemVersionString)",
+         "輔助使用：\(Permissions.accessibilityTrusted(prompt: false) ? "已允許" : "未允許")",
+         "麥克風：\(Permissions.microphoneStatus)，輸入裝置：\(AudioCapture.hasInputDevice() ? "有" : "沒有")",
+         "整理模型：\(Polisher.availability)",
+         "辨識語言：\(settings.speechLocale)＋\(settings.secondaryLocale.isEmpty ? "無" : settings.secondaryLocale)",
+         "快捷鍵：\(settings.hotkey.label)，改上一句：\(settings.fixHotkey.label)\(settings.fixHotkeyTaken ? "（被占用）" : "")"]
     }
 
     // MARK: updates

@@ -6,7 +6,25 @@ enum PipelineState: Equatable {
     case listening(mode: DictationMode)
     case polishing
     case done(String)
+    /// The text is ready and on the clipboard, but did not reach the app.
+    case notPasted(String, noPermission: Bool)
     case error(String)
+    /// A short message that is not about a dictation in progress, e.g. "記住了".
+    case notice(HUDNotice)
+
+    var isFinished: Bool {
+        switch self {
+        case .done, .notPasted, .error, .notice: return true
+        default: return false
+        }
+    }
+}
+
+struct HUDNotice: Equatable {
+    var ok = true
+    var title: String
+    var detail: String
+    var seconds: TimeInterval
 }
 
 enum DictationMode: String { case dictate, command }
@@ -24,13 +42,29 @@ final class Pipeline: ObservableObject {
     private var startedAt: Date?
     private var targetApp: NSRunningApplication?
     private var selectedText: String?
-    private var mode: DictationMode = .dictate
-    private var stopping = false
+    private(set) var mode: DictationMode = .dictate
+    /// The last dictation, when it is still only on the clipboard.
+    var unpastedText: String?
+    /// The last dictation as the user fixed and copied it.
+    var fixedCopy: String?
+    /// True while the pointer rests on the HUD; a finished result then stays.
+    var isHovered: () -> Bool = { false }
+    private var hideAt = Date.distantPast
+    private var hideTimer: Timer?
     private var startTask: Task<Void, Never>?
     private var startFinished = false
+    /// Bumped by every start / cancel / failure. Work that wakes up from an await with an old number must
+    /// not touch the state: a late task used to paste after 取消, or hide the window of the next dictation.
+    private var session = 0
+    private var activity: NSObjectProtocol?
 
     init(settings: Settings) {
         self.settings = settings
+        capture.onInterrupted = { [weak self] message in
+            guard let self, self.isListening else { return }
+            Log.warn("capture interrupted, finishing with what was heard: \(message)")
+            self.stop()
+        }
     }
 
     var isListening: Bool {
@@ -38,42 +72,61 @@ final class Pipeline: ObservableObject {
         return false
     }
 
-    func start(mode: DictationMode) {
-        guard case .idle = state else {
-            if case .done = state { state = .idle } else if case .error = state { state = .idle } else { return }
-            start(mode: mode)
-            return
+    /// Returns false when a dictation is still being worked on.
+    @discardableResult
+    func start(mode: DictationMode) -> Bool {
+        guard state == .idle || state.isFinished else {
+            Log.info("start ignored: \(stateName)")
+            return false
         }
+        session += 1
+        let mine = session
+        hideTimer?.invalidate()
+        TextInjector.settle()
+        unpastedText = nil
         self.mode = mode
-        targetApp = NSWorkspace.shared.frontmostApplication
+        targetApp = Self.frontApp()
         finalText = ""
         volatileText = ""
         selectedText = nil
+        transcriber = nil
+        startedAt = nil
+        // Straight from done/error to listening: a detour through .idle hid the HUD and reset the hotkey.
         state = .listening(mode: mode)
         startFinished = false
+        endActivity()
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "dictation")
+        RunMarker.stage("listening")
+        EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
         startTask = Task {
-            defer { startFinished = true }
+            defer { if session == mine { startFinished = true } }
             do {
                 if mode == .command {
-                    selectedText = await TextInjector.copySelection()
-                    if (selectedText ?? "").isEmpty {
+                    let selection = await TextInjector.copySelection()
+                    guard session == mine else { return }
+                    selectedText = selection
+                    if (selection ?? "").isEmpty {
                         throw NSError(domain: "HearMe", code: 1, userInfo: [NSLocalizedDescriptionKey: "沒有選取文字。先選一段文字，再按住 ⇧ 加快捷鍵說指令。"])
                     }
                 }
                 let t = Transcriber()
-                t.onUpdate = { [weak self] f, v in
-                    self?.finalText = f
-                    self?.volatileText = v
-                }
                 let locale = settings.speechLocale, second = settings.secondaryLocale
+                t.onUpdate = { [weak self] f, v in
+                    guard let self, self.session == mine else { return }
+                    self.finalText = TaiwanText.repair(f, localeId: locale)
+                    self.volatileText = TaiwanText.repair(v, localeId: locale)
+                }
                 let dict = settings.vocabularyTerms + CorrectionStore.shared.rightSides
                 let started = await withTimeout(20) { () -> Error? in
                     do { try await t.start(localeId: locale, secondaryLocaleId: second, contextualStrings: dict); return nil } catch { return error }
                 }
-                guard let started else { throw NSError(domain: "HearMe", code: 10, userInfo: [NSLocalizedDescriptionKey: "語音辨識啟動逾時（20 秒）。語言模型可能還在下載，稍後再試。"]) }
+                guard let started else {
+                    await t.cancel()
+                    throw NSError(domain: "HearMe", code: 10, userInfo: [NSLocalizedDescriptionKey: "語音辨識啟動逾時（20 秒）。語言模型可能還在下載，稍後再試。"])
+                }
                 if let error = started { throw error }
-                guard case .listening = state else {
+                guard session == mine, isListening else {
                     // Stopped while we were starting up.
                     await t.cancel()
                     return
@@ -82,31 +135,36 @@ final class Pipeline: ObservableObject {
                 let format = try await capture.start { buffer, time in
                     t.feed(buffer, at: time)
                 }
+                guard session == mine else { return }
                 Log.info("capture started: \(format.sampleRate) Hz ch=\(format.channelCount)")
                 startedAt = Date()
             } catch {
+                guard session == mine, isListening else { return }
+                EventLog.record("start-failed", error: error)
                 await fail(error.localizedDescription)
             }
         }
+        return true
     }
 
     func stop() {
-        guard case .listening = state, !stopping else {
-            Log.info("stop ignored: state=\(state) stopping=\(stopping)")
+        guard isListening else {
+            Log.info("stop ignored: \(stateName)")
             return
         }
-        stopping = true
+        let mine = session
         Log.info("stop")
         capture.stop()
         let audioSeconds = startedAt.map { Date().timeIntervalSince($0) } ?? 0
         state = .polishing
+        RunMarker.stage("polishing")
         Task {
-            defer { stopping = false }
             // If start-up has not finished yet, give it a moment, then give up on it.
             if !startFinished {
                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
             }
+            guard session == mine else { return }
             capture.stop()
             let t0 = Date()
             var rawText = ""
@@ -118,26 +176,23 @@ final class Pipeline: ObservableObject {
                     spokenLocale = finished.localeId.isEmpty ? spokenLocale : finished.localeId
                 } else {
                     Log.warn("finish timed out; using partial text")
+                    EventLog.record("finish-timeout")
                     rawText = t.currentText
                     await t.cancel()
                 }
             }
+            guard session == mine else { return }
             let transcribeSeconds = Date().timeIntervalSince(t0)
             transcriber = nil
-            Log.info("raw (\(String(format: "%.2f", transcribeSeconds))s, audio \(String(format: "%.1f", audioSeconds))s): \(rawText)")
-            var (corrected, used) = CorrectionStore.shared.apply(rawText)
-            if !used.isEmpty { Log.info("applied corrections: " + used.map { "\($0.wrong)→\($0.right)" }.joined(separator: ", ")) }
-            if settings.devVocabulary {
-                let (repaired, fixes) = TextRules.repairAsciiWords(corrected, terms: settings.vocabularyTerms + CorrectionStore.shared.rightSides)
-                if !fixes.isEmpty { Log.info("repaired words: " + fixes.map { "\($0.0)→\($0.1)" }.joined(separator: ", ")) }
-                corrected = TextRules.spaceBetweenHanAndLatin(repaired)
-            }
-            let raw = corrected
+            EventLog.record("transcribed", seconds: audioSeconds, chars: rawText.count)
+            Log.info("raw (\(String(format: "%.2f", transcribeSeconds))s, audio \(String(format: "%.1f", audioSeconds))s): \(Log.redact(rawText))")
+            let raw = TextRules.prepare(rawText, localeId: spokenLocale, store: .shared,
+                                        terms: settings.devVocabulary ? settings.vocabularyTerms : nil)
             guard !raw.isEmpty else {
-                state = .error("沒聽到內容")
-                scheduleIdle(after: 1.5)
+                finish(.error("沒聽到內容"), after: 1.5)
                 return
             }
+            if mode == .dictate, let front = Self.frontApp() { targetApp = front }
             let bundleId = targetApp?.bundleIdentifier
             let tone = settings.tone(forBundleId: bundleId)
             let t1 = Date()
@@ -146,6 +201,8 @@ final class Pipeline: ObservableObject {
                 do {
                     output = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
                 } catch {
+                    guard session == mine else { return }
+                    EventLog.record("command-failed", error: error)
                     await fail("指令失敗：\(error.localizedDescription)")
                     return
                 }
@@ -155,29 +212,95 @@ final class Pipeline: ObservableObject {
                     dictionary: settings.dictionary, appName: targetApp?.localizedName,
                     speechLocale: spokenLocale, corrections: CorrectionStore.shared.items
                 ))
+                if settings.outputLanguage == .same || settings.outputLanguage == .traditionalChinese {
+                    output = TaiwanText.repair(output, localeId: spokenLocale)
+                }
             } else {
                 output = TextRules.basicCleanup(raw)
             }
+            guard session == mine else { return }
+            // Last word goes to what the user taught us: the model may have written the mistake itself.
+            if mode == .dictate { output = CorrectionStore.shared.apply(output).0 }
             let polishSeconds = Date().timeIntervalSince(t1)
             guard !output.isEmpty else {
-                state = .error("整理後是空的")
-                scheduleIdle(after: 1.5)
+                finish(.error("整理後是空的"), after: 1.5)
                 return
             }
-            // Make sure the original app is in front again before pasting.
-            if let app = targetApp, NSWorkspace.shared.frontmostApplication != app {
+            // Dictation goes where the cursor is now. A command replaces the selection, so it goes back.
+            if mode == .dictate, let front = Self.frontApp() {
+                targetApp = front
+            } else if let app = targetApp, NSWorkspace.shared.frontmostApplication != app {
                 app.activate()
                 try? await Task.sleep(nanoseconds: 150_000_000)
+                guard session == mine else { return }
             }
-            Log.info("output (\(String(format: "%.2f", polishSeconds))s, tone \(tone.rawValue)): \(output)")
-            TextInjector.paste(output, restoreClipboard: settings.restoreClipboard)
+            RunMarker.stage("pasting")
+            let outcome = await deliver(output)
+            EventLog.record("paste", seconds: polishSeconds, chars: output.count, app: targetApp?.bundleIdentifier, detail: outcome.eventName)
+            Log.info("output (\(String(format: "%.2f", polishSeconds))s, tone \(tone.rawValue)) app=\(targetApp?.bundleIdentifier ?? "-") paste=\(outcome.rawValue): \(Log.redact(output))")
             History.shared.append(HistoryEntry(
-                date: Date(), app: bundleId, mode: mode.rawValue, tone: tone.rawValue,
+                date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: tone.rawValue,
                 raw: raw, output: output, audioSeconds: audioSeconds,
                 transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds
             ))
-            state = .done(output)
-            scheduleIdle(after: 2.0)
+            guard session == mine else { return }
+            show(outcome, of: output)
+        }
+    }
+
+    /// Paste, and keep watching for the user's own ⌘V when nothing took the text. `pid`: tests only.
+    func deliver(_ output: String, pid: pid_t? = nil) async -> TextInjector.PasteOutcome {
+        let mine = session
+        if mode == .dictate { fixedCopy = nil }
+        let outcome = await TextInjector.paste(output, restoreClipboard: settings.restoreClipboard, pid: pid) { [weak self] in
+            self?.pastedLate(output)
+        }
+        if session == mine, outcome != .pasted { unpastedText = output }
+        return outcome
+    }
+
+    func show(_ outcome: TextInjector.PasteOutcome, of output: String) {
+        switch outcome {
+        // A long sentence takes longer to check for wrong characters.
+        case .pasted: finish(.done(output), after: min(12, 6 + Double(output.count) / 10))
+        case .notRead: finish(.notPasted(output, noPermission: false), after: 12)
+        case .noPermission: finish(.notPasted(output, noPermission: true), after: 15)
+        }
+    }
+
+    /// The app was slow, or the user pressed ⌘V: say so instead of asking for a second paste.
+    /// Also counts after the HUD is gone; the edit panel must not claim the sentence was never pasted.
+    private func pastedLate(_ text: String) {
+        guard unpastedText == text else { return }
+        unpastedText = nil
+        guard case .notPasted(text, _) = state else { return }
+        EventLog.record("pasted-late")
+        show(.pasted, of: text)     // only now can the user check the sentence, so 改這句 stays as long as usual
+    }
+
+    /// Show a short message unless a dictation is running.
+    func notify(_ notice: HUDNotice) {
+        guard state == .idle || state.isFinished else { return }
+        finish(.notice(notice), after: notice.seconds)
+    }
+
+    /// The app the user is typing in; never Hear Me itself (its correction window may be open).
+    private static func frontApp() -> NSRunningApplication? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        return app
+    }
+
+    /// State name without the dictated text, for the log.
+    private var stateName: String {
+        switch state {
+        case .idle: return "idle"
+        case .listening: return "listening"
+        case .polishing: return "polishing"
+        case .done: return "done"
+        case .notPasted: return "notPasted"
+        case .error: return "error"
+        case .notice: return "notice"
         }
     }
 
@@ -190,31 +313,61 @@ final class Pipeline: ObservableObject {
 
     /// Hard reset from any state; used by the menu's 取消 and as the escape hatch.
     func cancel() {
-        Log.info("cancel from state=\(state)")
+        Log.info("cancel from \(stateName)")
+        EventLog.record("cancelled")
+        session += 1
         capture.stop()
         startTask?.cancel()
         let t = transcriber
         transcriber = nil
-        stopping = false
         Task { await t?.cancel() }
-        state = .idle
+        setIdle()
     }
 
     private func fail(_ message: String) async {
         Log.warn("fail: \(message)")
+        let mine = session
         capture.stop()
         let t = transcriber
         transcriber = nil
         await t?.cancel()
-        state = .error(message)
-        scheduleIdle(after: 3.0)
+        guard session == mine else { return }
+        finish(.error(message), after: 3.0)
     }
 
-    private func scheduleIdle(after seconds: TimeInterval) {
-        let snapshot = state
-        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
-            guard let self, self.state == snapshot else { return }
-            self.state = .idle
+    private func setIdle() {
+        state = .idle
+        endActivity()
+        RunMarker.stage("idle")
+    }
+
+    private func endActivity() {
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+    }
+
+    private func finish(_ result: PipelineState, after seconds: TimeInterval) {
+        state = result
+        endActivity()
+        RunMarker.stage("idle")
+        hideAt = Date().addingTimeInterval(seconds)
+        hideTimer?.invalidate()
+        // Polling keeps this independent of mouse-entered events, which a background app does not always get.
+        let timer = Timer(timeInterval: 0.2, repeats: true) { [weak self] t in
+            MainActor.assumeIsolated {
+                guard let self, self.state.isFinished else { t.invalidate(); return }
+                if self.isHovered() { self.hideAt = max(self.hideAt, Date().addingTimeInterval(2)) }
+                if Date() >= self.hideAt { self.dismissResult() }
+            }
         }
+        RunLoop.main.add(timer, forMode: .common)
+        hideTimer = timer
+    }
+
+    /// Hide a finished result now (time is up, or the user opened the edit panel).
+    func dismissResult() {
+        hideTimer?.invalidate()
+        guard state.isFinished else { return }
+        state = .idle
     }
 }

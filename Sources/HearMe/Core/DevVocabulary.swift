@@ -7,7 +7,7 @@ enum DevVocabulary {
         "release notes", "release", "repo", "repository", "commit", "push", "pull", "pull request", "merge", "rebase",
         "branch", "main", "master", "tag", "deploy", "deployment", "build", "debug", "bug", "test", "testing", "unit test",
         "GitHub", "GitLab", "Gitea", "Xcode", "Swift", "SwiftUI", "Python", "JavaScript", "TypeScript", "React", "Node",
-        "npm", "Docker", "Kubernetes", "server", "client", "API", "token", "database", "schema", "migration",
+        "npm", "Docker", "Kubernetes", "Cloudflare","server", "client", "API", "token", "database", "schema", "migration",
         "frontend", "backend", "backlog", "sprint", "review", "reviewer", "refactor", "config", "feature", "hotfix", "rollback",
         "staging", "production", "icon", "logo", "layout", "prototype", "demo", "email", "Slack", "Notion", "Figma",
         "Chrome", "Safari", "iOS", "macOS", "Android", "iPhone", "iPad", "Mac", "Apple Intelligence", "LINE", "Telegram",

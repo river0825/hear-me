@@ -189,7 +189,7 @@ enum Polisher {
             let text = TextRules.postProcess(response.content)
             if text.isEmpty { return (TextRules.basicCleanup(raw), false) }
             if r.outputLanguage == .same, looksLikeAnswerNotCleanup(raw: raw, output: text) {
-                Log.warn("polish rejected (looks like an answer, not a cleanup): \(text.prefix(80))")
+                Log.warn("polish rejected (looks like an answer, not a cleanup): \(Log.redact(text))")
                 return (TextRules.basicCleanup(raw), false)
             }
             return (text, true)

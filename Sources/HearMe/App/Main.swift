@@ -10,6 +10,7 @@ struct HearMeMain {
             // Needs an NSApplication for AppKit drawing, but never shows a window.
             _ = NSApplication.shared
             NSApp.setActivationPolicy(.prohibited)
+            NSApp.appearance = NSAppearance(named: args.contains("--dark") ? .darkAqua : .aqua)
             do {
                 let files = try MainActor.assumeIsolated { try UIRender.render(to: URL(fileURLWithPath: dir), settings: Settings.shared) }
                 for f in files { print("wrote", f.path) }
@@ -19,7 +20,12 @@ struct HearMeMain {
                 exit(1)
             }
         }
-        if let first = args.first, first.hasPrefix("--") {
+        if args.first == "--stress-hud" { _ = NSApplication.shared; NSApp.setActivationPolicy(.accessory) }
+        if args.first == "--ui-test", ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"] == nil {
+            print("--ui-test needs CFFIXED_USER_HOME=<temporary folder>")
+            exit(2)
+        }
+        if let first = args.first, first.hasPrefix("--"), first != "--ui-test" {
             let code = CLI.run(args)
             exit(code)
         }
@@ -46,7 +52,11 @@ enum CLI {
         HearMe --doctor                                   列出權限與模型狀態
         HearMe --check-update                             問 GitHub 最新 Release，跟目前版本比
         HearMe --update --target <HearMe.app>             下載最新 Release、核對 sha256 與簽章後換掉 <HearMe.app>
-        HearMe --render-ui <dir>                          把 HUD 各狀態與設定頁離屏畫成 PNG
+        HearMe --stress-live <audio> [--rounds 10]        反覆即時辨識並中途取消，找當機
+        HearMe --paste-to <pid> "<文字>"                    用 App 自己的貼上流程貼進某個程序，回報有沒有被讀走
+        HearMe --stress-hud <次數>                         反覆切換 HUD 狀態
+        CFFIXED_USER_HOME=<暫存資料夾> HearMe --ui-test <dir>   用真的視窗與按鍵走一遍「改上一句」與貼上
+        HearMe --render-ui <dir> [--dark]                        把 HUD 各狀態與設定頁離屏畫成 PNG
         """
     }
 
@@ -68,28 +78,31 @@ enum CLI {
         let store = CorrectionStore.shared
         let devTerms = args.contains("--no-dev-vocab") ? [] : DevVocabulary.terms
         func applyCorrections(_ raw: String) -> String {
-            var (fixed, used) = store.apply(raw)
-            if !used.isEmpty { print("corrections applied: " + used.map { "\($0.wrong)→\($0.right)" }.joined(separator: ", ")) }
-            let (repaired, fixes) = TextRules.repairAsciiWords(fixed, terms: dict + devTerms + store.rightSides)
-            if !fixes.isEmpty { print("words repaired: " + fixes.map { "\($0.0)→\($0.1)" }.joined(separator: ", ")) }
-            fixed = TextRules.spaceBetweenHanAndLatin(repaired)
+            // The same function the app uses, so what is tested here is what gets pasted there.
+            let fixed = TextRules.prepare(raw, localeId: locale, store: store, terms: dict + devTerms)
             if fixed != raw { print("after rules:"); print(fixed) }
             return fixed
         }
         func polishAndPrint(raw: String) async {
             let t = Date()
-            let (out, used) = await Polisher.polish(PolishRequest(raw: raw, tone: tone, outputLanguage: lang, dictionary: dict, appName: app, speechLocale: locale, corrections: store.items))
+            var (out, used) = await Polisher.polish(PolishRequest(raw: raw, tone: tone, outputLanguage: lang, dictionary: dict, appName: app, speechLocale: locale, corrections: store.items))
+            if lang == .same || lang == .traditionalChinese { out = TaiwanText.repair(out, localeId: locale) }
+            out = store.apply(out).0
             print("polished (\(used ? "on-device model" : "rules"), \(String(format: "%.2f", Date().timeIntervalSince(t)))s, tone=\(tone.rawValue), lang=\(lang.rawValue)):")
             print(out)
         }
 
         // Keep the main run loop alive so main-queue callbacks (UI updates) can run while we wait.
         var code: Int32 = 0
-        var finished = false
+        let finished = DispatchSemaphore(value: 0)
         Task {
-            defer { finished = true }
+            defer { finished.signal() }
             do {
-                if let pair = value("--learn", in: args) {
+                if let path = value("--stress-live", in: args) {
+                    try await Stress.live(URL(fileURLWithPath: path), rounds: Int(value("--rounds", in: args) ?? "") ?? 10, locale: locale, secondary: locale2)
+                } else if let n = value("--stress-hud", in: args) {
+                    await Stress.hud(rounds: Int(n) ?? 200)
+                } else if let pair = value("--learn", in: args) {
                     let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
                     guard parts.count == 2 else { print("格式：--learn \"錯的=對的\""); code = 2; return }
                     let ok = store.learn(wrong: parts[0], right: parts[1])
@@ -119,6 +132,14 @@ enum CLI {
                     try await Updater.install(latest, over: target) { print("  \($0)") }
                     let after = NSDictionary(contentsOf: target.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String ?? "?"
                     print("installed \(latest.tag) → Info.plist says \(after) (\(String(format: "%.1f", Date().timeIntervalSince(t)))s)")
+                } else if let i = args.firstIndex(of: "--paste-to"), i + 2 < args.count, let pid = pid_t(args[i + 1]) {
+                    // The app's own paste, with the keys sent to one process only.
+                    let outcome = await MainActor.run { TextInjector.ClipboardSnapshot.take() }
+                    let t = Date()
+                    let result = await TextInjector.paste(args[i + 2], restoreClipboard: false, pid: pid)
+                    print("paste to \(pid): \(result.rawValue) after \(Int(Date().timeIntervalSince(t) * 1000)) ms")
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    await MainActor.run { TextInjector.settle(); outcome.restore() }
                 } else if args.contains("--doctor") {
                     print("macOS:", ProcessInfo.processInfo.operatingSystemVersionString)
                     print("accessibility:", Permissions.accessibilityTrusted(prompt: false))
@@ -188,7 +209,7 @@ enum CLI {
                 code = 1
             }
         }
-        while !finished {
+        while finished.wait(timeout: .now()) == .timedOut {
             RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
         }
         return code

@@ -5,6 +5,20 @@ enum TextRules {
     static let zhFillers = ["嗯", "呃", "欸", "齁", "蛤"]
     static let enFillers = ["um", "uh", "uhm", "erm", "hmm", "you know", "I mean"]
 
+    /// Everything that happens to a transcript before the language model sees it. The user's own corrections
+    /// go first so they win over the built-in Taiwan repair. `terms` nil = no English word repair.
+    static func prepare(_ raw: String, localeId: String, store: CorrectionStore, terms: [String]?) -> String {
+        let (corrected, used) = store.apply(raw)
+        var s = TaiwanText.repair(corrected, localeId: localeId)
+        if !used.isEmpty { Log.info("applied \(used.count) corrections") }
+        if let terms {
+            let (repaired, fixes) = repairAsciiWords(s, terms: terms + store.rightSides)
+            if !fixes.isEmpty { Log.info("repaired \(fixes.count) words") }
+            s = spaceBetweenHanAndLatin(repaired)
+        }
+        return s
+    }
+
     /// Minimal cleanup used in verbatim mode or when no language model is available.
     static func basicCleanup(_ raw: String) -> String {
         var s = raw

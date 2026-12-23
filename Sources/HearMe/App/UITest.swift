@@ -1,0 +1,329 @@
+import AppKit
+
+/// Drives the real app (`--ui-test <dir>`): real windows, real key and mouse events sent to this process only,
+/// and a PNG of each step. Works on a locked Mac. Needs CFFIXED_USER_HOME so it can never touch real data.
+@MainActor
+enum UITest {
+    private static var failures = 0
+    private static var dir = URL(fileURLWithPath: "/tmp")
+
+    static func run(_ app: AppDelegate, to path: String) {
+        dir = URL(fileURLWithPath: path)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        Task {
+            await scenario(app)
+            print(failures == 0 ? "ui-test: all passed" : "ui-test: \(failures) FAILED")
+            NSApp.terminate(nil)
+        }
+    }
+
+    private static func check(_ what: String, _ ok: Bool) {
+        if !ok { failures += 1 }
+        print("\(ok ? "ok  " : "FAIL") \(what)")
+    }
+
+    private static func wait(_ seconds: Double) async { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)) }
+
+    /// Poll instead of sleeping a fixed time.
+    private static func until(_ seconds: Double = 2, _ done: () -> Bool) async -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end { if done() { return true }; await wait(0.02) }
+        return done()
+    }
+
+    private static func key(_ code: CGKeyCode, _ flags: CGEventFlags = []) async {
+        TextInjector.postKey(code, flags: flags, pid: getpid())
+        await wait(0.12)
+    }
+
+    private static func click(_ window: NSWindow, _ p: NSPoint) async {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            if let e = NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                NSApp.postEvent(e, atStart: false)
+            }
+        }
+        await wait(0.2)
+    }
+
+    private static func shot(_ window: NSWindow, _ name: String) {
+        guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+        v.cacheDisplay(in: v.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("\(name).png"))
+    }
+
+    /// All the text the panel shows outside the editor.
+    private static func hint(_ fix: FixPanelController) -> String {
+        func labels(_ v: NSView) -> [String] { ((v as? NSTextField).map { [$0.stringValue] } ?? []) + v.subviews.flatMap(labels) }
+        return fix.panel.contentView.map(labels)?.joined(separator: "\n") ?? ""
+    }
+
+    private static func entry(_ output: String, mode: DictationMode = .dictate) -> HistoryEntry {
+        HistoryEntry(date: Date(), app: "test", mode: mode.rawValue, tone: "general", raw: output, output: output,
+                     audioSeconds: 1, transcribeSeconds: 0, polishSeconds: 0)
+    }
+
+    private static func scenario(_ app: AppDelegate) async {
+        let pipeline = app.pipeline!, hud = app.hud!, fix = app.fixPanel!, store = CorrectionStore.shared
+        let clipboard = TextInjector.ClipboardSnapshot.take()
+        defer { clipboard.restore() }
+        let enter: CGKeyCode = 36, esc: CGKeyCode = 53, tab: CGKeyCode = 48, space: CGKeyCode = 49, e: CGKeyCode = 14, v: CGKeyCode = 9
+        let sentence = "這個設定頁的界麵很清楚，但是按鈕太小。"
+        let better = "這個設定頁的介面很清楚，但是按鈕太小。"
+        func openEdited() async {
+            pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+            fix.open(sentence)
+            fix.textView.string = better
+            fix.textDidChange(Notification(name: NSText.didChangeNotification))
+            _ = await until { !fix.plan.items.isEmpty }
+        }
+        await wait(0.5)
+        if NSApp.keyWindow == nil {
+            // On a locked screen no window can be key, and AppKit then drops ⌘ keys before the window sees them.
+            NSEvent.addLocalMonitorForEvents(matching: .keyDown) { ev in
+                guard NSApp.keyWindow == nil, ev.modifierFlags.contains(.command) else { return ev }
+                return ev.window?.performKeyEquivalent(with: ev) == true ? nil : ev
+            }
+        }
+        let locked = (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
+        if ProcessInfo.processInfo.environment["UI_TEST_TRACE"] != nil {
+            NSEvent.addLocalMonitorForEvents(matching: .keyDown) { ev in
+                print("   key \(ev.keyCode) flags=\(ev.modifierFlags.rawValue) window=\(ev.windowNumber) key=\(NSApp.keyWindow?.windowNumber ?? -1) first=\(NSApp.keyWindow?.firstResponder.map { String(describing: type(of: $0)) } ?? "-")"); return ev
+            }
+        }
+
+        // No history yet.
+        app.fixHotkey.onPress?()
+        check("no history: HUD says so", await until { hud.panel.isVisible } && !fix.isOpen)
+        shot(hud.panel, "01-no-history")
+
+        // The shortcut's registration.
+        check("⌃⌥⌘E registered", !Settings.shared.fixHotkeyTaken)
+
+        // Pasted → click 改這句 → fix one word → Enter.
+        History.shared.append(entry(sentence))
+        History.shared.append(entry("a command result", mode: .command))
+        pipeline.debugSet(state: .done(sentence), finalText: "", volatileText: "")
+        _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
+        await wait(0.2)
+        shot(hud.panel, "02-pasted")
+        check("HUD takes clicks while it has a button", !hud.panel.ignoresMouseEvents)
+        check("HUD does not take the keyboard", !hud.panel.isKeyWindow)
+        await click(hud.panel, NSPoint(x: 120, y: hud.panel.frame.height / 2))
+        check("click beside the button puts the HUD away", await until { !hud.panel.isVisible } && !fix.isOpen)
+        pipeline.debugSet(state: .done(sentence), finalText: "", volatileText: "")
+        _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
+        await wait(0.2)
+        await click(hud.panel, NSPoint(x: 380 - 16 - 28, y: hud.panel.frame.height - 12 - 14))
+        check("first click on 改這句 opens the panel", await until { fix.isOpen })
+        if locked { print("skip panel has the keyboard: the screen is locked") } else { check("panel has the keyboard", fix.panel.isKeyWindow) }
+        check("HUD is gone", await until { !hud.panel.isVisible })
+        check("Hear Me did not become the active app", !NSApp.isActive)
+        check("shows the pasted sentence, not the command", fix.textView.string == sentence)
+        check("cursor at the end", fix.textView.selectedRange().location == (sentence as NSString).length)
+        shot(fix.panel, "03-panel-open")
+        await key(enter)
+        check("Enter without a change keeps the panel", fix.isOpen)
+
+        // Composing with an input method: Enter and Esc are not ours.
+        fix.textView.setMarkedText("ㄐㄧㄝˋ", selectedRange: NSRange(location: 4, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+        let kept = !fix.textView(fix.textView, doCommandBy: #selector(NSResponder.insertNewline(_:)))
+            && !fix.textView(fix.textView, doCommandBy: #selector(NSResponder.cancelOperation(_:)))
+        check("Enter/Esc while composing are left to the input method", kept && fix.isOpen)
+        check("composing: says what Enter does, buttons off", hint(fix).contains("選好字後按 Enter") && !fix.copyButton.isEnabled && !fix.rememberButton.isEnabled)
+        shot(fix.panel, "03b-composing")
+        app.hotkeyPressedForTest()
+        check("dictation is refused while composing", fix.isOpen && !pipeline.isListening)
+        fix.textView.insertText("", replacementRange: NSRange(location: NSNotFound, length: 0))
+        check("composing given up: back to the first hint", await until { hint(fix).contains("直接改上面的錯字") } && fix.textView.string == sentence)
+
+        fix.textView.string = better
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("preview offers 界麵→介面", await until { fix.plan.items.map(\.right) == ["介面"] })
+        shot(fix.panel, "04-panel-edited")
+        app.hotkeyPressedForTest()
+        check("dictation is refused while editing", fix.isOpen && !pipeline.isListening)
+        shot(fix.panel, "05-dictation-refused")
+        await key(tab)
+        check("Tab moves to the checkbox", fix.checks.first != nil && fix.panel.firstResponder === fix.checks.first)
+        await key(tab, .maskShift)
+        check("⇧Tab moves back to the text", fix.panel.firstResponder === fix.textView)
+        await key(enter)
+        check("Enter remembers and closes", await until { !fix.isOpen } && store.items.map { $0.wrong + $0.right } == ["界麵介面"])
+        _ = await until { hud.panel.isVisible }
+        await wait(0.2)
+        shot(hud.panel, "06-remembered")
+        check("a new sentence is fixed", store.apply("這個界麵很漂亮").0 == "這個介面很漂亮")
+
+        // Remembered but not copied: opened again, the first fix is in place.
+        app.fixHotkey.onPress?()
+        check("reopened after 記住: the fix is in the sentence", await until { fix.isOpen } && fix.textView.string == better)
+        await key(esc)
+
+        // Shortcut, undo a lesson, checkbox with the keyboard.
+        History.shared.append(entry(better))
+        await key(e, [.maskControl, .maskAlternate, .maskCommand])
+        if !fix.isOpen { print("note posting ⌃⌥⌘E to this process only does not reach Carbon; calling the handler"); app.fixHotkey.onPress?() }
+        check("shortcut opens the panel", await until { fix.isOpen } && fix.textView.string == better)
+        fix.textView.string = sentence
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("undoing it offers to forget", await until { fix.plan.items.first?.forget != nil })
+        shot(fix.panel, "07-forget")
+        await key(tab); await key(space)
+        check("Space unticks (\(String(describing: fix.checks.first?.state.rawValue)) \(fix.copyButton.title) \(type(of: fix.panel.firstResponder!))); only 複製整句 is left", fix.checks.first?.state == .off && fix.rememberButton.isHidden && fix.copyButton.title == "複製整句")
+        await key(space); await key(enter)
+        check("forgotten", await until { !fix.isOpen } && store.items.isEmpty)
+
+        // Esc and clicking elsewhere.
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        await key(esc)
+        check("Esc closes", !fix.isOpen)
+        for (steps, name) in [(1, "a checkbox"), (2, "a button")] {
+            await openEdited()
+            for _ in 0..<steps { await key(tab) }
+            await key(esc)
+            check("Esc closes with the focus on \(name)", !fix.isOpen && store.items.isEmpty)
+        }
+        await openEdited()
+        await key(tab, .maskShift)      // backwards from the text: 關閉
+        await key(enter)
+        check("Enter on 關閉 closes without remembering", !fix.isOpen && store.items.isEmpty)
+        await openEdited()
+        await key(tab); await key(tab)
+        check("two Tabs reach 記住並複製整句", fix.panel.firstResponder === fix.copyButton)
+        await key(enter)
+        check("Enter on 記住並複製整句 also copies", !fix.isOpen && store.items.count == 1 && NSPasteboard.general.string(forType: .string) == better)
+        store.items.forEach { store.remove(id: $0.id) }
+
+        // Never pasted: there is no old sentence to select.
+        pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+        pipeline.unpastedText = sentence
+        pipeline.fixedCopy = nil
+        fix.open(sentence, origin: .unpasted)
+        shot(fix.panel, "09-unpasted")
+        check("unpasted: the hint says it goes to the clipboard", hint(fix).contains("還沒貼上"))
+        fix.textView.string = better
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        _ = await until { !fix.plan.items.isEmpty }
+        await key(enter)
+        _ = await until { hud.panel.isVisible }
+        if case .notice(let n) = pipeline.state { check("unpasted: \(n.detail)", n.detail.hasPrefix("先點一下要輸入的位置")) } else { check("unpasted: notice", false) }
+        await wait(0.2)
+        shot(hud.panel, "10-unpasted-copied")
+
+        // A second mistake noticed after that: go on from the fixed sentence and copy again.
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        check("reopened: the first fix is still there", fix.textView.string == better)
+        check("reopened: does not claim it was or was not pasted", hint(fix).contains("改好會放進剪貼簿") && !hint(fix).contains("貼上"))
+        shot(fix.panel, "14-reopened")
+        let best = better.replacingOccurrences(of: "太小", with: "太大")
+        fix.textView.string = best
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        await key(enter)
+        check("reopened: Enter copies both fixes", !fix.isOpen && NSPasteboard.general.string(forType: .string) == best)
+        store.items.forEach { store.remove(id: $0.id) }
+
+        // Everyday sound-alikes are not remembered.
+        fix.open("他說下週會到。")
+        fix.textView.string = "她說下週會到。"
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("他→她 is only copied", await until { hint(fix).contains("記了會誤改別的句子") } && fix.rememberButton.isHidden && fix.copyButton.title == "複製整句")
+        shot(fix.panel, "15-sound-alike")
+        await key(enter)
+        check("他→她 taught nothing", !fix.isOpen && store.items.isEmpty && NSPasteboard.general.string(forType: .string) == "她說下週會到。")
+
+        // The dictation key with nothing changed: the panel gives way.
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        app.hotkeyPressedForTest()
+        check("dictation closes an untouched panel", !fix.isOpen)
+        pipeline.cancel()
+        await wait(0.3)
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        check("losing the keyboard closes an untouched panel", !fix.isOpen)
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        fix.textView.string = "改到一半"
+        fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        check("a changed panel stays", fix.isOpen)
+        fix.textView.string = Array(repeating: better, count: 12).joined()
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        await wait(0.3)
+        shot(fix.panel, "08-long-text")
+        check("long text scrolls inside the panel", fix.panel.frame.height < 330)
+        fix.textView.string = better + "好"
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        await key(0, .maskCommand); await key(7, .maskCommand)
+        check("⌘A ⌘X empties the text", fix.textView.string.isEmpty)
+        await key(6, .maskCommand)
+        check("⌘Z brings it back: \(fix.textView.string.count)", fix.textView.string == better + "好")
+        await key(enter, .maskCommand)
+        check("⌘Enter copies the sentence", await until { !fix.isOpen } && NSPasteboard.general.string(forType: .string) == better + "好")
+
+        // Pasting: a window that takes ⌘V, one that does not, and a late ⌘V.
+        let window = KeyPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let field = NSTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 100))
+        window.contentView = field
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(field)
+        TextInjector.leaveOnClipboard("舊的剪貼簿")
+        var outcome = await TextInjector.paste("第一句", restoreClipboard: true, pid: getpid())
+        check("paste into a text field: \(outcome.rawValue)", outcome == .pasted && field.string == "第一句")
+        check("clipboard restored", await until { NSPasteboard.general.string(forType: .string) == "舊的剪貼簿" })
+        window.makeFirstResponder(nil)
+        var late = false
+        outcome = await TextInjector.paste("第二句", restoreClipboard: true, pid: getpid()) { late = true }
+        check("nothing takes the text: \(outcome.rawValue)", outcome == .notRead && field.string == "第一句")
+        window.makeFirstResponder(field)
+        await key(v, .maskCommand)
+        check("the user's own ⌘V works and is noticed", await until { late } && field.string.contains("第二句"))
+        window.makeFirstResponder(nil)
+        _ = await TextInjector.paste("第三句", restoreClipboard: true, pid: getpid())
+        TextInjector.settle()
+        check("unpasted text stays on the clipboard", NSPasteboard.general.string(forType: .string) == "第三句")
+
+        // Not pasted, HUD put away: the panel must know whether the user pasted it themselves after that.
+        History.shared.append(entry("第四句的界麵"))
+        for pastedByHand in [false, true] {
+            window.makeFirstResponder(nil)
+            pipeline.show(await pipeline.deliver("第四句的界麵", pid: getpid()), of: "第四句的界麵")
+            _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
+            await wait(0.2)
+            await click(hud.panel, NSPoint(x: 120, y: hud.panel.frame.height / 2))
+            check("not pasted: a click puts the HUD away", await until { !hud.panel.isVisible })
+            if pastedByHand {
+                window.makeKeyAndOrderFront(nil)
+                window.makeFirstResponder(field)
+                await key(v, .maskCommand)
+                check("the user pastes it after that", await until { field.string.contains("第四句的界麵") })
+            }
+            app.fixHotkey.onPress?()
+            _ = await until { fix.isOpen }
+            check("panel \(pastedByHand ? "does not say" : "says") 還沒貼上", hint(fix).contains("還沒貼上") != pastedByHand)
+            shot(fix.panel, pastedByHand ? "12-pasted-by-hand" : "11-hud-dismissed")
+            if !pastedByHand {
+                await key(v, .maskCommand)
+                check("⌘V inside the panel is not the user's paste", fix.textView.string == "第四句的界麵第四句的界麵" && pipeline.unpastedText != nil)
+            }
+            fix.close()
+        }
+        window.orderOut(nil)
+
+        // The wrong word is deleted and the right one not typed yet.
+        await openEdited()
+        fix.textView.string = "這個設定頁的很清楚，但是按鈕太小。"
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("after deleting a word the hint says to go on typing", await until { hint(fix).contains("接著打對的字") })
+        shot(fix.panel, "13-deleted")
+        fix.close()
+
+        // The exported file.
+        let report = Diagnostics.report(summary: AppDelegate.systemSummary(.shared))
+        check("export has events and no dictated text", report.contains("fix-open") && !report.contains("設定頁") && !report.contains("介面") && !report.contains("第一句"))
+    }
+}
