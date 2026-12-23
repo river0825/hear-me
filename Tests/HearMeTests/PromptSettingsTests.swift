@@ -103,6 +103,38 @@ final class PromptSettingsTests: XCTestCase {
         }
     }
 
+    /// Design review 3: a list of what code looks like always misses something, so only plain writing is replaced.
+    func testOnlyPlainWritingIsReplaced() {
+        for s in ["docker compose up", "npm install left-pad", "git status", "git commit -m \"修正登入按鈕\"", "echo 你好", "- name: 安裝套件\n  run: npm ci", "title: 首頁\nmenu: 選單", "{\n  \"title\": \"首頁\"\n}",
+                  "FROM node:22\nWORKDIR /app\nCOPY . .\nRUN npm ci", "錯誤：無法連線到資料庫，連線逾時", "編譯失敗：找不到模組 cart，請確認路徑", "| 指令 | 用途 |\n| npm ci | 安裝 |", "<p>\n  歡迎回來\n</p>", "print(總和)",
+                  "def greet\n  puts \"hello\"\nend", "user logged in from new device", "total", "# 計算總價\n# 只算有效的項目", "先裝套件。\nnpm install left-pad express lodash", "2026-12-23 15:40:01 使用者登入", "Run this first.\nnpm install left-pad"] {
+            XCTAssertFalse(Explainer.isPlainWriting(s), s)
+            XCTAssertTrue(Explainer.keepsOriginal(s, app: "com.apple.Notes"), s)
+        }
+        for s in ["會議改到週四下午三點，地點不變，請先看過附件。", "dashboard 載入很慢，請大家先不要用。", "1. 更新登入頁\n2. 修掉閃退", "- 更新登入頁\n- 修掉閃退", "說明在 https://example.com/a?b=1，請先看。", "會議改到三點",
+                  "The new release makes search faster and fixes the broken links on the pricing page.", "Our iPhone app now opens twice as fast, and login is easier.", "We are sorry that your order failed last week. A refund is on the way.",
+                  "Hi Ann,\n\nThe meeting moved to Thursday at three. The room is the same,\nand lunch is at noon.\n\nThanks,\nBo", "The app is slow today."] {
+            XCTAssertTrue(Explainer.isPlainWriting(s), s)
+            XCTAssertFalse(Explainer.keepsOriginal(s, app: "com.apple.Notes"), s)
+            for app in ["com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92", "dev.zed.Zed", "com.apple.dt.Xcode", "com.jetbrains.intellij", "dev.herdr.app"] { XCTAssertTrue(Explainer.keepsOriginal(s, app: app), app) }
+        }
+    }
+
+    /// Asked to shorten an English paragraph, the small model answers in Chinese. That is neither an edit nor an answer.
+    func testAnEditKeepsTheLanguage() {
+        let e = "The app is slow today."
+        for say in ["改短一點", "改寫得客氣一點", "加上一句謝謝", "改成大寫開頭", "make it shorter"] { XCTAssertTrue(Explainer.changesLanguage("這個 App 今天很慢。", from: e, instruction: say), say) }
+        for say in ["翻成中文", "用中文改寫", "translate this"] { XCTAssertFalse(Explainer.changesLanguage("這個 App 今天很慢。", from: e, instruction: say), say) }
+        XCTAssertFalse(Explainer.changesLanguage("The app is 慢 today.", from: e, instruction: "把 slow 改成慢"))
+        XCTAssertFalse(Explainer.changesLanguage("The app is slow.", from: e, instruction: "改短一點"))
+        XCTAssertFalse(Explainer.changesLanguage("今天很慢。", from: "這個 App 今天很慢。", instruction: "改短一點"))
+    }
+
+    func testReview3Wording() {
+        for s in ["把 faster 改成 quicker", "把什麼時候改成何時", "語氣活潑一點", "口氣輕鬆一點", "分成三點", "加上一句如果有問題請找客服", "最後加一句如果有問題請找客服", "把下個月改成一月"] { XCTAssertEqual(Explainer.intent(of: s), .edit, s) }
+        for s in ["修好了沒", "改版的事情之前有說過了", "改過好幾次都沒用", "翻得不太順", "整理得很亂", "刪掉快取再跑也一樣", "修過以後還是一樣慢", "把 reduce 改成 for 會比較快嗎", "把這行改成 map 可以嗎", "加上一句道歉會不會太多"] { XCTAssertEqual(Explainer.intent(of: s), .answer, s) }
+    }
+
     /// Whatever the wording was: an explanation never goes over code.
     func testAnExplanationIsNotAReplacementForCode() {
         let sum = "const total = items.reduce((a, b) => a + b.price, 0)", user = "const user = await db.users.findOne({ id }); return user.name"

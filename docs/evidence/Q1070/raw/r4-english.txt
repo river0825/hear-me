@@ -1,0 +1,55 @@
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- 改短一點
+intent: edit
+replaces the selection
+result (1.27s):
+The new release makes search faster and fixes broken links on the pricing page.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 改短一點
+intent: edit
+replaces the selection
+result (1.60s):
+Hi team, the meeting is on Thursday at three. The room is the same. Please read the notes before you come.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 語氣正式一點
+intent: edit
+replaces the selection
+result (2.00s):
+Dear team, the meeting has been rescheduled to Thursday at three. The venue remains unchanged. Please review the notes prior to your attendance.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 改寫得客氣一點
+intent: edit
+replaces the selection
+result (1.90s):
+Hello team, the meeting has been rescheduled to Thursday at three. The room remains the same. We kindly ask that you review the notes before your arrival.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 幫我修文法
+intent: edit
+replaces the selection
+result (1.71s):
+Hi team, the meeting has been moved to Thursday at three. The room is the same. Please read the notes before you come.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 加上一句謝謝
+intent: edit
+replaces the selection
+result (1.63s):
+Hi team, the meeting has been moved to Thursday at three. The room is the same. Please read the notes before you come. Thank you.
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- make it shorter
+intent: edit
+replaces the selection
+result (1.56s):
+Hi team, the meeting is on Thursday at three. The room is the same. Please read the notes before you come.
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- make it more formal
+intent: edit
+replaces the selection
+result (1.21s):
+The new release enhances search efficiency and resolves the broken links on the pricing page.
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- 把 faster 改成 quicker
+intent: edit
+replaces the selection
+result (1.31s):
+The new release makes search quicker and fixes the broken links on the pricing page.
+=== [user logged in from new device] <- 改成大寫開頭
+intent: edit
+original kept: shown to be copied
+result (0.88s):
+User logged in from new device
+=== [The app is slow today.] <- 用英文改寫得正式一點
+intent: edit
+replaces the selection
+result (0.50s):
+The application is experiencing delays today.

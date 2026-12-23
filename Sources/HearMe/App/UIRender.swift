@@ -57,7 +57,7 @@ enum UIRender {
             written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
         let rewritten = AnswerPanelController()
-        rewritten.preview("把 total 改名叫 sum", .answered("const sum = items.reduce((a, b) => a + b.price, 0)"), rewritten: true)
+        rewritten.preview("把 total 改名叫 sum", .answered("const sum = items.reduce((a, b) => a + b.price, 0)"), rewritten: true, selected: "const total = 0")
         written.append(try snapshot(rewritten.panel.contentView!, to: dir.appendingPathComponent("answer-rewritten.png")))
         let settingsView = NSHostingView(rootView: SettingsView(settings: settings, height: 1700))
         written.append(try snapshot(settingsView, to: dir.appendingPathComponent("settings.png")))

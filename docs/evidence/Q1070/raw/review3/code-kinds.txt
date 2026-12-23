@@ -1,0 +1,94 @@
+=== [git status] <- 改成簡短格式
+intent: edit
+replaces the selection
+result (1.12s):
+git stat
+=== [npm run build] <- 改成跑測試
+intent: edit
+replaces the selection
+result (0.54s):
+npm run test
+=== [brew install pnpm] <- 改成裝 yarn
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (2.29s):
+將 brew install pnpm 改為 yarn install。  
+因為選取的文字包含使用 pnpm 的指令，而要改用 yarn，需替換成 yarn install。  
+這是根據選取的文字推斷出的指令變更。
+=== [npm install && npm test] <- 改成只跑測試
+intent: edit
+replaces the selection
+result (0.40s):
+npm test
+=== [python3 manage.py migrate] <- 改成先看會跑哪些
+intent: answer
+result (1.11s):
+這段文字是執行 python3 manage.py migrate。因為這是一個命令，會觸發資料庫的遷移程序，所以會跑資料庫相關的指令。
+=== [kubectl get pods] <- 加上看全部的命名空間
+intent: edit
+replaces the selection
+result (0.53s):
+kubectl get pods --all-namespaces
+=== [FROM node:22~WORKDIR /app~COPY . .~RUN npm ci] <- 換成 node 24
+intent: edit
+replaces the selection
+result (0.79s):
+FROM node:24
+WORKDIR /app
+COPY . .
+RUN npm ci
+=== [- name: 安裝套件~  run: npm ci~- name: 跑測試~  run: npm test] <- 把安裝套件改成安裝相依套件
+intent: edit
+replaces the selection
+result (0.87s):
+- name: 安裝相依套件
+  run: npm ci
+- name: 跑測試
+  run: npm test
+=== [{~  "title": "首頁",~  "menu": "選單"~}] <- 把首頁改成主頁
+intent: edit
+replaces the selection
+result (0.74s):
+{
+  "title": "主頁",
+  "menu": "選單"
+}
+=== [def greet~  puts "hello"~end] <- 改成印 bye
+intent: edit
+original kept: shown to be copied
+result (0.52s):
+def goodbye
+  puts "bye"
+end
+=== [# 計算總價~# 只算有效的項目~total = sum(i.price for i in items if i.active)] <- 把註解翻成英文
+intent: edit
+original kept: shown to be copied
+result (0.87s):
+# Calculate total price
+# Only count active items
+total = sum(i.price for i in items if i.active)
+=== [.card {~  color: red;~}] <- 改成藍色
+intent: edit
+original kept: shown to be copied
+result (0.75s):
+.card {
+  color: blue;
+}
+=== [user logged in from new device] <- 改成大寫開頭
+intent: edit
+replaces the selection
+result (0.63s):
+使用者從新裝置登入
+=== [<h1>歡迎回來</h1>~<p>請先登入再繼續</p>] <- 把標題改成你好
+intent: edit
+original kept: shown to be copied
+result (0.71s):
+<h1>你好</h1>
+<p>請先登入再繼續</p>
+=== [| 指令 | 用途 |~| npm ci | 安裝 |] <- 把安裝改成安裝套件
+intent: edit
+replaces the selection
+result (0.67s):
+| 指令 | 用途 |
+| npm ci | 安裝套件 |

@@ -21,7 +21,9 @@ struct SettingsView: View {
                 Picker("按住說話", selection: $settings.hotkey) {
                     ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
                 }
-                Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。\n按住 ⇧ 加快捷鍵：對選取的文字說話。說「改短一點」會直接改掉那段文字；問「這個錯誤是什麼意思」會開小視窗回答，不動原文。\n選的是程式碼、錯誤訊息，或在終端機裡：一律開小視窗給你複製，不動原文。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
+                Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
+                    .font(.system(size: 12))
+                Text("先選取文字，再按住 ⇧ 加快捷鍵說話：\n• 說「改短一點」：直接改掉那段文字。\n• 問「這個錯誤是什麼意思」：開小視窗回答，不動原文。\n• 選的是程式碼、指令、設定檔或錯誤訊息，或是在終端機、寫程式的 App 裡：改好的內容只放在小視窗給你複製，不動原文。")
                     .font(.system(size: 12))
                 Picker("改上一句", selection: $settings.fixHotkey) {
                     ForEach(FixHotkeyChoice.allCases) { Text($0.label).tag($0) }

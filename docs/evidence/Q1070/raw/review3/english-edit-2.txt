@@ -1,0 +1,73 @@
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- 改短一點
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (2.60s):
+新版本讓搜尋更快，並修復價格頁面上的連結問題。  
+因為內容直接提到速度與連結修復，所以可簡化為核心重點。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 改短一點
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (3.69s):
+會議改到週四三點，地點相同，請先閱讀筆記。  
+因為文字已包含時間、地點與要求，簡化後仍能傳達核心資訊。  
+看不出來是否有更簡短的可能。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 語氣正式一點
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (3.77s):
+會議已於週四下午三點移至。此變動已於訊息中明確指出，且會議地點維持不變，因此需先閱讀備註。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 改寫得客氣一點
+intent: edit
+replaces the selection
+result (1.22s):
+各位團隊成員，會議已改至週四下午三點舉行，地點相同。請先閱讀筆記後再來參加。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 幫我修文法
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (2.33s):
+會議已移至週四下午三點。
+這是根據提供的文字內容所做的整理。
+房間相同，請在來之前閱讀筆記。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- 加上一句謝謝
+intent: edit
+replaces the selection
+result (1.05s):
+Hi team，會議改到週四三點。會議室一樣。請先閱讀筆記再來。謝謝。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same. Please re] <- make it shorter
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (2.53s):
+將會議時間縮短至週四三點。  
+因為原內容已包含時間、地點與閱讀要求。  
+保持簡潔有助於快速掌握資訊。  
+看不出來是否有其他簡化方式。
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- make it more formal
+intent: edit
+explanation, not an edit: shown in the answer window, nothing pasted
+replaces the selection
+result (2.56s):
+此更新提升搜尋效率並修復價格頁面上的失效連結。  
+此舉旨在確保資訊的準確性與系統運作的流暢性。  
+目前僅根據所提供文字進行回應。
+=== [The new release makes search faster and fixes the broken links on the pricing pa] <- 把 faster 改成 quicker
+intent: answer
+result (1.80s):
+無法將 faster 改成 quicker。  
+因為選取的文字中僅提到新的版本讓搜尋變快，並修復價格頁面的連結。  
+未包含任何關於更快的語氣或詞彙的說明。  
+因此無法根據選取的文字進行修改。
+=== [user logged in from new device] <- 改成大寫開頭
+intent: edit
+replaces the selection
+result (0.96s):
+使用者從新裝置登入
+=== [The app is slow today.] <- 用英文改寫得正式一點
+intent: edit
+replaces the selection
+result (0.59s):
+The application is experiencing delays today.

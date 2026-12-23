@@ -26,8 +26,15 @@ enum Explainer {
 
         // The sentence to take out may itself hold a 為什麼.
         if has("^(?:請|幫我|麻煩)*把.{1,30}(?:句|段|行|部分|字)(?:都)?(?:拿掉|刪掉|去掉|刪除|移除|刪了)[。\\s]*$") { return .edit }
+        // The words to take out, put in or add are not part of the request: "把什麼時候改成何時", "把 faster 改成 quicker",
+        // "加上一句如果有問題請找客服".
+        if has("^(?:請|幫我|麻煩)*(?:最後|前面|後面|開頭|結尾)?(?:再)?加上?一[句段].+"), !has("嗎|會不會|好不好|要不要|[？?]") { return .edit }
+        if has("^(?:請|幫我|麻煩)*把[^，,]{1,20}(?:改|換)(?:成|為)\\s*[a-z0-9' -]+[。\\s]*$") { return .edit }
+        s = s.replacingOccurrences(of: "^((?:請|幫我|麻煩)*把)[^，,]{1,20}?(?=(?:改|換)(?:成|為))", with: "$1它", options: .regularExpression)
         let asks = "嗎|(?:吧|呢)[？?。\\s]*$|為什麼|為何|什麼|怎麼|怎樣|如何|哪|幹嘛|差在|差別|差多|多少|多久|多大|多快|多慢|用途|影響|後果|風險|是否|還是|[？?]"
             + "|(\\p{Han})[不沒]\\1|有沒有|可不可以"
+            // Remarks about a change that was made: "修好了沒", "改過好幾次", "翻得不太順".
+            + "|沒[。\\s]*$|(?:改|修|翻|換|寫)(?:過|版)|得(?:不|很|太)|也一樣"
             + "|如果|假如|要是|的話|聽說|(?:想|要|才|不)知道|應該(?:沒|可以|不)|沒關係|沒問題|就(?:不)?會|會(?:比較|更|變|不|壞)|比較(?:好|快|慢|省|安全)|(?:改|換|寫|加|刪|修)成?這樣"
             + "|(?:講|說)給我|(?:講|說|解釋|說明|講解)一下|^(?:請|幫我|麻煩|你|再)*(?:說說|講|告訴|確認|檢查|看|解釋|說明|分析|比較|評估|教)"
             + "|\\b(?:why|what|how|where|which|when|whether|if|safe|faster|slower|better)\\b|^(?:is|are|does|do|did|can|could|should|will|would|tell|show|explain|describe)\\b"
@@ -37,6 +44,7 @@ enum Explainer {
         if has("^(?:請|幫我|麻煩|你|再)*(?:把.*(?:\(verbs)|加|寫|變(?![數動化]))|\(verbs)|寫(?:成|得|一|個|封|短|長))") { return .edit }
         if has("原因|下一步|解釋|說明|看不懂|看一下") { return .answer }
         if has("^(?:我想要?|我要|我希望|希望|想|麻煩|請|幫我)?(?:(?:這|那|整|全|第|最後|標題|語氣|變數|名字)[^，,]{0,10})?(?:改成|改短|翻成|翻譯|縮短|濃縮|加上|刪掉|拿掉|換成)"
+            + "|^(?:語氣|口氣|口吻)[^，,]{1,8}一?[點些][。\\s]*$|^分成.{1,3}[點段項]"
             + "|(?<![說講])(?:短|長|正式|客氣|禮貌|口語|委婉|友善|專業|簡單|簡短|白話)(?:一?點|一些)"
             + "|^(?:rewrite|translate|shorten|fix|make|change|remove|add|rename|summari[sz]e|simplify|convert|turn|replace)\\b") { return .edit }
         return .answer
@@ -46,12 +54,40 @@ enum Explainer {
     /// Wording alone cannot tell "改成 for 迴圈效能差很多" from a request, and the small model often breaks the code it
     /// rewrites. A sentence taken for code only costs a copy and a paste.
     static func keepsOriginal(_ selected: String, app: String?) -> Bool {
-        if Settings.isTerminal(app) { return true }
-        let n = lines(of: selected)
-        if n.code > 0, n.code >= n.prose { return true }
-        guard !PromptText.hasHan(selected) else { return false }
-        return looksLikeError(selected) || selected.range(of: "(?m)(?:^|\\s)--?[a-z][\\w-]*|[\\w-]+[./_][A-Za-z_]\\w*|^\\s*[\"']?[\\w.-]+[\"']?\\s*[:=]\\s*\\S+\\s*,?$|\\b[a-z]+[A-Z]\\w*|^\\s*(?i:select|insert|update|delete)\\s.*\\b(?:FROM|INTO|SET|from|into|set)\\b",
-                                                             options: .regularExpression) != nil
+        Settings.isTerminal(app) || Settings.isCodeEditor(app) || !isPlainWriting(selected)
+    }
+
+    /// Certainly sentences for people. Asked this way round on purpose: a list of what code looks like missed
+    /// `docker compose up`, YAML and Chinese error messages. Anything in doubt is "no".
+    static func isPlainWriting(_ text: String) -> Bool {
+        func has(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
+        let s = text.replacingOccurrences(of: "https?://[A-Za-z0-9./?=&%#_~+-]+", with: "", options: .regularExpression)
+        // Symbols of code, tables and markup; comments; "key: value"; errors; timestamps.
+        if has(s, "[{}\\[\\]<>=`|;\\\\]|//|\\$[A-Za-z({]|[A-Za-z0-9_]\\(|(?m)^\\s*(?:#|--|/\\*|\\*/|\\$\\s|%\\s)|(?m)^\\s*(?:-\\s+)?[\"']?[A-Za-z_][A-Za-z0-9_.-]*[\"']?\\s*:") { return false }
+        if has(s, "(?m)^\\s*\\p{Han}{0,8}(?:錯誤|失敗|警告|例外)\\s*[:：]|(?i:\\b\\w*(?:errors?|exceptions?)\\b)|(?i:exit code|not found|traceback|undefined reference|permission denied)|(?m)^\\s*\\d{2,4}[-/:]\\d\\d[-/:]\\d\\d") { return false }
+        let chinese = PromptText.hasHan(s)
+        var before = ""
+        for line in s.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) where !PromptText.content(line).isEmpty {
+            defer { before = line }
+            // A flag, a path, a file name or an identifier; inside a Chinese sentence it is only being talked about.
+            let technical = has(line, "(?:^|\\s)--?[A-Za-z]|[A-Za-z0-9]_[A-Za-z0-9]|[A-Za-z0-9]/[A-Za-z0-9]|[a-z0-9]\\.[A-Za-z]|\\b[a-z]{2,}[A-Z]")
+            if PromptText.hasHan(line) {
+                // "git commit -m …", "echo 你好"; "dashboard 載入很慢，…" is a sentence.
+                if has(line, "^[a-z][A-Za-z0-9.-]*\\s+[a-z\"'-]") || (has(line, "^[a-z]") && !has(line, "[，。！？]")) || (technical && !has(line, "[，。！？]")) { return false }
+            } else {
+                if technical { return false }
+                // Lower case only goes on from the line above.
+                if has(line, "^[a-z]"), chinese || before.isEmpty || has(before, "[.!?:]$") { return false }
+            }
+        }
+        return chinese || has(s, "\\b[A-Z][A-Za-z'’]*,?(?:\\s+[A-Za-z0-9'’%$-]+,?){2,}[.!?](?:[\"'”)]|\\s|$)")
+    }
+
+    /// English that comes back in Chinese although nobody asked for a translation, or for those words.
+    static func changesLanguage(_ result: String, from selected: String, instruction: String) -> Bool {
+        guard !PromptText.hasHan(selected), PromptText.hasHan(result),
+              instruction.range(of: "翻|譯|中文|註解|(?i)translat|chinese|comment", options: .regularExpression) == nil else { return false }
+        return result.contains { PromptText.hasHan(String($0)) && !instruction.contains($0) }
     }
 
     /// True when the "edited" text talks about the selection instead of being a new version of it. Such text must not
@@ -59,10 +95,10 @@ enum Explainer {
     static func isExplanation(_ result: String, insteadOf selected: String, instruction: String) -> Bool {
         let before = lines(of: selected), after = lines(of: result)
         if before.code > 0, before.code >= before.prose { return after.code == 0 || after.prose > before.prose }
-        // An English log or message that turns Chinese without anyone asking for a translation.
-        return !PromptText.hasHan(selected) && PromptText.hasHan(result)
-            && instruction.range(of: "翻|中文|寫|加", options: .regularExpression) == nil
+        return changesLanguage(result, from: selected, instruction: instruction)
     }
+
+    static func hasCode(_ text: String) -> Bool { lines(of: text).code > 0 }
 
     /// Lines that are code, and lines of plain language outside comments, strings and tags.
     private static func lines(of text: String) -> (code: Int, prose: Int) {

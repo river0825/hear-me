@@ -126,14 +126,6 @@ final class PromptTextTests: XCTestCase {
         XCTAssertFalse(PromptText.isRunOn("Please look at the login page and tell me why the button is cut off on small phones."))
     }
 
-    func testCleanupThatLosesSomethingIsRefused() {
-        let raw = "首頁很慢不要改 orderService.ts 也不要加套件"
-        XCTAssertTrue(PromptText.acceptsCleanup("首頁很慢，不要改 orderService.ts，也不要加套件。", of: raw))
-        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，不要改 orderService.ts，加套件。", of: raw))
-        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，不要改服務，也不要加套件。", of: raw))
-        XCTAssertFalse(PromptText.acceptsCleanup("", of: raw))
-    }
-
     /// Design review 2: each of these went out as "已貼上", cut in the wrong place. One bad cut means no sections.
     func testABadCutIsNoticed() {
         for bad in [["不要動匯出的檔案也要一起改。"], ["匯出 CSV 的時候檔案超過一萬筆就會逾時我想。", "改成分批寫入。"],
@@ -175,11 +167,24 @@ final class PromptTextTests: XCTestCase {
         XCTAssertEqual(PromptText.section(of: "改完用兩個帳號互相留言看看。"), .verify)
     }
 
-    func testCleanupThatSaysSomethingTwiceIsRefused() {
-        XCTAssertFalse(PromptText.acceptsCleanup("改成滑到那一區才載入其他頁面，其他頁面先不要動。", of: "改成滑到那一區才載入其他頁面先不要動"))
-        XCTAssertFalse(PromptText.acceptsCleanup("一個是付款網址，網址也要跟著變。", of: "一個是付款網址也要跟著變"))
-        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，請加上快取並且補測試。", of: "首頁很慢"))
-        XCTAssertTrue(PromptText.acceptsCleanup("首頁的輪播圖被切掉，不要弄壞。", of: "呃首頁的輪波圖被切掉不要弄壞"))
+    /// Design review 3: the general cleanup turned "wait until I say so" into "go ahead". Only its punctuation is used.
+    func testWithoutSectionsTheWordsAreStillTheSpeakers() async {
+        for (raw, model) in [
+            ("資料庫的備份昨天失敗了硬碟滿了舊的備份只留七天其他的刪掉但是每個月一號的那份不能刪刪之前先列出來給我看我說可以你再動手最後把剩下的空間告訴我",
+             "資料庫的備份昨天失敗了，硬碟滿了，舊的備份只留七天，其他的刪掉，但每月一號的那份不能刪，刪之前先列出來給我看，你可以再動手，最後把剩下的空間告訴我。"),
+            ("測試環境的帳號太多了幫我列出三個月沒登入的先不要刪等我看過名單我說好你才刪管理員的帳號一律留著刪完把數量告訴我",
+             "測試環境的帳號太多了，請列出三個月沒登入的，先不要刪，等我看過名單後你才刪，管理員的帳號一律留著，刪完把數量告訴我。"),
+        ] {
+            let d = await PromptBuilder.build(raw, english: false, seconds: 0) { _ in model }
+            XCTAssertEqual(letters(d.text(oneLine: true)), letters(raw))
+            XCTAssertTrue(d.usedModel)
+        }
+    }
+
+    /// The model broke right before 不要刪, so what must not be deleted was glued to the sentence before it.
+    func testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut() {
+        XCTAssertFalse(PromptText.isCutWell(PromptText.joinBareRestrictions(["指令要可以直接複製環境變數的說明。", "不要刪。"])))
+        XCTAssertTrue(PromptText.isCutWell(["圖片的檔名，不要動。"]))
     }
 
     func testAStretchThatCouldNotBeCutNeverClaimsToBeTidied() async {

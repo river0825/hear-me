@@ -208,6 +208,8 @@ enum PromptText {
                 || has("\(no)(?:變|動|改|碰|刪)[^，,。；]*(?:也要|一起|要改)")
                 // A restriction run together with the work before it.
                 || has("(?:\\p{Han}[^，,、。；：？！\\p{Han}]*){13,}\(no)")
+                // A restriction cut off from what it is about, after a long stretch: "…直接複製環境變數的說明，不要刪。"
+                || has("\\p{Han}{13,}[，,]\(no)(?:再)?(?:變|動|改|碰|刪)。?$")
                 // Two things in one breath: "不受影響不要用套件然後在 Safari 上試一次".
                 || has("\(no)[^，,。；]{2,}(?:然後|最後|改完)") || has("不(?!要|能|准|可)[^，,。；]{2,}\(no)")
         }
@@ -221,17 +223,6 @@ enum PromptText {
                 out[out.count - 1] = last.trimmingCharacters(in: CharacterSet(charactersIn: "。，")) + "，" + s
             } else { out.append(s) }
         }
-    }
-
-    /// The ordinary cleanup of a stretch is only used when every name in it and every "不要" survived, and nothing
-    /// was added: the model likes to say the end of one sentence again at the start of the next.
-    static func acceptsCleanup(_ polished: String, of raw: String) -> Bool {
-        func restrictions(_ s: String) -> Int {
-            s.replacingOccurrences(of: "不要|不能|不可以?|不准|別(?!的|人)|勿|不得", with: "\u{0}", options: .regularExpression).count(where: { $0 == "\u{0}" })
-        }
-        let low = polished.lowercased()
-        return !content(polished).isEmpty && !isRunOn(polished) && restrictions(polished) >= restrictions(raw)
-            && CodeTerms.latinTokens(raw).allSatisfy { low.contains($0.lowercased()) } && !addsWords(polished, to: raw)
     }
 
     /// Only the punctuation of `polished`, where both sides of a mark are also neighbours in `raw`.
@@ -261,16 +252,6 @@ enum PromptText {
     /// "不要動匯出的檔案也要一起改": what has to change as well cannot be what must not be touched.
     static func separateOpposites(_ s: String) -> String {
         s.replacingOccurrences(of: "((?:不要|別)(?:動|改|變))(?=[^，,。\\s動改變][^，,。]{0,10}也要(?:一起|跟著)?(?:改|換|更新|變|調))", with: "$1，", options: .regularExpression)
-    }
-
-    private static func addsWords(_ polished: String, to raw: String) -> Bool {
-        func count(_ keys: [String]) -> [String: Int] { keys.reduce(into: [:]) { $0[$1, default: 0] += 1 } }
-        func pairs(_ s: String) -> [String] { let c = content(s); return zip(c, c.dropFirst()).map { "\($0)\($1)" }.filter(hasHan) }
-        func han(_ s: String) -> [String] { content(s).map { String($0) }.filter(hasHan) }
-        let said = count(pairs(raw)), chars = count(han(raw))
-        if count(pairs(polished)).contains(where: { said[$0.key] != nil && $0.value > said[$0.key]! }) { return true }
-        // A corrected character or two is what the cleanup is for.
-        return count(han(polished)).reduce(0) { $0 + max(0, $1.value - (chars[$1.key] ?? 0)) } > 3
     }
 
     private static func capitalized(_ s: String, like model: String) -> String {

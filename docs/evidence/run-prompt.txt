@@ -1,34 +1,34 @@
 # 2026-12-23 AI 提示案例（Q1070，v0.4.0）：HearMe --polish-text … --tone aiPrompt，指令見 docs/evidence/Q1070/raw/cases.sh
 === short
-prompt (on-device model, 0.59s, lang=same, untranslated=0):
+prompt (on-device model, 0.68s, lang=same, untranslated=0):
 幫我把登入頁的標題改成歡迎回來。
 === question
-prompt (on-device model, 0.78s, lang=same, untranslated=0):
+prompt (on-device model, 0.85s, lang=same, untranslated=0):
 目標：幫我看一下為什麼 CI 一直失敗。是不是 Node 版本的問題。
 限制：先不要改程式碼。
 === medium
-prompt (on-device model, 1.17s, lang=same, untranslated=0):
+prompt (on-device model, 1.24s, lang=same, untranslated=0):
 目標：我想要送出的時候按鈕先停用，失敗的時候要顯示錯誤訊息。
 背景：登入頁的 LoginForm 送出以後畫面會卡住。
 限制：不要動到後端的 API。
 驗收：改完跑一下測試。
 === long
-prompt (on-device model, 2.90s, lang=same, untranslated=0):
+prompt (on-device model, 3.31s, lang=same, untranslated=0):
 目標：我想要加一個 cache 十分鐘內不要重複抓。 | 背景：我現在在做訂單的 dashboard，目前圖表是每次打開頁面都重新抓資料，所以很慢。 | 限制：還有 orderService.ts 裡面的 fetchOrders 函式不要改名字因為別的地方也在用。不要加新的套件。 | 驗收：最後要確認切換日期的時候圖表還是會更新。跑一下 npm run build。
 === medium-en
-prompt (on-device model, 4.01s, lang=english, untranslated=0):
+prompt (on-device model, 4.78s, lang=english, untranslated=0):
 Goal: When sending, disable the button first; display an error message if it fails.
 Context: Login page LoginForm submission causes the screen to freeze.
 Constraints: Do not touch the backend API.
 Verify: Run the test.
 === long-en
-prompt (on-device model, 7.58s, lang=english, untranslated=0):
+prompt (on-device model, 8.96s, lang=english, untranslated=0):
 Goal: Add a cache, do not repeat the grab within 10 minutes. | Context: The current order dashboard has charts that reload data every time a page is opened, resulting in slow performance. | Constraints: Do not rename fetchOrders function in orderService.ts because it is used elsewhere. Do not add new packages. | Verify: Confirm that the chart updates when switching the date. Run npm run build.
 === cmd
 prompt (on-device model, 0.00s, lang=english, untranslated=0):
 git status
 === en
-prompt (on-device model, 1.51s, lang=same, untranslated=0):
+prompt (on-device model, 1.61s, lang=same, untranslated=0):
 Goal: When I click it I want to show a spinner first.
 Context: The login button does nothing.
 Constraints: Don't touch config.json because the tests use it.

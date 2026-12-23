@@ -93,14 +93,12 @@ enum PromptBuilder {
             cut = PromptText.joinBareRestrictions(cut)
             if !PromptText.isCutWell(cut) {
                 // One doubtful cut is enough: no sections, and never a wall of characters under "已貼上".
-                let plainSource = chunks.count == 1 && PromptText.separateOpposites(PromptText.applyCorrections(raw)) == raw ? raw : chunk
                 var plain: String?, paused: String?
-                // It does not say the same thing every time, so one refused version gets a second try.
+                // It does not say the same thing every time, so a version that pauses too little gets a second try.
                 for attempt in 0..<2 where cleanup != nil && plain == nil && (attempt == 0 || deadline.timeIntervalSinceNow > 2) {
                     let left = max(3, deadline.timeIntervalSinceNow)
-                    if let p = await withTimeout(left, { await cleanup!(plainSource) }) ?? nil, !p.isEmpty {
-                        if PromptText.acceptsCleanup(p, of: plainSource) { plain = p; break }
-                        // It changed what was said; where it paused is still good.
+                    if let p = await withTimeout(left, { await cleanup!(chunk) }) ?? nil, !p.isEmpty {
+                        // Only where it paused. Its words are not used: it dropped "我說" from "我說可以你再動手".
                         let marked = PromptText.punctuation(of: p, on: chunk)
                         if PromptText.isRunOn(marked) { paused = marked } else { plain = marked }
                     }

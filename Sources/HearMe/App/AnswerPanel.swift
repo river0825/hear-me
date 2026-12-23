@@ -41,7 +41,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     /// arrives the user may be typing again.
     func open(_ q: Question, takeKeyboard: Bool) {
         question = q
-        label(q.text, rewritten: q.rewritten != nil)
+        label(q.text, rewritten: q.rewritten != nil, selected: q.selected)
         set(q.rewritten.map { .answered($0) } ?? .loading)
         if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
         if takeKeyboard {
@@ -55,11 +55,13 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         } else { ask() }
     }
 
-    private func label(_ text: String, rewritten: Bool) {
+    private func label(_ text: String, rewritten: Bool, selected: String) {
         asked.stringValue = (rewritten ? "你說：" : "你問：") + text
         heading.stringValue = rewritten ? "改好的內容" : "回答"
         copyTitle = rewritten ? "複製改好的內容" : "複製回答"
-        caution.stringValue = rewritten ? "原文沒有動。這台電腦上的小模型改的，可能有錯，貼上前先確認。" : "這台電腦上的小模型回答的，可能有錯。改之前先確認。"
+        caution.stringValue = rewritten ? "原文沒有動。這台電腦上的小模型改的，可能有錯，貼上前先確認。" : "這台電腦上的小模型回答的，可能有錯。" + (Explainer.isPlainWriting(selected) ? "想改這段文字，請說「改成……」。" : "改之前先確認。")
+        // Indentation only lines up in a fixed-width font.
+        textView.font = rewritten && !Explainer.isPlainWriting(selected) ? .monospacedSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 14)
         panel.setAccessibilityLabel(heading.stringValue)
         textView.setAccessibilityLabel(heading.stringValue + "，唯讀")
     }
@@ -71,8 +73,8 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     }
 
     /// Evidence hook: a state without a question or a model.
-    func preview(_ text: String, _ phase: Phase, rewritten: Bool = false) {
-        label(text, rewritten: rewritten)
+    func preview(_ text: String, _ phase: Phase, rewritten: Bool = false, selected: String = "") {
+        label(text, rewritten: rewritten, selected: selected)
         set(phase)
     }
 

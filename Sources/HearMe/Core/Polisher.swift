@@ -248,9 +248,18 @@ enum Polisher {
         如果指令是改寫類，輸出改好的整段文字，用來直接取代原本選取的文字；如果指令是提問或摘要，輸出答案本身。
         不要加開頭、結尾、解釋或引號，只輸出結果。\(zhTW ? "中文用台灣正體中文與台灣用語。" : "")
         """
-        let session = LanguageModelSession(instructions: instructions)
-        let prompt = "選取的文字：\n\(selected)\n\n指令：\(instruction)"
-        let response = try await session.respond(to: prompt, options: GenerationOptions(temperature: 0.3))
-        return TextRules.postProcess(response.content)
+        func run(_ instructions: String, _ prompt: String) async throws -> String {
+            let response = try await LanguageModelSession(instructions: instructions).respond(to: prompt, options: GenerationOptions(temperature: 0.3))
+            return TextRules.postProcess(response.content)
+        }
+        let edited = try await run(instructions, "選取的文字：\n\(selected)\n\n指令：\(instruction)")
+        guard !Explainer.hasCode(selected), Explainer.changesLanguage(edited, from: selected, instruction: instruction) else { return edited }
+        // Chinese instructions pull the small model into Chinese; English ones keep it in English.
+        let again = try await run("""
+        You edit text. The user selected an English text and said how to change it, in Chinese or English. Apply that change and output the whole changed text in English. Never translate it into Chinese. Output only the changed text: no introduction, no explanation, no quotes.
+        """, "Selected text:\n\(selected)\n\nChange to make: \(instruction)\n\nThe changed text, in English:")
+        // Pasting a translation nobody asked for is worse than saying that it did not work.
+        if Explainer.changesLanguage(again, from: selected, instruction: instruction) { throw Explainer.Failure.noAnswer }
+        return again
     }
 }
