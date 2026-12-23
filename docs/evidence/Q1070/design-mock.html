@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q1070 低保真圖：Hear Me AI 提示與回答視窗</title>
+<style>
+  :root { font-family: -apple-system, "PingFang TC", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e6e9; color: #1d1d1f; }
+  header { padding: 20px 24px 4px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 13px; color: #4a4d53; }
+  .themes { display: flex; flex-wrap: wrap; }
+  .theme { flex: 1 1 660px; min-width: 0; padding: 20px 24px 28px; background: var(--bg); color: var(--text); }
+  .light { --bg:#e4e6e9; --panel:#f7f7f8; --group:#fff; --text:#1d1d1f; --sub:#55585e; --line:#c3c6cb; --btn:#fff; --field:#fff; --ok:#1d7a34; --warn:#a85400; --accent:#0060cc; --track:#b5b8bd; }
+  .dark { --bg:#17181a; --panel:#2a2b2e; --group:#36373b; --text:#f2f2f3; --sub:#b8bbc1; --line:#4d5056; --btn:#404247; --field:#1b1c1e; --ok:#4cd471; --warn:#ffad42; --accent:#0a66d0; --track:#6a6d73; }
+  h2 { font-size: 15px; margin: 0 0 14px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  h4 { font-size: 12px; font-weight: 500; color: var(--sub); margin: 16px 0 6px; }
+  .tag { font-size: 11px; font-weight: 500; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+  .hud, .panel, .win { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; max-width: 100%; }
+  .hud { width: 380px; padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .ic { width: 20px; font-size: 14px; line-height: 18px; font-weight: 700; text-align: center; flex: none; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .tx { flex: 1; min-width: 0; }
+  .tt { font-size: 13px; font-weight: 600; line-height: 18px; }
+  .bd { font-size: 12px; line-height: 17px; margin-top: 3px; }
+  .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .act { display: flex; gap: 8px; align-items: center; flex: none; }
+  .kbd { font-size: 11px; }
+  .btn { height: 28px; padding: 0 11px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--btn); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .off { opacity: .45; }
+  .first { flex-wrap: wrap; }
+  .foot { flex-basis: 100%; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 9px; font-size: 12px; line-height: 17px; }
+  .foot span:first-child { flex: 1; }
+  .panel { width: 480px; padding: 16px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .x { width: 24px; height: 24px; display: grid; place-items: center; }
+  .field { margin: 10px 0; border-radius: 7px; background: var(--field); padding: 9px 10px; font-size: 14px; line-height: 20px; outline: 2px solid var(--accent); }
+  .caret { display: inline-block; width: 1px; height: 16px; background: var(--text); vertical-align: -3px; }
+  .hint { font-size: 12px; line-height: 17px; margin-bottom: 10px; }
+  .q { font-size: 12px; line-height: 17px; margin: 4px 0 10px; }
+  .ans { font-size: 14px; line-height: 21px; margin: 0 0 10px; min-height: 44px; }
+  .ans p { margin: 0 0 8px; }
+  .ans.long { height: 320px; overflow-y: auto; border-bottom: 1px solid var(--line); padding-right: 10px; }
+  .load { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+  .spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; flex: none; }
+  .win { width: 620px; border-radius: 10px; padding: 14px 20px 20px; }
+  .st { font-size: 13px; font-weight: 600; margin: 16px 10px 8px; }
+  .group { background: var(--group); border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; }
+  .li { min-height: 38px; padding: 5px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .li:last-child { border-bottom: 0; }
+  .cap { font-size: 11px; line-height: 16px; color: var(--sub); }
+  .sw { width: 36px; height: 20px; border-radius: 10px; background: var(--track); position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .sw.on { background: var(--accent); } .sw.on::after { left: 18px; }
+  .pop { width: 230px; height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--btn); display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .app { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .ico { width: 16px; height: 16px; border-radius: 4px; background: var(--track); }
+  .new { box-shadow: inset 3px 0 0 var(--accent); padding-left: 9px; }
+  .term { width: 620px; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--field); padding: 12px; font: 12px/19px ui-monospace, Menlo, "PingFang TC", monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hear Me：AI 提示與回答視窗（低保真）</h1>
+  <p>靜態圖，按鈕不能點。尺寸 1:1（pt）。文案與行為以 design.md 為準。設定頁左邊有藍線的是新增或改過的項目。</p>
+</header>
+<div class="themes" id="themes"></div>
+
+<template id="t">
+  <h3>A 貼上的格式</h3>
+  <h4>A1 終端機：一行，不會誤送<span class="tag">先做</span></h4>
+  <div class="term">&gt; 目標：修好登入頁的閃退。 背景：昨天更新套件後才開始。 限制：不要加新的套件，也不要動 user_id。 驗收：npm test 要全過。<span class="caret"></span></div>
+  <h4>A2 其他 App：一段一行<span class="tag">先做</span></h4>
+  <div class="term">目標：修好登入頁的閃退。
+背景：昨天更新套件後才開始。
+限制：不要加新的套件，也不要動 user_id。
+驗收：npm test 要全過。</div>
+  <h4>A3 英文輸出（終端機）</h4>
+  <div class="term">&gt; Goal: Fix the crash on the login page. Context: It started after yesterday's package update. Constraints: Don't add new packages, and don't touch user_id. Verify: npm test must pass.<span class="caret"></span></div>
+
+  <h3>B HUD</h3>
+  <h4>B1 更新後第一次，20 秒<span class="tag">先做</span></h4>
+  <div class="hud first"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上</div><div class="bd"><div class="one">目標：修好登入頁的閃退。</div><div class="one">背景：昨天更新套件後才開始。</div><div class="one">限制：不要加新的套件，也不要動 user_id。</div><div class="one">驗收：npm test 要全過。</div></div></div>
+    <div class="foot"><span>這次更新後，在終端機和寫程式的 App 會先整理再貼上。</span><span class="btn">改回照打</span></div></div>
+  <h4>B2 按了「改回照打」，5 秒<span class="tag">先做</span></h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">改回照打了</div><div class="bd">已貼上的不會變。想再打開：設定 →「每個 App 的語氣」。</div></div></div>
+  <h4>B3 平常，有分段<span class="tag">先做</span></h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="row"><div class="tt">已貼上</div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div><div class="bd"><div class="one">目標：修好登入頁的閃退。</div><div class="one">背景：昨天更新套件後才開始。</div><div class="one">限制：不要加新的套件，也不要動 user_id。</div><div class="one">驗收：npm test 要全過。</div></div></div></div>
+  <h4>B4 短句，不分段</h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上</div><div class="bd">把登入按鈕改成藍色。</div></div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div>
+  <h4>B5 整理超過 3 秒<span class="tag">可延後</span></h4>
+  <div class="hud"><div class="ic warn">✦</div><div class="tx"><div class="tt">整理中，這段比較長…</div><div class="bd">…昨天更新套件之後才開始的，然後不要加新的套件，npm test 要全過</div></div></div>
+  <h4>B6 整段退回原話<span class="tag">先做</span></h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上，沒有整理</div><div class="bd">這次沒整理好，貼的是你說的原話。</div></div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div>
+  <h4>B7 英文</h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="row"><div class="tt">已貼上（英文）</div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div><div class="bd"><div class="one">Goal: Fix the crash on the login page.</div><div class="one">Constraints: Don't add new packages, and don't touch user_id.</div></div></div></div>
+  <h4>B8 英文，有句子沒翻<span class="tag">先做</span></h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上，有 1 句沒翻成英文</div><div class="bd">保留原文：「不要動 user_id。」</div></div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div>
+  <h4>B9 整段沒翻成英文<span class="tag">先做</span></h4>
+  <div class="hud"><div class="ic ok">✓</div><div class="tx"><div class="tt">已貼上，沒有翻成英文</div><div class="bd">這次沒整理好，貼的是你說的原話。</div></div><div class="act"><span class="kbd">⌃⌥⌘E</span><span class="btn">改這句</span></div></div>
+  <h4>B10 選取文字後按 ⇧＋快捷鍵，還沒開口</h4>
+  <div class="hud"><div class="ic" style="color:#e0383e">●</div><div class="tx"><div class="tt">說出要對選取文字做什麼…</div><div class="bd">例如「改短一點」，或「這個錯誤是什麼意思」</div></div></div>
+
+  <h3>C 回答視窗</h3>
+  <h4>C1 載入<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：這個錯誤是什麼意思</div>
+    <div class="ans load"><span class="spin"></span>正在這台電腦上想答案，通常要 4–8 秒。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span><span class="btn pri off">複製回答</span></div></div>
+  <h4>C2 完成<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：這個錯誤是什麼意思</div>
+    <div class="ans">程式對 undefined 呼叫了 map。最可能是資料還沒載入完，畫面就先顯示了。先確認 items 在載入前有沒有預設值，例如空陣列。</div>
+    <div class="hint">這台電腦上的小模型回答的，可能有錯。改之前先確認。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span><span class="btn pri">複製回答</span></div></div>
+  <h4>C3 已複製（2 秒），而且鍵盤在原 App：不顯示「Esc 關閉」<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：下一步</div>
+    <div class="ans">先在呼叫 map 的前一行印出 items，看它是不是 undefined。</div>
+    <div class="hint">這台電腦上的小模型回答的，可能有錯。改之前先確認。</div>
+    <div class="row"><span></span><span class="btn pri">✓ 已複製</span></div></div>
+  <h4>C4 長答案：框內捲動，提醒與按鈕固定<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：找原因</div>
+    <div class="ans long" tabindex="0" role="region" aria-label="回答，唯讀"><p>這段程式在資料回來之前就先算了一次總和，所以第一次會得到錯的結果。</p><p>可能的原因有三個。</p><p>第一，items 沒有預設值。元件第一次顯示時，items 還是 undefined，接著呼叫 map 就會出錯。</p><p>第二，載入失敗時沒有處理。伺服器回傳錯誤，items 也不會有內容，畫面仍然照樣往下執行。</p><p>第三，欄位名稱不一致。伺服器回傳的是 list，程式讀的是 items，讀到的就會是 undefined。</p><p>建議先印出伺服器回傳的內容，確認欄位名稱，再檢查載入中與載入失敗時的處理方式。</p><p>如果欄位名稱正確，再替 items 加上空陣列當預設值。</p><p>最後重新整理頁面，確認第一次載入與載入失敗時都不會再出錯。</p><p>這裡只看得到你選取的這一段，其他檔案的問題要另外查。</p></div>
+    <div class="hint">這台電腦上的小模型回答的，可能有錯。改之前先確認。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span><span class="btn pri">複製回答</span></div></div>
+  <h4>C5 答不出來，或超過 20 秒<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：找原因</div>
+    <div class="ans"><div class="tt"><span class="warn">▲</span> 這次沒有答出來</div><div class="bd">換個問法，或只選出錯的那幾行。</div></div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span><span class="btn pri">再試一次</span></div></div>
+  <h4>C6 選取的文字太長<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：找原因</div>
+    <div class="ans"><div class="tt"><span class="warn">▲</span> 選取的文字太長</div><div class="bd">只選出錯的那幾行，再問一次。</div></div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span></div></div>
+  <h4>C7 模型不可用<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">回答</div><div class="x">✕</div></div><div class="q">你問：找原因</div>
+    <div class="ans"><div class="tt"><span class="warn">▲</span> 這台 Mac 現在不能回答</div><div class="bd">請到「系統設定 → Apple Intelligence 與 Siri」打開 Apple Intelligence。</div></div>
+    <div class="row"><span class="hint" style="margin:0">Esc 關閉</span></div></div>
+
+  <h3>D「改上一句」面板</h3>
+  <h4>D1 多行，剛打開（高度上限放寬到 220）</h4>
+  <div class="panel"><div class="row"><div class="tt">改上一句</div><div class="x">✕</div></div>
+    <div class="field">目標：修好登入頁的閃退。<br>背景：昨天更新套件後才開始。<br>限制：不要加新的套件，也不要動 user_id。<br>驗收：npm test 要全過。<span class="caret"></span></div>
+    <div class="hint">直接改上面的錯字，以後會自動換掉。已貼上的那句不會變。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 取消</span><div class="act"><span class="btn off">記住並複製整句</span><span class="btn pri off">記住</span></div></div></div>
+  <h4>D2 只改標題<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">改上一句</div><div class="x">✕</div></div>
+    <div class="field">目標：修好登入頁的閃退。<br>限制：<span class="caret"></span>昨天更新套件後才開始。</div>
+    <div class="hint">只改標題不會記住，仍可複製整句。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 取消</span><span class="btn pri">複製整句</span></div></div>
+  <h4>D3 內容是翻譯的<span class="tag">先做</span></h4>
+  <div class="panel"><div class="row"><div class="tt">改上一句</div><div class="x">✕</div></div>
+    <div class="field">Goal: Fix the crash on the sign-in page.<span class="caret"></span> Constraints: Don't add new packages.</div>
+    <div class="hint">這是翻譯，改了不會記住，仍可複製整句。</div>
+    <div class="row"><span class="hint" style="margin:0">Esc 取消</span><span class="btn pri">複製整句</span></div></div>
+
+  <h3>E 設定頁（只畫有變動的區）</h3>
+  <h4>清單的可讀名稱先做；「加入 App…」與隱藏沒安裝的可延後</h4>
+  <div class="win">
+    <div class="st">快捷鍵</div>
+    <div class="group"><div class="li"><span>按住說話</span><span class="pop" style="width:120px">fn／🌐 鍵<span>⌄</span></span></div>
+      <div class="li new"><span class="cap">按住說、放開就貼上；快速點一下會一直聽，再點一下結束。<br>按住 ⇧ 加快捷鍵：對選取的文字說話。說「改短一點」會直接改掉那段文字；問「這個錯誤是什麼意思」會開小視窗回答，不動原文。</span></div></div>
+    <div class="st">整理</div>
+    <div class="group"><div class="li"><span>用 AI 整理（去填充詞、改口只留最後、補標點、自動條列）</span><span class="sw on"></span></div>
+      <div class="li"><span>預設語氣</span><span class="pop" style="width:120px">一般<span>⌄</span></span></div>
+      <div class="li"><span>輸出語言</span><span class="pop" style="width:120px">跟說的一樣<span>⌄</span></span></div>
+      <div class="li new"><span>AI 提示輸出英文</span><span class="sw"></span></div>
+      <div class="li new"><span class="cap">「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。翻成英文可能有錯，送出前請看一下。</span></div>
+      <div class="li"><span>貼上後把剪貼簿還原</span><span class="sw on"></span></div></div>
+    <div class="st">每個 App 的語氣</div>
+    <div class="group">
+      <div class="li new"><span class="app"><span class="ico"></span>終端機</span><span class="pop">AI 提示（交代 AI 工作時用）<span>⌄</span></span><span>⊖</span></div>
+      <div class="li new"><span class="app"><span class="ico"></span>Herdr</span><span class="pop">AI 提示（交代 AI 工作時用）<span>⌄</span></span><span>⊖</span></div>
+      <div class="li new"><span class="app"><span class="ico"></span>Visual Studio Code</span><span class="pop">AI 提示（交代 AI 工作時用）<span>⌄</span></span><span>⊖</span></div>
+      <div class="li"><span class="app"><span class="ico"></span>Xcode</span><span class="pop">照打（只去填充詞，不用 AI）<span>⌄</span></span><span>⊖</span></div>
+      <div class="li"><span class="app"><span class="ico"></span>郵件</span><span class="pop">正式<span>⌄</span></span><span>⊖</span></div>
+      <div class="li"><span class="app"><span class="ico"></span>LINE</span><span class="pop">口語<span>⌄</span></span><span>⊖</span></div>
+      <div class="li new"><span class="cap">另外 9 個 App 也有預設語氣，安裝後會出現在這裡。</span></div>
+      <div class="li new"><span class="btn">加入 App…</span><span class="btn">恢復預設清單</span></div></div>
+  </div>
+</template>
+
+<script>
+  const tpl = document.getElementById('t');
+  for (const [cls, name] of [['light', '淺色'], ['dark', '深色']]) {
+    const s = document.createElement('section');
+    s.className = 'theme ' + cls;
+    const h = document.createElement('h2');
+    h.textContent = name;
+    s.append(h, tpl.content.cloneNode(true));
+    document.getElementById('themes').append(s);
+  }
+</script>
+</body>
+</html>
