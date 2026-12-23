@@ -53,12 +53,17 @@ enum UIRender {
                               ("answer-failed", .failed(.noAnswer)), ("answer-toolong", .failed(.tooLong)), ("answer-unavailable", .failed(.unavailable))] as [(String, AnswerPanelController.Phase)] {
             let a = AnswerPanelController()
             a.whyUnavailable = { ("Apple Intelligence 沒有打開。", true) }
-            a.preview("這個錯誤是什麼意思", phase)
+            a.preview(Question(selected: "TypeError: undefined", text: "這個錯誤是什麼意思"), phase)
             written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
-        let rewritten = AnswerPanelController()
-        rewritten.preview("把 total 改名叫 sum", .answered("const sum = items.reduce((a, b) => a + b.price, 0)"), rewritten: true, selected: "const total = 0")
-        written.append(try snapshot(rewritten.panel.contentView!, to: dir.appendingPathComponent("answer-rewritten.png")))
+        let sum = "const sum = items.reduce((a, b) => a + b.price, 0)"
+        for (name, q) in [("answer-rewritten", Question(selected: "const total = 0;", text: "把 total 改名叫 sum", rewritten: sum)),
+                          ("answer-rewritten-terminal", Question(selected: "const total = 0;", text: "把 total 改名叫 sum", app: "com.apple.Terminal", rewritten: sum)),
+                          ("answer-rewritten-text", Question(selected: "會議改到週四下午三點，地點不變，請先看過附件。", text: "改短一點", rewritten: "會議改到週四下午三點，請先看附件。"))] {
+            let a = AnswerPanelController()
+            a.preview(q, .answered(q.rewritten!))
+            written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
+        }
         let settingsView = NSHostingView(rootView: SettingsView(settings: settings, height: 1700))
         written.append(try snapshot(settingsView, to: dir.appendingPathComponent("settings.png")))
         let store = CorrectionStore(url: dir.appendingPathComponent("demo-corrections.json"))

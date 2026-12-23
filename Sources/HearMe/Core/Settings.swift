@@ -142,12 +142,6 @@ final class Settings: ObservableObject {
     ]
     static func isTerminal(_ bundleId: String?) -> Bool { bundleId.map { terminals.contains($0.lowercased()) } ?? false }
 
-    /// Where nearly every selection is code: a changed text is shown to be copied, never pasted over it.
-    static func isCodeEditor(_ bundleId: String?) -> Bool {
-        guard let id = bundleId?.lowercased() else { return false }
-        return ["com.microsoft.vscode", "com.todesktop.230313mzl4w4u92", "dev.zed.zed", "com.apple.dt.xcode", "com.sublimetext.", "com.jetbrains.", "com.panic.nova"].contains { id.hasPrefix($0) }
-    }
-
     /// Coding apps that were 照打 by default before the prompt tone. The others had no rule and used the default tone.
     private static let verbatimBeforePrompts = ["com.apple.Terminal", "com.googlecode.iterm2", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"]
 

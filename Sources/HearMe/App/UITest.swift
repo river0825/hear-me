@@ -409,12 +409,62 @@ enum UITest {
         let code = "const sum = items.reduce((a, b) => a + b.price, 0)"
         let asked = calls
         panel.open(Question(selected: "const total = 0", text: "把 total 改名叫 sum", app: "test", rewritten: code), takeKeyboard: true)
-        check("changed code is shown at once and not asked again", panel.phase == .answered(code) && calls == asked && panel.heading.stringValue == "改好的內容" && panel.caution.stringValue.hasPrefix("原文沒有動"))
+        check("changed code is shown at once and not asked again", panel.phase == .answered(code) && calls == asked && panel.heading.stringValue == "改好的內容" && panel.caution.stringValue.hasPrefix("原文還沒有動"))
         shot(panel.panel, "34-answer-rewritten")
         TextInjector.leaveOnClipboard("別的")
-        await key(enter)
-        check("Enter copies the changed code", NSPasteboard.general.string(forType: .string) == code)
+        await click(panel.panel, panel.actionButton.convert(NSPoint(x: 20, y: 12), to: nil))
+        check("複製改好的內容 copies and stays open", NSPasteboard.general.string(forType: .string) == code && panel.isOpen)
         await key(esc)
+
+        // 換掉原文, on a real text field in this process.
+        let field = NSTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 80))
+        let window = KeyPanel(contentRect: field.frame, styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = field
+        field.allowsUndo = true
+        let onReplace = panel.onReplace
+        var pressed: [Question] = []
+        panel.onReplace = { pressed.append($0) }
+        func edit(_ selected: String, app id: String = "test") -> Question { Question(selected: selected, text: "改短一點", app: id, rewritten: "改好的") }
+        func reset(select: NSRange) { field.string = "前面。原本的句子。後面。"; window.makeKeyAndOrderFront(nil); window.makeFirstResponder(field); field.setSelectedRange(select) }
+        let there = NSRange(location: 3, length: 6)
+
+        reset(select: there)
+        panel.open(edit("原本的句子。"), takeKeyboard: true)
+        await wait(0.3)
+        check("an edit only opens the window; the text is untouched", panel.isOpen && field.string == "前面。原本的句子。後面。" && pressed.isEmpty)
+        shot(panel.panel, "35-answer-rewritten-text")
+        await key(esc)
+        check("Esc: the text stays", !panel.isOpen && pressed.isEmpty)
+        panel.open(edit("原本的句子。"), takeKeyboard: true)
+        if locked { panel.panel.makeFirstResponder(panel.textView) }
+        await key(enter)
+        check("Enter closes the window and asks for the replacement once", !panel.isOpen && pressed.count == 1)
+        TextInjector.leaveOnClipboard("我的剪貼簿")
+        reset(select: there)
+        await app.pipeline.replaceSelection(edit("原本的句子。"), pid: getpid())
+        check("換掉原文 replaces only the selection: \(field.string)", field.string == "前面。改好的後面。" && app.pipeline.report.replaced)
+        check("and the clipboard comes back", await until { NSPasteboard.general.string(forType: .string) == "我的剪貼簿" })
+        await key(6, .maskCommand)
+        check("⌘Z brings the original back", field.string == "前面。原本的句子。後面。")
+        app.pipeline.dismissResult()
+        reset(select: NSRange(location: 0, length: 3))
+        await app.pipeline.replaceSelection(edit("原本的句子。"), pid: getpid())
+        check("something else is selected by now: nothing is replaced, the result is on the clipboard",
+              app.pipeline.state == .notice(Pipeline.selectionChanged) && field.string == "前面。原本的句子。後面。" && NSPasteboard.general.string(forType: .string) == "改好的")
+        app.pipeline.dismissResult()
+        panel.open(edit("原本的句子。"), takeKeyboard: true)
+        await click(panel.panel, panel.replaceButton.convert(NSPoint(x: 20, y: 12), to: nil))
+        check("換掉原文 works with the mouse", !panel.isOpen && pressed.count == 2)
+        panel.open(edit("原本的句子。", app: "com.apple.Terminal"), takeKeyboard: true)
+        check("in a terminal there is only copying", panel.replaceButton.isHidden && !panel.actionButton.isHidden)
+        shot(panel.panel, "36-answer-rewritten-terminal")
+        TextInjector.leaveOnClipboard("別的")
+        await key(enter)
+        check("and Enter copies", NSPasteboard.general.string(forType: .string) == "改好的" && pressed.count == 2)
+        await key(esc)
+        panel.onReplace = onReplace
+        window.orderOut(nil)
 
         panel.answer = { _ in try await Task.sleep(nanoseconds: 300_000_000); return Array(repeating: words, count: 60).joined(separator: "\n") }
         panel.open(q, takeKeyboard: false)

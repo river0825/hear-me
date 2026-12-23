@@ -6,7 +6,7 @@ enum Explainer {
     enum Intent: Equatable { case answer, edit }
     enum Failure: Error, Equatable { case tooLong, unavailable, noAnswer }
 
-    /// Opening a small window by mistake costs nothing; replacing the user's code does. So only a sentence that opens
+    /// Which window opens: the answer, or the changed text with 換掉原文. Neither touches the selection. Only a sentence that opens
     /// as a request to change the text, and asks nothing, is an edit. The model is not asked: it called half of the
     /// everyday questions an edit. `isExplanation` is the second line, for wording nobody thought of.
     static func intent(of instruction: String) -> Intent {
@@ -48,39 +48,6 @@ enum Explainer {
             + "|(?<![說講])(?:短|長|正式|客氣|禮貌|口語|委婉|友善|專業|簡單|簡短|白話)(?:一?點|一些)"
             + "|^(?:rewrite|translate|shorten|fix|make|change|remove|add|rename|summari[sz]e|simplify|convert|turn|replace)\\b") { return .edit }
         return .answer
-    }
-
-    /// Code, commands, logs and anything on a terminal screen: the result is shown to be copied, never pasted over it.
-    /// Wording alone cannot tell "改成 for 迴圈效能差很多" from a request, and the small model often breaks the code it
-    /// rewrites. A sentence taken for code only costs a copy and a paste.
-    static func keepsOriginal(_ selected: String, app: String?) -> Bool {
-        Settings.isTerminal(app) || Settings.isCodeEditor(app) || !isPlainWriting(selected)
-    }
-
-    /// Certainly sentences for people. Asked this way round on purpose: a list of what code looks like missed
-    /// `docker compose up`, YAML and Chinese error messages. Anything in doubt is "no".
-    static func isPlainWriting(_ text: String) -> Bool {
-        func has(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        let s = text.replacingOccurrences(of: "https?://[A-Za-z0-9./?=&%#_~+-]+", with: "", options: .regularExpression)
-        // Symbols of code, tables and markup; comments; "key: value"; errors; timestamps.
-        if has(s, "[{}\\[\\]<>=`|;\\\\]|//|\\$[A-Za-z({]|[A-Za-z0-9_]\\(|(?m)^\\s*(?:#|--|/\\*|\\*/|\\$\\s|%\\s)|(?m)^\\s*(?:-\\s+)?[\"']?[A-Za-z_][A-Za-z0-9_.-]*[\"']?\\s*:") { return false }
-        if has(s, "(?m)^\\s*\\p{Han}{0,8}(?:錯誤|失敗|警告|例外)\\s*[:：]|(?i:\\b\\w*(?:errors?|exceptions?)\\b)|(?i:exit code|not found|traceback|undefined reference|permission denied)|(?m)^\\s*\\d{2,4}[-/:]\\d\\d[-/:]\\d\\d") { return false }
-        let chinese = PromptText.hasHan(s)
-        var before = ""
-        for line in s.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) where !PromptText.content(line).isEmpty {
-            defer { before = line }
-            // A flag, a path, a file name or an identifier; inside a Chinese sentence it is only being talked about.
-            let technical = has(line, "(?:^|\\s)--?[A-Za-z]|[A-Za-z0-9]_[A-Za-z0-9]|[A-Za-z0-9]/[A-Za-z0-9]|[a-z0-9]\\.[A-Za-z]|\\b[a-z]{2,}[A-Z]")
-            if PromptText.hasHan(line) {
-                // "git commit -m …", "echo 你好"; "dashboard 載入很慢，…" is a sentence.
-                if has(line, "^[a-z][A-Za-z0-9.-]*\\s+[a-z\"'-]") || (has(line, "^[a-z]") && !has(line, "[，。！？]")) || (technical && !has(line, "[，。！？]")) { return false }
-            } else {
-                if technical { return false }
-                // Lower case only goes on from the line above.
-                if has(line, "^[a-z]"), chinese || before.isEmpty || has(before, "[.!?:]$") { return false }
-            }
-        }
-        return chinese || has(s, "\\b[A-Z][A-Za-z'’]*,?(?:\\s+[A-Za-z0-9'’%$-]+,?){2,}[.!?](?:[\"'”)]|\\s|$)")
     }
 
     /// English that comes back in Chinese although nobody asked for a translation, or for those words.

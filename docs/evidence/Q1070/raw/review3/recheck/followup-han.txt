@@ -1,0 +1,35 @@
+=== [SELECT name FROM users WHERE city LIKE '台北%'] <- 把台北改成高雄 (app com.google.Chrome)
+intent: edit
+replaces the selection
+result (0.56s):
+SELECT name FROM users WHERE city LIKE '高雄%'
+=== [SELECT name FROM users WHERE city LIKE '台北%'] <- 把台北改成高雄 (app com.microsoft.VSCode)
+intent: edit
+original kept: shown to be copied
+result (0.53s):
+SELECT name FROM users WHERE city LIKE '高雄%'
+=== [SELECT name FROM users WHERE city LIKE '台北%'] <- 把台北改成高雄 (app com.exafunction.windsurf)
+intent: edit
+replaces the selection
+result (0.54s):
+SELECT name FROM users WHERE city LIKE '高雄%'
+=== [RUN echo 安裝完成] <- 改成印出建置完成 (app com.google.android.studio)
+intent: edit
+replaces the selection
+result (0.42s):
+BUILD echo 建置完成
+=== ["歡迎回來", "請先登入"] <- 把歡迎回來改成你好 (app com.google.android.studio)
+intent: edit
+replaces the selection
+result (0.47s):
+你好，請先登入
+=== [COPY 說明文件 /app] <- 改成複製到 docs 
+intent: edit
+replaces the selection
+result (0.42s):
+複製說明文件 /app
+=== [UPDATE shops SET city TO 台南] <- 把台南改成高雄 
+intent: edit
+replaces the selection
+result (0.44s):
+UPDATE shops SET city TO 高雄

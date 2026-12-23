@@ -80,18 +80,21 @@ enum PromptBuilder {
         for chunk in chunks {
             let proposed: Sentences? = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + chunk, until: deadline)
             if proposed != nil { draft.usedModel = true }
+            // A step that failed leaves a guess; the ordinary cleanup is better than a guess.
+            var failed = proposed == nil
             var cut = PromptText.split(chunk, proposed: proposed?.sentences ?? [])
             // Usually one stretch in the middle did not match; on its own the model manages it.
             if cut.count > 1 {
                 var again: [String] = []
                 for s in cut {
-                    guard PromptText.isRunOn(s, limit: 24), let r: Sentences = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + s, until: deadline) else { again.append(s); continue }
+                    guard PromptText.isRunOn(s, limit: 24) else { again.append(s); continue }
+                    guard let r: Sentences = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + s, until: deadline) else { failed = true; again.append(s); continue }
                     again += PromptText.split(s, proposed: r.sentences)
                 }
                 cut = again
             }
             cut = PromptText.joinBareRestrictions(cut)
-            if !PromptText.isCutWell(cut) {
+            if failed || !PromptText.isCutWell(cut) {
                 // One doubtful cut is enough: no sections, and never a wall of characters under "已貼上".
                 var plain: String?, paused: String?
                 // It does not say the same thing every time, so a version that pauses too little gets a second try.

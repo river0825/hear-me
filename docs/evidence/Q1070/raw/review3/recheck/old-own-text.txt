@@ -1,0 +1,55 @@
+=== [這次改版把首頁的載入時間縮短了，也順便整理了選單，下個月會再調整付款頁面。] <- 改短一點 
+intent: edit
+replaces the selection
+result (0.75s):
+這次改版縮短首頁載入時間，也整理了選單，下個月會再調整付款頁面。
+=== [這次改版把首頁的載入時間縮短了，也順便整理了選單，下個月會再調整付款頁面。] <- 把最後一句刪掉 
+intent: edit
+replaces the selection
+result (0.72s):
+這次改版把首頁的載入時間縮短了，也順便整理了選單。
+=== [這次改版把首頁的載入時間縮短了，也順便整理了選單，下個月會再調整付款頁面。] <- 口氣輕鬆一點 
+intent: edit
+replaces the selection
+result (0.81s):
+這次改版讓首頁載入更快，也整理了選單，下個月付款頁面也會再調整。
+=== [這次改版把首頁的載入時間縮短了，也順便整理了選單，下個月會再調整付款頁面。] <- 翻成英文 
+intent: edit
+replaces the selection
+result (0.93s):
+This update has shortened the loading time of the homepage and also reorganized the menu. The payment page will be adjusted next month.
+=== [The new release makes search faster and fixes the broken links on the ] <- 改短一點 
+intent: edit
+replaces the selection
+result (1.36s):
+The new release makes search faster and fixes broken links on the pricing page.
+=== [The new release makes search faster and fixes the broken links on the ] <- 翻成中文 
+intent: edit
+replaces the selection
+result (0.78s):
+新版本讓搜尋更快速，並修復價格頁面上的連結問題。
+=== [The new release makes search faster and fixes the broken links on the ] <- make it more formal 
+intent: edit
+replaces the selection
+result (1.27s):
+The new release enhances search efficiency and resolves the malfunctioning links on the pricing page.
+=== [Our iPhone app now opens twice as fast, and login is easier.] <- 改短一點 
+intent: edit
+replaces the selection
+result (1.28s):
+Our iPhone app now opens twice as fast, and login is easier.
+=== [We are sorry that your order failed last week. A refund is on the way.] <- 語氣客氣一點 
+intent: edit
+replaces the selection
+result (1.48s):
+We sincerely apologize that your order was unsuccessful last week. A refund is on its way.
+=== [會議改到週四下午三點，地點不變，請先看過附件。] <- 換成比較正式的說法 
+intent: edit
+replaces the selection
+result (0.78s):
+會議將於週四下午三點舉行，地點維持不變，請先閱覽附件。
+=== [會議改到週四下午三點，地點不變，請先看過附件。] <- 幫我加上一句謝謝大家 
+intent: edit
+replaces the selection
+result (0.68s):
+會議改到週四下午三點，地點不變，請先看過附件，謝謝大家。

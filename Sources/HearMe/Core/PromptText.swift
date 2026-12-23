@@ -199,7 +199,7 @@ enum PromptText {
             func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
             guard hasHan(s) else { return false }
             let no = "(?:不要|不能|不准|不可以|別(?!的|人))"
-            return isRunOn(s, limit: 24)
+            return isRunOn(s, limit: 24) || content(s).count <= 2
                 // Ends or begins in the middle of something.
                 || has("(?:我想要?|然後|因為|所以|但是?|只是|而且|還有|如果|或是|以及|把|的時候)[。，]?$")
                 || has("^(?:的|了|著|會|一起|也(?!不|別)|[張個筆頁]\\p{Han})") || has("[一二兩三四五六七八九十]。?$")
@@ -225,7 +225,8 @@ enum PromptText {
         }
     }
 
-    /// Only the punctuation of `polished`, where both sides of a mark are also neighbours in `raw`.
+    /// The words of `raw` with the punctuation of `polished`. Where the two letters around a gap are also neighbours in
+    /// `polished`, that decides, and a pause that speech recognition put there wrongly goes; elsewhere `raw` stays.
     static func punctuation(of polished: String, on raw: String) -> String {
         func gaps(_ s: String) -> (letters: [Character], after: [String]) {
             var letters: [Character] = [], after = [""]
@@ -242,9 +243,10 @@ enum PromptText {
         var out = r.after[0]
         for i in a.indices {
             out.append(r.letters[i])
-            let mine = r.after[i + 1], last = i + 1 == a.count
-            let mark = !last && match[i] >= 0 && match[i + 1] == match[i] + 1 ? m.after[match[i] + 1].first { "，、：；？！。".contains($0) } : nil
-            if let mark, !mine.contains(where: { !$0.isWhitespace }) { out.append(mark) } else { out += mine }
+            let mine = r.after[i + 1], marks = "，、：；？！。"
+            guard i + 1 < a.count, match[i] >= 0, match[i + 1] == match[i] + 1 else { out += mine; continue }
+            let mark = m.after[match[i] + 1].first { marks.contains($0) }, rest = mine.filter { !marks.contains($0) }
+            if let mark { out += String(mark) + rest.drop { $0.isWhitespace } } else { out += rest }
         }
         return finish(out)
     }

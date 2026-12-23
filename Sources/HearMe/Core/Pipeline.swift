@@ -80,8 +80,13 @@ struct Question: Equatable {
     var text: String
     var app: String?
     var asked = Date()
-    /// A change that was asked for, already made: shown to be copied instead of pasted over the original.
+    /// A change that was asked for, already made. It is shown; only 換掉原文 puts it over the original.
     var rewritten: String?
+    /// Text on a terminal screen cannot be replaced; pasting would land at the prompt.
+    var canReplace: Bool { rewritten != nil && !Settings.isTerminal(app) }
+    func isStillSelected(_ now: String?) -> Bool {
+        now?.trimmingCharacters(in: .whitespacesAndNewlines) == selected.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }
 
 enum DictationMode: String { case dictate, command }
@@ -270,16 +275,17 @@ final class Pipeline: ObservableObject {
                 if Explainer.intent(of: raw) == .answer { return ask() }
                 guard session == mine else { return }
                 do {
-                    output = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
+                    let changed = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
+                    guard session == mine else { return }
+                    // Three design reviews each found wording or text that slipped past every rule for when to paste
+                    // over the selection, so that is never decided here: the user sees the result and presses 換掉原文.
+                    return Explainer.isExplanation(changed, insteadOf: selected, instruction: raw) ? ask() : ask(rewritten: changed)
                 } catch {
                     guard session == mine else { return }
                     EventLog.record("command-failed", error: error)
                     await fail(Polisher.editFailure(error), seconds: 8)
                     return
                 }
-                guard session == mine else { return }
-                if Explainer.isExplanation(output, insteadOf: selected, instruction: raw) { return ask() }
-                if Explainer.keepsOriginal(selected, app: bundleId) { return ask(rewritten: output) }
             } else if settings.polishEnabled {
                 let request = PolishRequest(
                     raw: raw, tone: tone, outputLanguage: settings.outputLanguage,
@@ -303,14 +309,14 @@ final class Pipeline: ObservableObject {
             }
             guard session == mine else { return }
             // Last word goes to what the user taught us: the model may have written the mistake itself.
-            if mode == .dictate, prompt == nil { output = CorrectionStore.shared.apply(output).0 }
+            if prompt == nil { output = CorrectionStore.shared.apply(output).0 }
             let polishSeconds = Date().timeIntervalSince(t1)
             guard !output.isEmpty else {
                 finish(.error("整理後是空的"), after: 1.5)
                 return
             }
-            // Dictation goes where the cursor is now. A command replaces the selection, so it goes back.
-            if mode == .dictate, let front = Self.frontApp() {
+            // Dictation goes where the cursor is now.
+            if let front = Self.frontApp() {
                 targetApp = front
             } else if let app = targetApp, NSWorkspace.shared.frontmostApplication != app {
                 app.activate()
@@ -328,9 +334,33 @@ final class Pipeline: ObservableObject {
                 translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (settings.polishEnabled && settings.outputLanguage != .same && tone != .verbatim)
             ))
             guard session == mine else { return }
-            if let prompt { report = makeReport(prompt) } else if mode == .command { report.replaced = true }
+            if let prompt { report = makeReport(prompt) }
             show(outcome, of: output)
         }
+    }
+
+    static let selectionChanged = HUDNotice(ok: false, title: "選取的文字變了，沒有換掉", detail: "改好的內容已複製。重新選取要換的那段，再按 ⌘V。", seconds: 8)
+
+    /// 換掉原文: the window may have been open for a while, so the same text has to be selected still.
+    func replaceSelection(_ q: Question, pid: pid_t? = nil) async {
+        guard let text = q.rewritten, q.canReplace, state == .idle || state.isFinished else { return }
+        let mine = session
+        if pid == nil, let app = targetApp, NSWorkspace.shared.frontmostApplication != app { app.activate() }
+        try? await Task.sleep(nanoseconds: 150_000_000)     // the keyboard goes back to the app behind the window
+        let now = await TextInjector.copySelection(pid: pid)
+        guard session == mine else { return }
+        guard q.isStillSelected(now) else {
+            EventLog.record("replace-moved")
+            TextInjector.leaveOnClipboard(text)
+            notify(Self.selectionChanged)
+            return
+        }
+        report = PasteReport()
+        report.replaced = true
+        let outcome = await deliver(text, pid: pid)
+        EventLog.record("replace", chars: text.count, app: q.app, detail: outcome.eventName)
+        guard session == mine else { return }
+        show(outcome, of: text)
     }
 
     /// Paste, and keep watching for the user's own ⌘V when nothing took the text. `pid`: tests only.

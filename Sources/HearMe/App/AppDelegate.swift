@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                        onOpenPermission: { [weak self] in self?.openPermission() },
                        onRevert: { [weak self] in self?.revertPrompts() })
         pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
+        answerPanel.onReplace = { [weak self] q in Task { await self?.pipeline.replaceSelection(q) } }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
         fixPanel = FixPanelController(store: .shared)
         fixPanel.onDone = { [weak self] in self?.fixed($0, $1) }

@@ -23,7 +23,7 @@ struct SettingsView: View {
                 }
                 Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
                     .font(.system(size: 12))
-                Text("先選取文字，再按住 ⇧ 加快捷鍵說話：\n• 說「改短一點」：直接改掉那段文字。\n• 問「這個錯誤是什麼意思」：開小視窗回答，不動原文。\n• 選的是程式碼、指令、設定檔或錯誤訊息，或是在終端機、寫程式的 App 裡：改好的內容只放在小視窗給你複製，不動原文。")
+                Text("先選取文字，再按住 ⇧ 加快捷鍵說話：\n• 說「改短一點」：小視窗先給你看改好的內容，按 Enter 才換掉原文。\n• 問「這個錯誤是什麼意思」：小視窗回答，不動原文。\n終端機裡的文字不能換掉，只能複製改好的內容。")
                     .font(.system(size: 12))
                 Picker("改上一句", selection: $settings.fixHotkey) {
                     ForEach(FixHotkeyChoice.allCases) { Text($0.label).tag($0) }

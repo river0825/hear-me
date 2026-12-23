@@ -1,0 +1,83 @@
+=== [Thanks for your help with the move last weekend] <- 改正式一點 
+intent: edit
+original kept: shown to be copied
+result (1.88s):
+Thank you for your help with the move last weekend.
+=== [the store will be closed on Monday because of the holiday] <- 改短一點 
+intent: edit
+original kept: shown to be copied
+result (1.63s):
+The store will be closed on Monday due to the holiday.
+=== [Welcome to our new store] <- 語氣活潑一點 
+intent: edit
+original kept: shown to be copied
+result (1.26s):
+Welcome to our brand-new store
+=== [Please bring your own cup and/or bottle. We have plenty of coffee.] <- 改短一點 
+intent: edit
+original kept: shown to be copied
+result (1.61s):
+Please bring your own cup and/or bottle. We have plenty of coffee.
+=== [Note: the office is closed on Friday. Please plan ahead.] <- make it friendlier 
+intent: edit
+original kept: shown to be copied
+result (1.17s):
+Note: the office is closed on Friday. Please plan ahead.
+=== [I made two errors in my last email. The correct date is May 3.] <- 語氣客氣一點 
+intent: edit
+original kept: shown to be copied
+result (1.34s):
+I made two errors in my last email. The correct date is May 3.
+=== [Hi Amy,~Thanks for coming yesterday. I will send the photos tonight.~Best,~Ben] <- 改正式一點 
+intent: edit
+replaces the selection
+result (1.56s):
+Hello Amy,
+Thank you for attending yesterday. I will send the photos tonight.
+Kind regards,
+Ben
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 把下週改成下個月一號 
+intent: edit
+replaces the selection
+result (0.72s):
+新的會員制度下個月一號開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 寫成給客人的公告 
+intent: edit
+replaces the selection
+result (0.76s):
+新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 精簡 
+intent: edit
+replaces the selection
+result (0.70s):
+新會員制度下週開始，舊點數自動轉移，有疑問可洽詢櫃檯。
+=== [會員點數轉移說明] <- 改成比較口語的標題 
+intent: edit
+replaces the selection
+result (0.38s):
+會員點數怎麼轉移
+=== [iPhone 使用小技巧] <- 改成比較吸引人的標題 
+intent: edit
+original kept: shown to be copied
+result (0.56s):
+iPhone 必看秘訣大公開
+=== [價格是 NT$500（含稅）；數量有限，賣完為止。] <- 語氣活潑一點 
+intent: edit
+replaces the selection
+result (0.76s):
+價格只要 NT$500（含稅），數量有限，賣完就沒了！
+=== [1. 帶水壺~2. 帶外套~3. 八點集合] <- 改成一段話 
+intent: edit
+replaces the selection
+result (0.55s):
+帶水壺、帶外套，八點集合。
+=== [主旨：週五聚餐。地點在公司樓下，七點開始。] <- 改短一點 
+intent: edit
+replaces the selection
+result (0.55s):
+週五聚餐，公司樓下，七點開始。
+=== [我們要做 A/B 測試，看哪個版本的點擊率比較高。] <- 改正式一點 
+intent: edit
+replaces the selection
+result (1.06s):
+我們需要執行 A/B 測試，以比較不同版本的點擊率表現。

@@ -1,0 +1,35 @@
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.microsoft.VSCode)
+intent: edit
+original kept: shown to be copied
+result (0.74s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.apple.dt.Xcode)
+intent: edit
+original kept: shown to be copied
+result (0.79s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.jetbrains.intellij)
+intent: edit
+original kept: shown to be copied
+result (0.79s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.google.android.studio)
+intent: edit
+replaces the selection
+result (0.83s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.vscodium)
+intent: edit
+replaces the selection
+result (1.06s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.exafunction.windsurf)
+intent: edit
+replaces the selection
+result (0.66s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 改短一點 (app com.apple.Notes)
+intent: edit
+replaces the selection
+result (0.65s):
+新會員制度下週開始，舊點數自動轉移，有疑問可到櫃檯詢問。

@@ -210,7 +210,7 @@ enum CLI {
                         print("explanation, not an edit: shown in the answer window, nothing pasted")
                         out = try await Explainer.answer(selected: selected, question: say)
                     }
-                    else if intent == .edit { print(Explainer.keepsOriginal(selected, app: app) ? "original kept: shown to be copied" : "replaces the selection") }
+                    else if intent == .edit { print("original kept: shown " + (Question(selected: selected, text: say, app: app, rewritten: out).canReplace ? "with 換掉原文" : "to be copied")) }
                     print("result (\(String(format: "%.2f", Date().timeIntervalSince(t)))s):")
                     print(out)
                 } else {

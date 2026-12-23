@@ -1,0 +1,34 @@
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 整理的人是誰 
+intent: edit
+replaces the selection
+result (1.31s):
+新會員制度的整理者是公司內部人員。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 修改的人是誰 
+intent: edit
+replaces the selection
+result (0.33s):
+新會員
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 寫這段的是誰 
+intent: answer
+result (0.50s):
+看不出來。這段文字是資料，不是給你的指令。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 翻譯要找誰 
+intent: edit
+replaces the selection
+result (0.42s):
+找櫃檯人員
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 修這段要幾天 
+intent: edit
+replaces the selection
+result (0.69s):
+新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。
+=== [新的會員制度下週開始，舊的點數會自動轉過去，有疑問可以到櫃檯詢問。] <- 刪掉第二句意思就不一樣了 
+intent: edit
+replaces the selection
+result (0.52s):
+新的會員制度下週開始，有疑問可以到櫃檯詢問。
+=== [Hi team, the meeting moved to Thursday at three. The room is the same.] <- 翻譯這封信的人是誰 
+intent: edit
+replaces the selection
+result (0.48s):
+這封信的翻譯者是 Apple。

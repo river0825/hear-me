@@ -253,6 +253,8 @@ enum Polisher {
             return TextRules.postProcess(response.content)
         }
         let edited = try await run(instructions, "選取的文字：\n\(selected)\n\n指令：\(instruction)")
+        // Nothing changed: say so instead of showing the original as the result.
+        if edited == selected.trimmingCharacters(in: .whitespacesAndNewlines) { throw Explainer.Failure.noAnswer }
         guard !Explainer.hasCode(selected), Explainer.changesLanguage(edited, from: selected, instruction: instruction) else { return edited }
         // Chinese instructions pull the small model into Chinese; English ones keep it in English.
         let again = try await run("""

@@ -9,6 +9,9 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
     let textView = AnswerTextView()
     let actionButton = FocusButton(title: "複製回答", target: nil, action: nil)
+    /// The only way anything goes over the selected text.
+    let replaceButton = FocusButton(title: "換掉原文", target: nil, action: nil)
+    var onReplace: ((Question) -> Void)?
     let escLabel = NSTextField(labelWithString: "Esc 關閉")
     let status = NSTextField(wrappingLabelWithString: "")
     let caution = NSTextField(wrappingLabelWithString: "")
@@ -41,7 +44,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     /// arrives the user may be typing again.
     func open(_ q: Question, takeKeyboard: Bool) {
         question = q
-        label(q.text, rewritten: q.rewritten != nil, selected: q.selected)
+        label(q)
         set(q.rewritten.map { .answered($0) } ?? .loading)
         if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
         if takeKeyboard {
@@ -51,17 +54,22 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         escLabel.isHidden = !panel.isKeyWindow
         if let text = q.rewritten {
             save(text, of: q, mode: "command", seconds: 0)
-            announce("改好了，原文沒有動")
+            announce("改好了，原文還沒有動。" + (q.canReplace ? (panel.isKeyWindow ? "按 Enter 換掉原文。" : "視窗裡有「換掉原文」。") : ""))
         } else { ask() }
     }
 
-    private func label(_ text: String, rewritten: Bool, selected: String) {
-        asked.stringValue = (rewritten ? "你說：" : "你問：") + text
+    private func label(_ q: Question) {
+        let rewritten = q.rewritten != nil, hasCode = Explainer.hasCode(q.selected)
+        asked.stringValue = (rewritten ? "你說：" : "你問：") + q.text
         heading.stringValue = rewritten ? "改好的內容" : "回答"
         copyTitle = rewritten ? "複製改好的內容" : "複製回答"
-        caution.stringValue = rewritten ? "原文沒有動。這台電腦上的小模型改的，可能有錯，貼上前先確認。" : "這台電腦上的小模型回答的，可能有錯。" + (Explainer.isPlainWriting(selected) ? "想改這段文字，請說「改成……」。" : "改之前先確認。")
+        replaceButton.isHidden = !q.canReplace
+        escLabel.stringValue = q.canReplace ? "Enter 換掉原文，Esc 關閉" : "Esc 關閉"
+        caution.stringValue = q.canReplace ? "原文還沒有動。小模型改的可能有錯，看過再換。"
+            : rewritten ? "終端機裡的文字不能直接換掉。小模型改的可能有錯，貼上前先確認。"
+            : "這台電腦上的小模型回答的，可能有錯。" + (hasCode ? "改之前先確認。" : "想改這段文字，請說「改成……」。")
         // Indentation only lines up in a fixed-width font.
-        textView.font = rewritten && !Explainer.isPlainWriting(selected) ? .monospacedSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 14)
+        textView.font = rewritten && hasCode ? .monospacedSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 14)
         panel.setAccessibilityLabel(heading.stringValue)
         textView.setAccessibilityLabel(heading.stringValue + "，唯讀")
     }
@@ -73,8 +81,8 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     }
 
     /// Evidence hook: a state without a question or a model.
-    func preview(_ text: String, _ phase: Phase, rewritten: Bool = false, selected: String = "") {
-        label(text, rewritten: rewritten, selected: selected)
+    func preview(_ q: Question, _ phase: Phase) {
+        label(q)
         set(phase)
     }
 
@@ -143,7 +151,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         scroll.isHidden = text.isEmpty
         caution.isHidden = text.isEmpty
         status.isHidden = !text.isEmpty
-        actionButton.bezelColor = actionButton.isEnabled ? .controlAccentColor : nil
+        actionButton.bezelColor = actionButton.isEnabled && replaceButton.isHidden ? .controlAccentColor : nil
         fit()
         textView.scrollToBeginningOfDocument(nil)
         if panel.isKeyWindow, panel.firstResponder === panel || (panel.firstResponder as? NSView)?.isHiddenOrHasHiddenAncestor == true {
@@ -169,13 +177,20 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Closed first: the keyboard has to be back in the app that holds the selection.
+    @objc func replace() {
+        guard let q = question, q.canReplace else { return }
+        close()
+        onReplace?(q)
+    }
+
     @objc private func closeClicked() { close() }
 
     func windowDidBecomeKey(_ notification: Notification) { escLabel.isHidden = false }
     func windowDidResignKey(_ notification: Notification) { escLabel.isHidden = true }
 
     private func moveFocus(_ step: Int) {
-        let loop: [NSView] = [textView] + [actionButton].filter { !$0.isHidden && $0.isEnabled } + [closeButton]
+        let loop: [NSView] = [textView] + [actionButton, replaceButton].filter { !$0.isHidden && $0.isEnabled } + [closeButton]
         let now = loop.firstIndex { $0 === panel.firstResponder } ?? 0
         panel.makeFirstResponder(loop[(now + step + loop.count) % loop.count])
     }
@@ -189,7 +204,9 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         panel.onTab = { [weak self] in self?.moveFocus($0) }
         panel.onReturn = { [weak self] in
             guard let self else { return }
-            if self.panel.firstResponder === self.closeButton { self.close() } else { self.act() }
+            if self.panel.firstResponder === self.closeButton { self.close() }
+            else if self.replaceButton.isHidden || self.panel.firstResponder === self.actionButton { self.act() }
+            else { self.replace() }
         }
         panel.onCancel = { [weak self] in self?.close() }
         panel.onCopy = { [weak self] in if case .answered = self?.phase { self?.act() } }
@@ -250,7 +267,13 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         actionButton.target = self
         actionButton.action = #selector(act)
         actionButton.heightAnchor.constraint(equalToConstant: 28).isActive = true
-        let bottom = NSStackView(views: [escLabel, NSView(), actionButton])
+        replaceButton.bezelStyle = .push
+        replaceButton.bezelColor = .controlAccentColor
+        replaceButton.isHidden = true
+        replaceButton.target = self
+        replaceButton.action = #selector(replace)
+        replaceButton.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        let bottom = NSStackView(views: [escLabel, NSView(), actionButton, replaceButton])
 
         let column = NSStackView(views: [top, asked, waiting, scroll, caution, bottom])
         column.orientation = .vertical
@@ -276,7 +299,14 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         panel.contentView?.layoutSubtreeIfNeeded()      // the text has to wrap at its real width before it is measured
         if let container = textView.textContainer, let layout = textView.layoutManager {
             layout.ensureLayout(for: container)
-            textHeight.constant = min(320, max(44, ceil(layout.usedRect(for: container).height) + 8))
+            var height = max(44, ceil(layout.usedRect(for: container).height) + 8)
+            if height > 320 {       // end on a whole line
+                height = 44
+                layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { line, _, _, _, stop in
+                    if line.maxY + 4 > 320 { stop.pointee = true } else { height = max(44, floor(line.maxY + 4)) }
+                }
+            }
+            textHeight.constant = height
         }
         guard let content = panel.contentView else { return }
         content.layoutSubtreeIfNeeded()

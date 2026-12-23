@@ -152,6 +152,9 @@ final class PromptTextTests: XCTestCase {
                        "首頁變慢，我懷疑是那個圖表太大，就改成滑到那一區才載入其他頁面先不要動。")
         XCTAssertEqual(PromptText.punctuation(of: "前後端都要擋，用現有的那一組，最後跑 npm test。", on: "你前後端都要擋用現有的那一組不要新增最後跑 npm test"), "你前後端都要擋，用現有的那一組不要新增最後跑 npm test。")
         XCTAssertEqual(PromptText.punctuation(of: "完全不同。", on: "先看 ./run.sh 的輸出"), "先看 ./run.sh 的輸出。")
+        // Design review 3, recheck: a full stop that speech recognition put in the wrong place goes.
+        XCTAssertEqual(PromptText.punctuation(of: "改好之後截一張圖給我看。", on: "改好之後截一。張圖給我看"), "改好之後截一張圖給我看。")
+        XCTAssertEqual(PromptText.punctuation(of: "先看 ./run.sh，版本是 3.5。", on: "先看。 ./run.sh 版本是 3.5"), "先看 ./run.sh，版本是 3.5。")
     }
 
     func testWhatMustChangeTooIsNotWhatMustStay() {
@@ -224,6 +227,13 @@ final class PromptTextTests: XCTestCase {
         XCTAssertEqual(PromptText.sections(of: ["記得更新文件。", "欄位名稱維持原樣。"], guessed: [.constraint, .constraint]).first, .goal)
         XCTAssertEqual(PromptText.sections(of: ["你看一下 banner 那個元件把高度改成跟著比例走，不要弄壞。", "所以我想說是不是等使用者停下來再送。", "這樣後端會被打爆。"], guessed: [.constraint, .context, .context]), [.goal, .goal, .context])
         XCTAssertEqual(PromptText.sections(of: ["所以我想說是不是等使用者停下來再送。", "最後開兩個分頁試一下。"], guessed: nil), [.goal, .verify])
+    }
+
+    /// Design review 3, recheck: "然後寫測試把…" became "寫。測試把…".
+    func testAWordOnItsOwnIsABadCut() {
+        XCTAssertFalse(PromptText.isCutWell(["寄信失敗的話不能影響登入。", "寫。", "測試把寄信的部分換成假的。"]))
+        XCTAssertFalse(PromptText.isCutWell(["修登入頁。", "測試。"]))
+        XCTAssertTrue(PromptText.isCutWell(["修登入頁。", "跑測試。"]))
     }
 
     func testTheHUDSaysWhatHappened() {

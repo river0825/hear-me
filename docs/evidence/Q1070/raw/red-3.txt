@@ -1,0 +1,77 @@
+load 19, start 16:23:15
+Building for debugging...
+[1 / 1]
+[3 / 8] HearMeTests-product
+[5 / 10] HearMeTests-product
+[10 / 13] HearMeTests-product
+[12 / 16] HearMeTests-product
+Build complete! (2.21秒)
+Test Suite 'Selected tests' started at 2026-12-23 16:23:20.458.
+Test Suite 'HearMeTests.xctest' started at 2026-12-23 16:23:20.461.
+Test Suite 'PromptTextTests' started at 2026-12-23 16:23:20.461.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' passed (0.006 seconds).
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' started.
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' started.
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' passed (0.012 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:234: error: -[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut] : XCTAssertFalse failed
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:235: error: -[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut] : XCTAssertFalse failed
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' failed (3.330 seconds).
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' started.
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLayout]' started.
+Test Case '-[HearMeTests.PromptTextTests testLayout]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' started.
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' started.
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' passed (0.004 seconds).
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:156: error: -[HearMeTests.PromptTextTests testPunctuationWithoutTheWords] : XCTAssertEqual failed: ("改好之後截一。張圖給我看。") is not equal to ("改好之後截一張圖給我看。")
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:157: error: -[HearMeTests.PromptTextTests testPunctuationWithoutTheWords] : XCTAssertEqual failed: ("先看。 ./run.sh，版本是 3.5。") is not equal to ("先看 ./run.sh，版本是 3.5。")
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' failed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' started.
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' started.
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' started.
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' started.
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' started.
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' passed (0.004 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' started.
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' started.
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' passed (0.000 seconds).
+Test Suite 'PromptTextTests' failed at 2026-12-23 16:23:23.847.
+	 Executed 27 tests, with 4 failures (0 unexpected) in 3.384 (3.387) seconds
+Test Suite 'HearMeTests.xctest' failed at 2026-12-23 16:23:23.847.
+	 Executed 27 tests, with 4 failures (0 unexpected) in 3.384 (3.387) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 16:23:23.847.
+	 Executed 27 tests, with 4 failures (0 unexpected) in 3.384 (3.389) seconds
+Note: Some test targets reported failures:
+  - HearMeTests (XCTest)

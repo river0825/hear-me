@@ -153,12 +153,12 @@ enum TextInjector {
     }
 
     /// Copy the current selection via ⌘C and return it. Clipboard is restored afterwards.
-    static func copySelection() async -> String? {
+    static func copySelection(pid: pid_t? = nil) async -> String? {
         let snapshot = ClipboardSnapshot.take()
         let pb = NSPasteboard.general
         pb.clearContents()
         let before = pb.changeCount
-        postKey(keyC, flags: .maskCommand)
+        postKey(keyC, flags: .maskCommand, pid: pid)
         var text: String?
         for _ in 0..<12 {
             try? await Task.sleep(nanoseconds: 50_000_000)
