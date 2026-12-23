@@ -159,7 +159,7 @@ enum PromptText {
     /// The model tends to leave two requests in one sentence. A clause that opens like a request is its own.
     static func clauses(_ sentence: String) -> [String] {
         let cue = "還有|但是?|先不要|不要|別|不能|不准|不可以|只能|最後|改完|做完|然後(?:再)?(?:跑|確認|檢查|測)|記得|我想要?|我希望|幫我|請"
-        return sentence.replacingOccurrences(of: "(?<=[，,；;])\\s*(?=(?:\(cue)))|(?<=[\\p{Han}A-Za-z0-9]{4})\\s*(?=先不要)", with: "\u{0}", options: .regularExpression)
+        return sentence.replacingOccurrences(of: "(?<=[，,；;])\\s*(?=(?:\(cue)))|(?<=[\\p{Han}A-Za-z0-9]{4})\\s*(?=先不要)|(?<=好了)[，,\\s]*(?=還有|不要|最後|然後)", with: "\u{0}", options: .regularExpression)
             .split(separator: "\u{0}").map(String.init).filter { !content($0).isEmpty }
     }
 

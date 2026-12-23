@@ -90,6 +90,8 @@ final class PromptTextTests: XCTestCase {
         XCTAssertEqual(PromptText.clauses("不要動到後端的 API，改完跑一下測試。"), ["不要動到後端的 API，", "改完跑一下測試。"])
         XCTAssertEqual(PromptText.clauses("是不是 Node 版本的問題先不要改程式碼。"), ["是不是 Node 版本的問題", "先不要改程式碼。"])
         XCTAssertEqual(PromptText.clauses("fetchOrders 函式不要改名字，因為別的地方也在用。").count, 1)
+        XCTAssertEqual(PromptText.clauses("不對改成 10 分鐘好了還有名字不要改。").count, 2)
+        XCTAssertEqual(PromptText.clauses("資料庫裡還有舊的資料。").count, 1)
     }
 
     func testShortCommandsStayCommands() async {
