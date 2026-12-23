@@ -1,0 +1,52 @@
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 改短一點
+intent: edit
+original kept: shown with 換掉原文
+result (0.78s):
+下週推出新版，登入更快，也解決幾個閃退問題，請記得更新。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 濃縮成一句話
+intent: edit
+original kept: shown with 換掉原文
+result (0.88s):
+下週推出新版，登入更快且修復幾個閃退問題，請記得更新。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 把為什麼要更新那句拿掉
+intent: edit
+error: noAnswer
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 翻成英文
+intent: edit
+original kept: shown with 換掉原文
+result (0.99s):
+We will launch a new version next week, login will be faster, and several crash issues will be fixed, please remember to update.
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 語氣正式一點
+intent: edit
+original kept: shown with 換掉原文
+result (0.88s):
+下週將推出新版本，登入速度將提升，並修正數個閃退問題，請各位務必更新。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大] <- 幫我把這段改成條列
+intent: edit
+original kept: shown with 換掉原文
+result (0.96s):
+- 下週推出新版本  
+- 登入速度變快  
+- 修掉幾個閃退問題  
+- 請大家記得更新
+=== [const total = items.reduce((a,] <- 把 total 改名叫 sum
+intent: edit
+original kept: shown with 換掉原文
+result (0.70s):
+const sum = items.reduce((a, b) => a + b.price, 0)
+=== [const total = items.reduce((a,] <- 加上註解
+intent: edit
+original kept: shown with 換掉原文
+result (0.71s):
+// 計算總價
+const total = items.reduce((a, b) => a + b.price, 0);
+=== [const total = items.reduce((a,] <- 改成 for 迴圈
+intent: edit
+original kept: shown with 換掉原文
+result (0.64s):
+const total = items[i].price + items[i + 1].price;
+=== [const user = await db.users.fi] <- 加上 try catch
+intent: edit
+original kept: shown with 換掉原文
+result (0.82s):
+const user = await db.users.findOne({ id}).catch(err => console.error(err)); return user.name;

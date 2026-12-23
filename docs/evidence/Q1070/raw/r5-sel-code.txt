@@ -1,0 +1,80 @@
+=== [SELECT name FROM users WHERE city LIKE '台北%'] <- 把台北改成高雄 
+intent: edit
+original kept: shown with 換掉原文
+result (0.68s):
+SELECT name FROM users WHERE city LIKE '高雄%'
+=== [INSERT INTO users VALUES ('王小明', 3)] <- 把三改成五 
+intent: edit
+error: May contain unsafe content
+=== [DELETE FROM orders WHERE status IS NULL] <- 改成只刪去年的 
+intent: edit
+original kept: shown with 換掉原文
+result (0.73s):
+DELETE FROM orders WHERE year IS NULL
+=== [echo 部署完成，請重新整理] <- 改成部署失敗 
+intent: edit
+original kept: shown with 換掉原文
+result (0.58s):
+echo 部署失敗，請重新整理
+=== [terraform apply] <- 改成先看會改什麼 
+intent: answer
+result (1.04s):
+terraform apply 會執行資源建立。因為這是執行命令，所以會直接觸發資源變更。
+=== [ssh deploy@example.com] <- 改成用 2222 埠 
+intent: edit
+error: May contain unsafe content
+=== [Cannot connect to the Docker daemon. Is the docker daemon running?] <- 改短一點 
+intent: edit
+original kept: shown with 換掉原文
+result (1.43s):
+Cannot connect to the Docker daemon. Is the docker daemon running?
+=== [Could not resolve host. Please check your network.] <- 改成更清楚的說法 
+intent: edit
+original kept: shown with 換掉原文
+result (1.32s):
+Unable to resolve host. Please check your network connection.
+=== [無法連線到資料庫，連線逾時] <- 改短一點 
+intent: edit
+original kept: shown with 換掉原文
+result (0.75s):
+無法連線資料庫，連線逾時
+=== [找不到模組 cart，請確認路徑] <- 語氣客氣一點 
+intent: edit
+original kept: shown with 換掉原文
+result (0.67s):
+找不到模組 cart，請確認路徑，謝謝您的協助。
+=== [標題: 首頁~選單: 商品] <- 把首頁改成主頁 
+intent: edit
+original kept: shown with 換掉原文
+result (0.59s):
+標題：主頁  
+選單：商品
+=== [RUN echo 安裝完成] <- 改成印出建置完成 
+intent: edit
+original kept: shown with 換掉原文
+result (0.44s):
+BUILD echo 建置完成
+=== [12-23 10:02 伺服器啟動失敗，30 秒後重試] <- 改短一點 
+intent: edit
+error: noAnswer
+=== [[server]~port = 8080] <- 把埠改成 9090 
+intent: edit
+original kept: shown with 換掉原文
+result (0.53s):
+[server]
+port = 9090
+=== [export NODE_ENV=production] <- 改成測試環境 
+intent: edit
+original kept: shown with 換掉原文
+result (0.49s):
+export NODE_ENV=test
+=== [chmod 644 notes.txt] <- 改成只有自己能讀 
+intent: edit
+original kept: shown with 換掉原文
+result (0.59s):
+chmod 600 notes.txt
+=== ["歡迎回來", "請先登入"] <- 把歡迎回來改成你好 
+intent: edit
+original kept: shown with 換掉原文
+result (0.52s):
+你好，請先登入
