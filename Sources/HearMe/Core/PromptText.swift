@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 enum PromptSection: String, CaseIterable {
     case goal, context, constraint, verify
@@ -44,7 +45,10 @@ struct PromptDraft: Equatable {
     }
 
     /// Terminals get one line: Claude Code folds a paste of several lines, and a shell might run them.
-    func text(oneLine: Bool) -> String { rows.joined(separator: oneLine ? " | " : "\n") }
+    func text(oneLine: Bool) -> String {
+        let text = rows.joined(separator: oneLine ? " | " : "\n")
+        return oneLine ? text.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression) : text
+    }
 
     var untranslated: [String] { lines.filter(\.untranslated).map(\.text) }
 
@@ -159,8 +163,53 @@ enum PromptText {
     /// The model tends to leave two requests in one sentence. A clause that opens like a request is its own.
     static func clauses(_ sentence: String) -> [String] {
         let cue = "還有|但是?|先不要|不要|別|不能|不准|不可以|只能|最後|改完|做完|然後(?:再)?(?:跑|確認|檢查|測)|記得|我想要?|我希望|幫我|請"
-        return sentence.replacingOccurrences(of: "(?<=[，,；;])\\s*(?=(?:\(cue)))|(?<=[\\p{Han}A-Za-z0-9]{4})\\s*(?=先不要)|(?<=好了)[，,\\s]*(?=還有|不要|最後|然後)", with: "\u{0}", options: .regularExpression)
+        return cutBeforeProtectedThing(sentence)
+            .replacingOccurrences(of: "(?<=是好的|正常的?|沒問題)(?=不要(?:弄壞|改壞|動))", with: "，", options: .regularExpression)
+            // "不要弄壞改好之後截圖": what comes after the work is its own step.
+            .replacingOccurrences(of: "(?<=(?:不要|別)(?:弄壞|改壞|動|改))(?=(?:改好|改完|做完|弄好)(?:之?後)?|最後|然後)", with: "\u{0}", options: .regularExpression)
+            .replacingOccurrences(of: "(?<=[，,；;])\\s*(?=(?:\(cue)))|(?<=[\\p{Han}A-Za-z0-9]{4})\\s*(?=先不要)|(?<=好了)[，,\\s]*(?=還有|不要|最後|然後)", with: "\u{0}", options: .regularExpression)
             .split(separator: "\u{0}").map(String.init).filter { !content($0).isEmpty }
+    }
+
+    /// "先找原因再修資料庫的欄位不要改" must not read as "fix the database fields": the thing that must not change
+    /// starts at the word before its 的, and what is asked for ends there.
+    private static func cutBeforeProtectedThing(_ sentence: String) -> String {
+        guard let tail = sentence.range(of: "(?<=\\p{Han})的[^，,。的]{1,6}(?:不要|不能|別)(?:改|動|碰|刪)(?:到|掉)?(?=[，,。]|$)", options: .regularExpression) else { return sentence }
+        let tokens = NLTokenizer(unit: .word)
+        tokens.string = sentence
+        let word = tokens.tokenRange(at: sentence.index(before: tail.lowerBound))
+        let before = sentence[..<word.lowerBound].split(whereSeparator: { "，,。\u{0}".contains($0) }).last.map(String.init) ?? ""
+        guard !word.isEmpty, before.count >= 5, sentence[..<word.lowerBound].last.map({ !"，,。".contains($0) }) ?? false,
+              before.range(of: "再|補|修|加|改|確認|測試|做|寫|幫我", options: .regularExpression) != nil else { return sentence }
+        var s = sentence
+        s.insert("\u{0}", at: word.lowerBound)
+        return s
+    }
+
+    /// A cut that failed: a long stretch of Chinese with no punctuation in it. Nobody can check that before sending.
+    static func isRunOn(_ sentence: String, limit: Int = 32) -> Bool {
+        sentence.split(whereSeparator: { "，、。；：？！,;:?!\n".contains($0) })
+            .contains { $0.count(where: { hasHan(String($0)) }) > limit }
+    }
+
+    /// "不要動。" on its own reads as "do nothing"; what must not be touched is in the sentence before it.
+    static func joinBareRestrictions(_ sentences: [String]) -> [String] {
+        sentences.reduce(into: []) { out, s in
+            if let last = out.last, hasHan(last),
+               s.range(of: "^(?:先|都)?(?:不要|不能|別|不准)(?:再)?(?:動|改|碰|刪|弄壞|改壞)(?:到|掉|它|喔|哦)*。?$", options: .regularExpression) != nil {
+                out[out.count - 1] = last.trimmingCharacters(in: CharacterSet(charactersIn: "。，")) + "，" + s
+            } else { out.append(s) }
+        }
+    }
+
+    /// The ordinary cleanup of a stretch is only used when every name in it and every "不要" survived.
+    static func acceptsCleanup(_ polished: String, of raw: String) -> Bool {
+        func restrictions(_ s: String) -> Int {
+            s.replacingOccurrences(of: "不要|不能|不可以?|不准|別(?!的|人)|勿|不得", with: "\u{0}", options: .regularExpression).count(where: { $0 == "\u{0}" })
+        }
+        let low = polished.lowercased()
+        return !content(polished).isEmpty && !isRunOn(polished) && restrictions(polished) >= restrictions(raw)
+            && CodeTerms.latinTokens(raw).allSatisfy { low.contains($0.lowercased()) }
     }
 
     private static func capitalized(_ s: String, like model: String) -> String {
@@ -218,6 +267,7 @@ enum PromptText {
         if opens("(?:請|先|千萬)*(?:不要|別(?!的|人)|不能|不准|不可以|只能|禁止)|(?:please )?(?:don'?t|do not|never|only use|must not|avoid)\\b") { return .constraint }
         if has("(?:不要|不能|不准|不可以)(?:改|動|加|刪|碰|升級)") && !has("為什麼|幫我") { return .constraint }
         if !has("為什麼|why"), opens("(?:要|幫我|請)*(?:再)?(?:確認|驗證|跑(?:一下|一次|過)?\\s*(?:測試|[a-z./])|測試一下|測一下)|(?:please )?(?:run|verify|make sure|confirm|check that)\\b") { return .verify }
+        if !has("為什麼|幫我|是不是"), has("試一下|試試看|截.{0,3}圖") { return .verify }
         if opens("(?:請|麻煩|幫我|我想要?|我要|我希望|希望|我需要|需要|把|加(?:一個|上)|新增|修掉|修好)|i(?: want| need|'d like| would like)|(?:please|can you|could you|help me|add|fix|change|create|implement)\\b") { return .goal }
         if opens("(?:是不是|為什麼|怎麼|有沒有|能不能|why|what|how|is it|does it)") { return .goal }
         // How it misbehaves now.
@@ -227,7 +277,69 @@ enum PromptText {
         return nil
     }
 
+    /// Sections for all sentences: the wording first, then what the model guessed.
+    static func sections(of sentences: [String], guessed: [PromptSection]?) -> [PromptSection?] {
+        var out = sentences.indices.map { i -> PromptSection? in
+            if let known = section(of: sentences[i]) { return known }
+            // The work itself, with a restriction or the reason said in the same breath, is still the work.
+            if sentences[i].range(of: "把[^，,。]{1,16}(?:改成|換成|設成|拿掉|刪掉)|(?:我想說|是不是)(?:要|等|可以|先|應該)|想說是不是|要取消掉", options: .regularExpression) != nil { return .goal }
+            guard let guess = guessed?[i] else { return nil }
+            // The model calls "記得…" and "先…再…" restrictions; a restriction has to say so.
+            if guess == .constraint, sentences[i].range(of: "不|別|只|限|維持|保持|保留|一樣|一致|相容|以內|之內|必須|一定|(?i)\\b(?:not|no|never|only|must|keep|without|same|avoid|within|\\w+n't)\\b", options: .regularExpression) == nil { return .goal }
+            return guess
+        }
+        // "第一…第二…第三…" is one list, whatever the items look like on their own.
+        let ordinal = "^第[一二三四五六七八九十]+(?!個|次|頁|行|列|欄|章|版|張|步|層|筆|名)[，,、\\s]*"
+        let list = sentences.indices.filter { sentences[$0].range(of: ordinal, options: .regularExpression) != nil }
+        if list.count >= 2 {
+            let kinds = Set(list.map { section(of: sentences[$0].replacingOccurrences(of: ordinal, with: "", options: .regularExpression)) })
+            for i in list { out[i] = kinds == [.constraint] ? .constraint : .goal }
+        }
+        return out
+    }
+
     // MARK: self-corrections
+
+    /// Takes back what can be taken back without a model: an amount for an amount, a colour for a colour, a sentence
+    /// that starts over the same way. Everything else keeps both versions.
+    static func applyCorrections(_ text: String) -> String {
+        var s = text
+        let marker = "[，,、。\\s啊]*\(correctionMarker)[，,、。\\s啊]*"
+        let unit = "秒鐘?|分鐘?|點半?|小時|天|週|個月|個|次|頁|筆|行|倍|位|張|欄|列|版|級|元|塊|px|ms|MB|GB|%"
+        let amount = "[\(numerals)]+(?:\\.[0-9]+)?\\s*(?:\(unit))"
+        for _ in 0..<5 {
+            let whole = s as NSString
+            // 三次不對(改成)五次
+            if let m = try! NSRegularExpression(pattern: "(?<![\(numerals)第])(\(amount))([^。！？\(numerals)]{0,14}?)\(marker)(改成|換成|是|我是說)?\\s*(\(amount))(?!也|都|對|才)(好了)?")
+                .firstMatch(in: s, range: NSRange(location: 0, length: whole.length)) {
+                let old = whole.substring(with: m.range(at: 1)), new = whole.substring(with: m.range(at: 4))
+                // "按三次金額不對五次才正常" is a report: with words in between, only 改成 makes it a correction.
+                let connector = m.range(at: 3).location == NSNotFound ? "" : whole.substring(with: m.range(at: 3))
+                let adjacent = m.range(at: 2).length == 0 || ["改成", "換成"].contains(connector)
+                func unitOf(_ a: String) -> String { a.replacingOccurrences(of: "^[\(numerals)]+(?:\\.[0-9]+)?\\s*|[鐘半]+$", with: "", options: .regularExpression) }
+                if adjacent, unitOf(old) == unitOf(new) {
+                    let done = m.range(at: 5).location != NSNotFound
+                    s = whole.replacingCharacters(in: m.range, with: new + whole.substring(with: m.range(at: 2)) + (done ? "，" : ""))
+                        .replacingOccurrences(of: "，[，,\\s]+", with: "，", options: .regularExpression)
+                    continue
+                }
+            }
+            // 改成紅色不對藍色
+            if let m = try! NSRegularExpression(pattern: "((?:改|換|設|調|寫)成)(\\p{Han}{1,2})(\\p{Han})\(marker)(?:改成|換成|是|我是說)?(\\p{Han}{1,2}\\3)")
+                .firstMatch(in: s, range: NSRange(location: 0, length: whole.length)) {
+                s = whole.replacingCharacters(in: m.range, with: whole.substring(with: m.range(at: 1)) + whole.substring(with: m.range(at: 4)))
+                continue
+            }
+            // 先做登入頁說錯了先做註冊頁
+            if let m = try! NSRegularExpression(pattern: "((?:先|改|用|把|放|加|叫|去|做|設)[^，,。\\s])[^，,。]{1,16}?\(marker)(?=\\1)")
+                .firstMatch(in: s, range: NSRange(location: 0, length: whole.length)) {
+                s = whole.replacingCharacters(in: m.range, with: "")
+                continue
+            }
+            break
+        }
+        return s
+    }
 
     static let correctionMarker = "(?:說錯了?|講錯了?|更正|不對)"
     private static let numerals = "0-9零一二兩三四五六七八九十百千半"
@@ -238,6 +350,8 @@ enum PromptText {
         let before = String(s[..<m.lowerBound]), after = String(s[m.upperBound...])
         let b = content(before), a = content(after)
         guard b.count >= 2, a.count >= 2 else { return nil }
+        // "現在顯示三筆，不對，應該是五筆" reports a bug; both numbers matter.
+        if after.hasPrefix("應該"), before.range(of: "現在|目前|顯示|回傳|出現|變成|結果|算出", options: .regularExpression) != nil { return nil }
         let restarts = after.range(of: "^(?:改成|應該|是|我是說|[\(numerals)])", options: .regularExpression) != nil
             || String(b).contains(String(a.prefix(2)))
             || (after.first!.isASCII && before.last!.isASCII)
@@ -267,6 +381,13 @@ enum PromptText {
     }
 
     // MARK: translation
+
+    /// Words of the trade the small model gets wrong: 跑版 became "run on the mobile phone".
+    static let glossary: [(zh: String, en: String)] = [
+        ("跑版", "the layout breaks"), ("亂碼", "garbled text"), ("閃退", "crashes"), ("卡住", "freezes"), ("桌機", "desktop"),
+        ("一欄", "a single column"), ("兩欄", "two columns"), ("版面", "layout"), ("欄位", "field"), ("改名", "rename"),
+        ("再修", "then fix it"), ("截圖", "screenshot"), ("輪播圖", "carousel"), ("套件", "package"), ("打 API", "call the API"),
+    ]
 
     static func number(_ han: String) -> Int? {
         let digits: [Character: Int] = ["零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9]

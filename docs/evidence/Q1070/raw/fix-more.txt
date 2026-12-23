@@ -1,0 +1,39 @@
+=== 把 retry 次數改成三次不對五次好了然後逾時維持十秒不要動 --tone aiPrompt --one-line
+prompt (on-device model, 0.99s, lang=same, untranslated=0):
+把 retry 次數改成五次，然後逾時維持十秒不要動。
+=== 把逾時改成三十秒不對改成二十秒 --tone aiPrompt --one-line
+prompt (on-device model, 0.51s, lang=same, untranslated=0):
+把逾時改成二十秒。
+=== 把標題改成紅色不對藍色然後字放大一點不要改到按鈕 --tone aiPrompt --one-line
+prompt (on-device model, 0.76s, lang=same, untranslated=0):
+目標：把標題改成藍色然後字放大一點。 | 限制：不要改到按鈕。
+=== 先做登入頁說錯了先做註冊頁然後跑一下測試 --tone aiPrompt --one-line
+prompt (on-device model, 0.66s, lang=same, untranslated=0):
+先做註冊頁然後跑一下測試。
+=== 我跟客戶約禮拜五下午兩點不對三點開會記得提醒我帶合約 --tone aiPrompt --one-line
+prompt (on-device model, 1.39s, lang=same, untranslated=0):
+我跟客戶約禮拜五下午三點開會。記得提醒我帶合約。
+=== 列表現在顯示三筆不對應該是五筆 --tone aiPrompt --one-line
+prompt (on-device model, 0.75s, lang=same, untranslated=0):
+列表現在顯示三筆，不對，應該是五筆。
+=== 通知信寄出去之後標題會變成問號我懷疑是編碼的問題你先找原因再修然後補一個測試確認中文標題寄得出去資料庫的欄位不要改 --tone aiPrompt --one-line
+prompt (on-device model, 2.18s, lang=same, untranslated=0):
+目標：通知信寄出去之後標題會變成問號。你先找原因再修。 | 背景：我懷疑是編碼的問題。 | 限制：資料庫的欄位不要改。 | 驗收：補一個測試確認中文標題寄得出去。
+=== 訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint --tone aiPrompt --one-line --lang english
+prompt (on-device model, 4.43s, lang=english, untranslated=0):
+Goal: The order list will break the layout on the mobile phone. I want to change to a single column. | Constraints: Do not move the desktop layout. | Verify: Run npm run lint after making changes.
+=== 通知信寄出去之後標題會變成問號你先找原因再修資料庫的欄位不要改 --tone aiPrompt --one-line --lang english
+prompt (on-device model, 3.32s, lang=english, untranslated=0):
+Goal: After the notice is sent, the title will become a question mark. First find the reason then fix it. | Constraints: Do not change the database fields.
+=== 呃那個我在想啊搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響 --tone aiPrompt --one-line --lang english
+prompt (on-device model, 6.27s, lang=english, untranslated=0):
+Goal: When typing in the search box, send one API call per key press, so the backend won't be overloaded. I want to know if we should wait zero point three seconds after the user stops typing before sending, and cancel the old request. | Constraints: Do not let the old results cover the new ones. | Verify: Run two tabs to confirm they do not affect each other.
+=== git status --tone aiPrompt --one-line
+prompt (on-device model, 0.00s, lang=same, untranslated=0):
+git status
+=== 好繼續 --tone aiPrompt --one-line
+prompt (on-device model, 0.53s, lang=same, untranslated=0):
+好，繼續。
+=== 這個函式太長了幫我拆成小一點的但是行為要一模一樣 --tone aiPrompt --one-line
+prompt (on-device model, 1.37s, lang=same, untranslated=0):
+目標：這個函式太長了。幫我拆成小一點的。 | 限制：但是行為要一模一樣。

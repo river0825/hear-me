@@ -22,7 +22,7 @@ struct SettingsView: View {
                     ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
                 }
                 Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。\n按住 ⇧ 加快捷鍵：對選取的文字說話。說「改短一點」會直接改掉那段文字；問「這個錯誤是什麼意思」會開小視窗回答，不動原文。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 12))
                 Picker("改上一句", selection: $settings.fixHotkey) {
                     ForEach(FixHotkeyChoice.allCases) { Text($0.label).tag($0) }
                 }
@@ -39,7 +39,7 @@ struct SettingsView: View {
                     ForEach(SpeechLocaleOption.all.filter { $0.id != settings.speechLocale }) { Text($0.label).tag($0.id) }
                 }
                 Text("辨識與整理都在這台電腦上完成，不會上傳。第一次用某個語言會先下載模型。\n開第二語言時兩個模型同時聽同一段聲音，放開後用信心分數挑一個，整句英文就不會被中文模型打成亂碼；多用一點 CPU。")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 12))
             }
             Section("整理") {
                 Toggle("用 AI 整理（去填充詞、改口只留最後、補標點、自動條列）", isOn: $settings.polishEnabled)
@@ -50,8 +50,8 @@ struct SettingsView: View {
                     ForEach(OutputLanguage.allCases) { Text($0.label).tag($0) }
                 }
                 Toggle("AI 提示輸出英文", isOn: $settings.promptInEnglish).disabled(!settings.polishEnabled)
-                Text("「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。翻成英文可能有錯，送出前請看一下。")
-                    .font(.caption).foregroundStyle(.secondary)
+                Text("「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。要換用哪些 App，看下面的「每個 App 的語氣」。翻成英文可能有錯，送出前請看一下。")
+                    .font(.system(size: 12))
                 Toggle("貼上後把剪貼簿還原", isOn: $settings.restoreClipboard)
                 Toggle("晶晶體：修英文技術詞拼字（內建開發用語＋字典），中英之間加空格", isOn: $settings.devVocabulary)
                 LabeledContent("裝置端模型") { Text(Polisher.availability).foregroundStyle(.secondary) }
@@ -72,7 +72,7 @@ struct SettingsView: View {
                     }
                 }
                 HStack {
-                    TextField("加入 App", text: $newBundleId, prompt: Text("bundle id，例如 com.apple.Notes")).font(.body.monospaced())
+                    TextField("加入 App", text: $newBundleId, prompt: Text("bundle id")).font(.body.monospaced())
                     Picker("新 App 的語氣", selection: $newTone) { ForEach(Tone.allCases) { Text($0.label).tag($0) } }
                         .labelsHidden().frame(width: 230, alignment: .trailing)
                     Button {
@@ -86,9 +86,12 @@ struct SettingsView: View {
                         .disabled(newBundleId.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 let hidden = settings.appTones.count { shownName($0) == nil }
-                Text((hidden > 0 ? "另外 \(hidden) 個 App 也有預設語氣，安裝後會出現在這裡。\n" : "") + "沒列出的 App 用「預設語氣」。bundle id 結尾是「.」時，開頭相同的 App 都算。")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button("恢復預設清單") { settings.appTones = Settings.defaultAppTones }
+                Text((hidden > 0 ? "另外 \(hidden) 個 App 也有預設語氣，安裝後會出現在這裡。\n" : "") + "沒列出的 App 用「預設語氣」。\n要加入 App，先查它的 bundle id：在「終端機」輸入 osascript -e 'id of app \"Notes\"'（換成 App 的英文名稱），會得到像 com.apple.Notes 的一串字。結尾是「.」時，開頭相同的 App 都算。")
+                    .font(.system(size: 12)).textSelection(.enabled)
+                HStack {
+                    Button("終端機和寫程式的 App 都用 AI 提示") { settings.usePromptsInCodingApps() }.disabled(settings.allPromptAppsUsePrompts)
+                    Button("恢復預設清單") { settings.appTones = Settings.defaultAppTones }
+                }
             }
             Section("個人字典（一行一個：人名、產品、術語）") {
                 TextEditor(text: $dictionaryText)
@@ -108,7 +111,7 @@ struct SettingsView: View {
             }
             Section("更新") {
                 Toggle("自動檢查更新（只向 GitHub 查最新版本號，不送任何資料）", isOn: $settings.autoCheckUpdates)
-                Text("目前版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "開發版")；更新檔來自 github.com/\(Updater.repo) 的 Release，安裝前會核對 sha256 與簽章。").font(.caption).foregroundStyle(.secondary)
+                Text("目前版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "開發版")；更新檔來自 github.com/\(Updater.repo) 的 Release，安裝前會核對 sha256 與簽章。").font(.system(size: 12))
             }
         }
         .formStyle(.grouped)

@@ -142,10 +142,13 @@ final class Settings: ObservableObject {
     ]
     static func isTerminal(_ bundleId: String?) -> Bool { bundleId.map { terminals.contains($0.lowercased()) } ?? false }
 
+    /// Coding apps that were 照打 by default before the prompt tone. The others had no rule and used the default tone.
+    private static let verbatimBeforePrompts = ["com.apple.Terminal", "com.googlecode.iterm2", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"]
+
     /// What the update to the prompt tone does to a saved list, once. Only entries that still hold the old default
     /// (照打) change; an app the user removed stays removed.
     static func movedToPrompts(_ saved: [AppToneRule]) -> (rules: [AppToneRule], moved: [String]) {
-        let old = ["com.apple.Terminal", "com.googlecode.iterm2", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"]
+        let old = verbatimBeforePrompts
         var rules = saved, moved: [String] = []
         for new in defaultAppTones where new.tone == .aiPrompt {
             if let i = rules.firstIndex(where: { $0.bundleId.caseInsensitiveCompare(new.bundleId) == .orderedSame }) {
@@ -223,15 +226,31 @@ final class Settings: ObservableObject {
         promptNews = appTones.filter { $0.tone == .aiPrompt }.map(\.bundleId)
     }
 
-    /// 改回照打: every app the update switched, unless the user has picked something else since.
+    /// 改回原來的方式: every app the update switched goes back to what it was, unless the user has picked something
+    /// else since. An app that had no rule loses it again; 照打 would be a third behaviour nobody had.
     func revertPromptNews() {
-        appTones = appTones.map { rule in
-            guard rule.tone == .aiPrompt, promptNews.contains(where: { $0.caseInsensitiveCompare(rule.bundleId) == .orderedSame }) else { return rule }
+        func same(_ id: String) -> (String) -> Bool { { $0.caseInsensitiveCompare(id) == .orderedSame } }
+        appTones = appTones.compactMap { rule in
+            guard rule.tone == .aiPrompt, promptNews.contains(where: same(rule.bundleId)) else { return rule }
+            guard Settings.verbatimBeforePrompts.contains(where: same(rule.bundleId)) else { return nil }
             var r = rule
             r.tone = .verbatim
             return r
         }
         promptNewsSeen()
+    }
+
+    private static let promptApps = defaultAppTones.filter { $0.tone == .aiPrompt }.map(\.bundleId)
+    var allPromptAppsUsePrompts: Bool { Settings.promptApps.allSatisfy { tone(forBundleId: $0) == .aiPrompt } }
+
+    /// The way back in after 改回原來的方式: the terminals and coding apps, nothing else in the list.
+    func usePromptsInCodingApps() {
+        var rules = appTones
+        for id in Settings.promptApps {
+            if let i = rules.firstIndex(where: { $0.bundleId.caseInsensitiveCompare(id) == .orderedSame }) { rules[i].tone = .aiPrompt }
+            else { rules.append(AppToneRule(bundleId: id, tone: .aiPrompt)) }
+        }
+        appTones = rules
     }
 
     /// Terms used for recognizer biasing and fuzzy word repair.

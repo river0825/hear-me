@@ -37,7 +37,9 @@ final class PromptSettingsTests: XCTestCase {
 
         s.revertPromptNews()
         XCTAssertEqual(s.tone(forBundleId: "com.apple.Terminal"), .verbatim)
-        XCTAssertEqual(s.tone(forBundleId: "dev.herdr.app"), .verbatim)
+        XCTAssertFalse(s.appTones.contains { $0.bundleId == "dev.herdr.app" }, "had no rule before the update")
+        XCTAssertEqual(s.tone(forBundleId: "dev.herdr.app"), s.defaultTone)
+        XCTAssertEqual(s.tone(forBundleId: "com.microsoft.VSCode"), .general)
         let again = Settings(defaults: d)
         XCTAssertEqual(again.tone(forBundleId: "com.apple.Terminal"), .verbatim, "moved a second time")
         XCTAssertTrue(again.promptNews.isEmpty)
@@ -59,7 +61,21 @@ final class PromptSettingsTests: XCTestCase {
         for s in ["改短一點", "改短一點可以嗎", "翻成英文", "幫我翻譯", "把變數改成 camelCase", "加上註解說明", "縮短", "make it shorter", "translate to English"] {
             XCTAssertEqual(Explainer.intent(of: s), .edit, s)
         }
-        XCTAssertNil(Explainer.intent(of: "語氣客氣一點"))
+    }
+
+    /// Design review 1: half of these replaced the selected code with a paragraph about it.
+    func testEverydayQuestionsNeverReplaceTheSelection() {
+        for s in ["這個錯誤是什麼意思", "我下一步要做什麼", "這要怎麼解決", "為什麼會這樣", "這段在做什麼用的", "這樣寫對嗎", "有更好的寫法嗎", "這很嚴重嗎", "教我怎麼修",
+                  "這行有沒有 bug", "這段會不會有問題", "空陣列的時候會不會壞掉", "xs 是空的會不會壞", "這段在幹嘛", "這是哪種寫法", "看不懂", "跟用 for 迴圈差在哪", "是我的問題還是套件的問題",
+                  "把這段改成 async 會不會壞掉", "為什麼要把 map 改成 for", "怎麼改比較好", "這型有沒有問題", "幫我看一下", "嗯", "is this safe", "does this leak"] {
+            XCTAssertEqual(Explainer.intent(of: s), .answer, s)
+        }
+    }
+
+    func testClearRequestsToChangeTheText() {
+        for s in ["語氣客氣一點", "短一點", "正式一點", "能不能改短一點", "可以幫我翻成英文嗎", "把語氣改得客氣一點然後說明原因", "幫我修這個 bug", "請刪掉註解", "make it more formal", "fix the grammar"] {
+            XCTAssertEqual(Explainer.intent(of: s), .edit, s)
+        }
     }
 
     func testAnswersArePlainTaiwanText() {

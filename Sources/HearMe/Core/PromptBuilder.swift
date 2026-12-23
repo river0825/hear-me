@@ -46,7 +46,8 @@ enum PromptBuilder {
     verify: how to check the result: run tests, build, confirm that something still works (確認…, 跑測試).
     """
     /// The kind is part of the instructions: next to the line, it was copied into the translation.
-    private static func translate(_ section: PromptSection?) -> String {
+    private static func translate(_ section: PromptSection?, _ line: String) -> String {
+        let terms = PromptText.glossary.filter { line.contains($0.zh) }.map { "\($0.zh) = \($0.en)" }.joined(separator: "; ")
         let how: String
         switch section {
         case .context: how = "The line describes the current situation. Write it as a statement of fact, not as a request."
@@ -54,12 +55,13 @@ enum PromptBuilder {
         case .verify: how = "The line says how to check the work. Write it as an instruction such as \"Run …\" or \"Confirm that …\"."
         case .goal, nil: how = "The line is a request or a question. Write a request as an instruction; keep a question a question."
         }
-        return "Translate one line of a message to a coding assistant from Chinese into plain English. \(how) Copy file names, identifiers, commands and numbers exactly. Add nothing. Output only the translation."
+        return "Translate one line of a message to a coding assistant from Chinese into plain English. \(how) Copy file names, identifiers, commands and numbers exactly. Keep every action that is asked for.\(terms.isEmpty ? "" : " Use these meanings: \(terms).") Add nothing. Output only the translation."
     }
 
     /// `raw` has been through `TextRules.prepare`. Whatever is not ready at the deadline stays as it was said.
-    static func build(_ raw: String, english: Bool, seconds: Double? = nil) async -> PromptDraft {
-        let text = PromptText.tidy(raw)
+    /// `cleanup` is the ordinary polish, for a stretch the model could not cut into sentences.
+    static func build(_ raw: String, english: Bool, seconds: Double? = nil, cleanup: ((String) async -> String?)? = nil) async -> PromptDraft {
+        let text = PromptText.applyCorrections(PromptText.tidy(raw))
         if PromptText.isShortCommand(text) {
             return PromptDraft(lines: text.isEmpty ? [] : [PromptLine(text: text)], usedModel: true, englishTitles: true)
         }
@@ -73,10 +75,34 @@ enum PromptBuilder {
         }
 
         var sentences: [String] = []
-        for chunk in PromptText.chunks(text) {
+        var asSaid = false, cleaned = false
+        let chunks = PromptText.chunks(text)
+        for chunk in chunks {
             let proposed: Sentences? = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + chunk, until: deadline)
             if proposed != nil { draft.usedModel = true }
-            for s in PromptText.split(chunk, proposed: proposed?.sentences ?? []) {
+            var cut = PromptText.split(chunk, proposed: proposed?.sentences ?? [])
+            // Usually one stretch in the middle did not match; on its own the model manages it.
+            if cut.count > 1 {
+                var again: [String] = []
+                for s in cut {
+                    guard PromptText.isRunOn(s), let r: Sentences = await ask(han ? splitZh : splitEn, (han ? "逐字稿：" : "Transcript: ") + s, until: deadline) else { again.append(s); continue }
+                    again += PromptText.split(s, proposed: r.sentences)
+                }
+                cut = again
+            }
+            if cut.contains(where: { PromptText.isRunOn($0) }) {
+                // Not cut: no sections, and never a wall of characters under "已貼上".
+                let plainSource = chunks.count == 1 && PromptText.applyCorrections(raw) == raw ? raw : chunk
+                let left = max(3, deadline.timeIntervalSinceNow)
+                if let cleanup, let plain = await withTimeout(left, { await cleanup(plainSource) }) ?? nil, PromptText.acceptsCleanup(plain, of: chunk) {
+                    cleaned = true
+                    draft.usedModel = true
+                    sentences += translating ? PromptText.sentencesByPunctuation(plain) : [plain]
+                    continue
+                }
+                asSaid = true
+            }
+            for s in cut {
                 // The model likes to break right before 不對; the correction needs what it corrects.
                 if PromptText.startsWithCorrection(s), let last = sentences.popLast() {
                     sentences.append(last.trimmingCharacters(in: CharacterSet(charactersIn: "。，")) + "，" + s)
@@ -87,14 +113,20 @@ enum PromptBuilder {
             let r: Fixed? = await ask(fix, sentences[i], until: deadline)
             if let new = r.map({ PromptText.finish($0.sentence) }), PromptText.acceptsCorrection(sentences[i], new) { sentences[i] = new }
         }
+        // "呃那個我在想啊" is a run-up, not a sentence.
+        if sentences.count > 1 { sentences.removeAll { $0.range(of: "^(?:我)?(?:在想|想一下|想想)[啊喔哦呃，,。]*$", options: .regularExpression) != nil } }
+        sentences = PromptText.joinBareRestrictions(sentences)
         draft.lines = sentences.map { PromptLine(text: $0) }
+        if asSaid { draft.usedModel = false }
 
-        if sentences.count >= 2 {
+        if sentences.count >= 2, !asSaid, !cleaned {
             let numbered = sentences.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
-            let known = sentences.map(PromptText.section(of:))
-            let r: Labels? = known.contains(nil) ? await ask(label, numbered, until: deadline) : nil
-            let guessed = r.flatMap { $0.labels.count == sentences.count ? $0.labels : nil }
-            for i in sentences.indices { draft.lines[i].section = known[i] ?? guessed.flatMap { PromptSection(rawValue: $0[i].rawValue) } }
+            var guessed: [PromptSection]?
+            if PromptText.sections(of: sentences, guessed: nil).contains(nil) {
+                let r: Labels? = await ask(label, numbered, until: deadline)
+                if let labels = r?.labels, labels.count == sentences.count { guessed = labels.compactMap { PromptSection(rawValue: $0.rawValue) } }
+            }
+            for (i, section) in PromptText.sections(of: sentences, guessed: guessed).enumerated() { draft.lines[i].section = section }
         }
         if translating {
             for i in draft.lines.indices {
@@ -109,7 +141,7 @@ enum PromptBuilder {
         guard PromptText.hasHan(line.text) else { return line.text }
         var prompt = line.text
         for _ in 0..<2 {
-            guard let r: English = await ask(translate(line.section), prompt, until: deadline) else { return nil }
+            guard let r: English = await ask(translate(line.section, line.text), prompt, until: deadline) else { return nil }
             var t = r.english.trimmingCharacters(in: .whitespacesAndNewlines)
             t = t.replacingOccurrences(of: "^(?:Translation|Line|Request|Instruction|Restriction|Question):\\s*", with: "", options: .regularExpression)
             if PromptText.acceptsTranslation(t, of: line.text) { return PromptText.finish(t) }

@@ -26,6 +26,25 @@ enum Polisher {
         return false
     }
 
+    /// Why the model cannot be used, in words for the user; `canOpenSettings` when a switch there fixes it.
+    static var whyUnavailable: (text: String, canOpenSettings: Bool)? {
+        guard case .unavailable(let reason) = SystemLanguageModel.default.availability else { return nil }
+        switch reason {
+        case .appleIntelligenceNotEnabled: return ("Apple Intelligence 沒有打開。", true)
+        case .modelNotReady: return ("這台 Mac 還在下載需要的模型，晚點再試。", false)
+        case .deviceNotEligible: return ("這台 Mac 不支援 Apple Intelligence。", false)
+        @unknown default: return ("Apple Intelligence 現在不能用。", true)
+        }
+    }
+
+    /// A failed edit in plain words. The system's own message is English ("Content contains 12206 tokens").
+    static func editFailure(_ error: Error) -> String {
+        if case Explainer.Failure.tooLong = error { return "選取的文字太長，原文沒有變。只選要改的那一段，再說一次。" }
+        if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return "選取的文字太長，原文沒有變。只選要改的那一段，再說一次。" }
+        if let why = whyUnavailable { return "\(why.text)原文沒有變。" }
+        return "這次沒有改成，原文沒有變。換個說法再試一次。"
+    }
+
     static func instructions(for r: PolishRequest) -> String {
         let terms = r.dictionary.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let zhInput = r.speechLocale.hasPrefix("zh")
@@ -182,7 +201,14 @@ enum Polisher {
             if r.outputLanguage == .japanese { return nil }
             if r.outputLanguage == .traditionalChinese, !PromptText.hasHan(r.raw) { return nil }
         }
-        return await PromptBuilder.build(r.raw, english: toEnglish)
+        return await PromptBuilder.build(r.raw, english: toEnglish) { part in
+            var plain = r
+            plain.raw = part
+            plain.tone = .general
+            plain.outputLanguage = .same
+            let (text, used) = await polish(plain)
+            return used ? TaiwanText.repair(text, localeId: r.speechLocale) : nil
+        }
     }
 
     /// Returns (text, usedModel).
@@ -214,6 +240,7 @@ enum Polisher {
 
     /// "Speak to edit selected text": apply a spoken instruction to the selection.
     static func applyCommand(selected: String, instruction: String, speechLocale: String) async throws -> String {
+        guard !Explainer.isTooLong(selected) else { throw Explainer.Failure.tooLong }
         let zhTW = speechLocale.hasPrefix("zh_TW")
         let instructions = """
         你是文字編輯助手。使用者選取了一段文字，並用說的下了一個指令（指令是語音辨識的逐字稿，可能有填充詞）。

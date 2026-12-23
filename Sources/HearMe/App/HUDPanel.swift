@@ -54,6 +54,7 @@ struct HUDView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.system(size: 13, weight: .semibold))
                     if !detail.isEmpty { small(detail).lineLimit(2) }
+                    if let caution { small(caution) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 button
@@ -66,6 +67,7 @@ struct HUDView: View {
                     }
                     if rows.isEmpty { small(detail).lineLimit(2) }
                     ForEach(rows, id: \.self) { small($0).lineLimit(1) }
+                    if let caution { small(caution) }
                     if isNews {
                         small("這次更新後，在終端機和寫程式的 App 會先整理再貼上。").fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                     }
@@ -82,6 +84,7 @@ struct HUDView: View {
         .onTapGesture { pipeline.dismissResult() }
     }
 
+    private var caution: String? { if case .done = pipeline.state { return pipeline.report.caution } else { return nil } }
     private var isNews: Bool { if case .done = pipeline.state { return pipeline.report.isNews } else { return false } }
     private var rows: [String] {
         if case .done = pipeline.state, pipeline.report.note == nil { return pipeline.report.rows } else { return [] }
@@ -98,7 +101,7 @@ struct HUDView: View {
                 hudButton("改這句", action: onFix)
             }
             .fixedSize()
-        case .revert: hudButton("改回照打", action: onRevert).fixedSize()
+        case .revert: hudButton("改回原來的方式", action: onRevert).fixedSize()
         case .openPermission: hudButton("打開設定", action: onOpenPermission).fixedSize()
         case nil: EmptyView()
         }

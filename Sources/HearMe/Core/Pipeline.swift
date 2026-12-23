@@ -36,8 +36,15 @@ struct PasteReport: Equatable {
     var fallback = Fallback.none
     /// The first prompt after the update: say what changed and offer the way back.
     var isNews = false
+    /// The selection was rewritten. If the request was misheard, ⌘Z is the way back.
+    var replaced = false
+    /// Why the model did not run, when it is not there at all.
+    var modelProblem: String?
+    /// Under the text of a translation: the small model does get things wrong.
+    var caution: String? { translated ? "翻譯可能有錯，送出前看一下。" : nil }
 
     var title: String {
+        if replaced { return "已換掉選取的文字" }
         switch fallback {
         case .notPolished: return "已貼上，沒有整理"
         case .notTranslated: return "已貼上，沒有翻成英文"
@@ -47,9 +54,10 @@ struct PasteReport: Equatable {
 
     /// Replaces the pasted text on the HUD when something went wrong with it.
     var note: String? {
+        if replaced { return "按 ⌘Z 可以復原。" }
         if let s = untranslated.first { return "保留原文：「\(s)」" }
         switch fallback {
-        case .notPolished: return "這次沒整理好，貼的是你說的原話。"
+        case .notPolished: return (modelProblem ?? "這次沒整理好，") + "貼的是你說的原話。"
         case .notTranslated: return "這次沒翻好，貼的是中文。"
         case .none: return nil
         }
@@ -247,7 +255,7 @@ final class Pipeline: ObservableObject {
             var output: String
             var prompt: PromptDraft?
             if mode == .command, let selected = selectedText {
-                if await Explainer.decide(raw) == .answer {
+                if Explainer.intent(of: raw) == .answer {
                     guard session == mine else { return }
                     EventLog.record("question", chars: selected.count, app: bundleId)
                     setIdle()
@@ -260,7 +268,7 @@ final class Pipeline: ObservableObject {
                 } catch {
                     guard session == mine else { return }
                     EventLog.record("command-failed", error: error)
-                    await fail("指令失敗：\(error.localizedDescription)")
+                    await fail(Polisher.editFailure(error), seconds: 8)
                     return
                 }
             } else if settings.polishEnabled {
@@ -311,7 +319,7 @@ final class Pipeline: ObservableObject {
                 translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (settings.polishEnabled && settings.outputLanguage != .same && tone != .verbatim)
             ))
             guard session == mine else { return }
-            if let prompt { report = makeReport(prompt) }
+            if let prompt { report = makeReport(prompt) } else if mode == .command { report.replaced = true }
             show(outcome, of: output)
         }
     }
@@ -333,8 +341,10 @@ final class Pipeline: ObservableObject {
             // The model is off: once is enough.
             if toldModelMissing { r.fallback = .none }
             toldModelMissing = true
+            r.modelProblem = Polisher.whyUnavailable?.text
         }
-        r.isNews = !settings.promptNews.isEmpty
+        // Said once, so it waits for a paste that shows what changed: "git status" or a failure does not.
+        r.isNews = !settings.promptNews.isEmpty && r.note == nil && !r.rows.isEmpty
         return r
     }
 
@@ -406,7 +416,7 @@ final class Pipeline: ObservableObject {
         setIdle()
     }
 
-    private func fail(_ message: String) async {
+    private func fail(_ message: String, seconds: TimeInterval = 3) async {
         Log.warn("fail: \(message)")
         let mine = session
         capture.stop()
@@ -414,7 +424,7 @@ final class Pipeline: ObservableObject {
         transcriber = nil
         await t?.cancel()
         guard session == mine else { return }
-        finish(.error(message), after: 3.0)
+        finish(.error(message), after: seconds)
     }
 
     private func setIdle() {

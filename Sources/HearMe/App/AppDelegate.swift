@@ -337,7 +337,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func revertPrompts() {
         settings.revertPromptNews()
         EventLog.record("prompt-reverted")
-        pipeline.notify(HUDNotice(title: "改回照打了", detail: "已貼上的不會變。想再打開：設定 →「每個 App 的語氣」。", seconds: 5))
+        pipeline.notify(HUDNotice(title: "改回更新前的方式了", detail: "已貼上的不會變。想再打開：設定 →「每個 App 的語氣」。", seconds: 5))
     }
 
     /// No key and no click since the user let go of the dictation key.
@@ -394,7 +394,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
-            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回照打。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
         case .notPasted(_, let noPermission):
             announce("沒貼上。文字在剪貼簿，請按 Command V。"
                 + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))

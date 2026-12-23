@@ -1,0 +1,112 @@
+Building for debugging...
+[Using on-disk description]
+[1 / 15]
+[3 / 14] HearMe
+[10 / 21] HearMe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[10 / 21] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[19 / 26] HearMe
+[19 / 28] HearMe-product
+[22 / 27] HearMeTests-product
+[25 / 30] HearMeTests-product
+[32 / 36] HearMeTests-product
+Build complete! (3.84秒)
+Test Suite 'Selected tests' started at 2026-12-23 15:05:10.247.
+Test Suite 'HearMeTests.xctest' started at 2026-12-23 15:05:10.249.
+Test Suite 'PromptSettingsTests' started at 2026-12-23 15:05:10.249.
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' passed (0.015 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:77: error: -[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.edit)") - 語氣客氣一點
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:77: error: -[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.edit)") - 短一點
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:77: error: -[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.edit)") - 正式一點
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:77: error: -[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText] : XCTAssertEqual failed: ("Optional(HearMe.Explainer.Intent.answer)") is not equal to ("Optional(HearMe.Explainer.Intent.edit)") - 可以幫我翻成英文嗎
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:77: error: -[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText] : XCTAssertEqual failed: ("Optional(HearMe.Explainer.Intent.answer)") is not equal to ("Optional(HearMe.Explainer.Intent.edit)") - 把語氣改得客氣一點然後說明原因
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' failed (0.304 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 這行有沒有 bug
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 這段會不會有問題
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 空陣列的時候會不會壞掉
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - xs 是空的會不會壞
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 這段在幹嘛
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 這是哪種寫法
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 看不懂
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 跟用 for 迴圈差在哪
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 是我的問題還是套件的問題
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("Optional(HearMe.Explainer.Intent.edit)") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 把這段改成 async 會不會壞掉
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 這型有沒有問題
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 幫我看一下
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - 嗯
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - is this safe
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:71: error: -[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(HearMe.Explainer.Intent.answer)") - does this leak
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' failed (0.002 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:40: error: -[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce] : XCTAssertFalse failed - had no rule before the update
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptSettingsTests.swift:41: error: -[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce] : XCTAssertEqual failed: ("verbatim") is not equal to ("general")
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' failed (0.006 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' passed (0.005 seconds).
+Test Suite 'PromptSettingsTests' failed at 2026-12-23 15:05:10.592.
+	 Executed 9 tests, with 22 failures (0 unexpected) in 0.342 (0.343) seconds
+Test Suite 'PromptTextTests' started at 2026-12-23 15:05:10.592.
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:112: error: -[HearMeTests.PromptTextTests testABugReportIsNotACorrection] : XCTAssertNil failed: "(before: "列表現在顯示三筆", after: "應該是五筆")"
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' failed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1070/Tests/HearMeTests/PromptTextTests.swift:107: error: -[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt] : XCTAssertEqual failed: ("["你先找原因再修資料庫的欄位不要改。"]") is not equal to ("["你先找原因再修", "資料庫的欄位不要改。"]")
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' failed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' started.
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLayout]' started.
+Test Case '-[HearMeTests.PromptTextTests testLayout]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' started.
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' started.
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' started.
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' started.
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' started.
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' started.
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' passed (0.001 seconds).
+Test Suite 'PromptTextTests' failed at 2026-12-23 15:05:10.602.
+	 Executed 12 tests, with 2 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'HearMeTests.xctest' failed at 2026-12-23 15:05:10.602.
+	 Executed 21 tests, with 24 failures (0 unexpected) in 0.351 (0.353) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 15:05:10.602.
+	 Executed 21 tests, with 24 failures (0 unexpected) in 0.351 (0.355) seconds
+Note: Some test targets reported failures:
+  - HearMeTests (XCTest)

@@ -203,7 +203,7 @@ enum CLI {
                     await polishAndPrint(raw: applyCorrections(raw))
                 } else if let selected = value("--command", in: args), let say = value("--say", in: args) {
                     let t = Date()
-                    let intent = await Explainer.decide(say)
+                    let intent = Explainer.intent(of: say)
                     print("intent: \(intent)")
                     let out = intent == .answer ? try await Explainer.answer(selected: selected, question: say) : try await Polisher.applyCommand(selected: selected, instruction: say, speechLocale: locale)
                     print("result (\(String(format: "%.2f", Date().timeIntervalSince(t)))s):")

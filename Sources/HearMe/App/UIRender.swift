@@ -49,6 +49,7 @@ enum UIRender {
         for (name, phase) in [("answer-loading", .loading), ("answer-done", .answered(answer)), ("answer-long", .answered(Array(repeating: answer, count: 8).joined(separator: "\n"))),
                               ("answer-failed", .failed(.noAnswer)), ("answer-toolong", .failed(.tooLong)), ("answer-unavailable", .failed(.unavailable))] as [(String, AnswerPanelController.Phase)] {
             let a = AnswerPanelController()
+            a.whyUnavailable = { ("Apple Intelligence 沒有打開。", true) }
             a.preview("這個錯誤是什麼意思", phase)
             written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }

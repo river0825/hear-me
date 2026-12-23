@@ -1,0 +1,66 @@
+# 2026-12-23 五個案例重跑（v0.4.0，參數同 2026-10-23）
+transcript (zh_TW, 0.77s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+polished (on-device model, 1.14s, tone=general, lang=same):
+我明天下午四點要跟客戶開會，你幫我記一下。
+transcript (zh_TW, 0.33s):
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 realeasenotes。
+after rules:
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 release notes。
+polished (on-device model, 1.12s, tone=casual, lang=same):
+這次發版要做三件事：
+1. 更新登入頁
+2. 修掉閃退的問題
+3. 寫 release notes
+transcript (zh_TW, 0.34s):
+請幫我把 Irannote的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+after rules:
+請幫我把 IronNote 的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+polished (on-device model, 1.14s, tone=formal, lang=same):
+請協助將 IronNote 的訓練紀錄繪出，並傳至拆招 的測試伺服器。
+transcript (en_US, 0.50s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+polished (on-device model, 0.95s, tone=formal, lang=same):
+I think we should ship the login page first and then fix the crash.
+raw:
+欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛
+polished (on-device model, 1.39s, tone=general, lang=english):
+We should maybe first fix the homepage, then handle the payment. Because the user sees the homepage first.
+intent: edit
+result (0.86s):
+Our latest update has restructured the login process for improved speed, and also fixed several crashes.
+intent: edit
+result (0.68s):
+這次更新重做登入流程，速度快很多，也修了幾個閃退。
+== 長文改字
+intent: edit
+error: tooLong
+== p-short
+transcript (zh_TW, 0.25s):
+幫我把登入夜的標題改成歡迎迴來。
+after rules:
+幫我把登入夜的標題改成歡迎回來。
+prompt (on-device model, 0.85s, lang=same, untranslated=0):
+幫我把登入夜的標題改成歡迎回來。
+== p-medium
+transcript (zh_TW, 0.37s):
+登入頁送出以後畫麵會卡住 ，我想要送出的時候按鈕先停用失敗的時候要顯示錯誤訊息 ，不要動到後端的 AKI。改完跑一下測試
+after rules:
+登入頁送出以後畫面會卡住 ，我想要送出的時候按鈕先停用失敗的時候要顯示錯誤訊息 ，不要動到後端的 AKI。改完跑一下測試
+prompt (on-device model, 1.22s, lang=same, untranslated=0):
+目標：我想要送出的時候按鈕先停用，失敗的時候要顯示錯誤訊息。
+背景：登入頁送出以後畫面會卡住。
+限制：不要動到後端的 AKI。
+驗收：改完跑一下測試。
+== p-long
+transcript (zh_TW, 0.70s):
+那個我現在在做訂單的 Dashboard，目前圖錶是每次打開頁麵都重新抓資料 ，所以很慢 ，我想要加一個 cash5分鐘內。不要重覆抓不對改成 10分鐘好了還有訂單服務裏麵抓訂單的還是不要改名字因為別的地方也在用不要加新的套件最後要確認切換日期的時候圖錶還是會更新 ，然後跑一下 MPMRoundbild。
+after rules:
+那個我現在在做訂單的 Dashboard，目前圖表是每次打開頁面都重新抓資料 ，所以很慢 ，我想要加一個 cash5 分鐘內。不要重複抓不對改成 10 分鐘好了還有訂單服務裡面抓訂單的還是不要改名字因為別的地方也在用不要加新的套件最後要確認切換日期的時候圖表還是會更新 ，然後跑一下 MPMRoundbild。
+prompt (on-device model, 3.48s, lang=same, untranslated=0):
+目標：我想要加一個 cash5 分鐘內。
+背景：我現在在做訂單的 Dashboard，目前圖表是每次打開頁面都重新抓資料，所以很慢。
+限制：不要重複抓不對，改成 10 分鐘好了。還有訂單服務裡面抓訂單的還是不要改名字，因為別的地方也在用。不要加新的套件。
+驗收：最後要確認切換日期的時候圖表還是會更新。跑一下 MPMRoundbild。

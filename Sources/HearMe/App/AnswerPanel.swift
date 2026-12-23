@@ -16,6 +16,9 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
     /// Replaced by the UI test, which must not depend on what the model says.
     var answer: (Question) async throws -> String = { try await Explainer.answer(selected: $0.selected, question: $0.text) }
 
+    /// Replaced for the evidence pictures; the model is there on this Mac.
+    var whyUnavailable: () -> (text: String, canOpenSettings: Bool)? = { Polisher.whyUnavailable }
+
     private let closeButton = FocusButton(title: "", target: nil, action: nil)
     private let asked = NSTextField(wrappingLabelWithString: "")
     private let spinner = NSProgressIndicator()
@@ -106,8 +109,10 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             status.stringValue = "選取的文字太長\n只選出錯的那幾行，再問一次。"
             actionButton.isHidden = true
         case .failed(.unavailable):
-            status.stringValue = "這台 Mac 現在不能回答\n請到「系統設定 → Apple Intelligence 與 Siri」打開 Apple Intelligence。"
-            actionButton.isHidden = true
+            let why = whyUnavailable() ?? ("Apple Intelligence 現在不能用。", true)
+            status.stringValue = "這台 Mac 現在不能回答\n\(why.text)" + (why.canOpenSettings ? "到「系統設定 → Apple Intelligence 與 Siri」打開它，再問一次。" : "")
+            actionButton.title = "打開系統設定"
+            actionButton.isHidden = !why.canOpenSettings
         }
         let message = NSMutableAttributedString(string: status.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor])
         let heading = (status.stringValue as NSString).range(of: "\n").location
@@ -137,6 +142,9 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
                 MainActor.assumeIsolated { self?.actionButton.title = "複製回答" }
             }
         case .failed(.noAnswer): set(.loading); ask()
+        case .failed(.unavailable):
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!)
+            close()
         default: break
         }
     }
@@ -176,6 +184,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "關閉")
         closeButton.isBordered = false
+        closeButton.contentTintColor = .labelColor
         closeButton.toolTip = "關閉"
         closeButton.setAccessibilityLabel("關閉")
         closeButton.target = self

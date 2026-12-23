@@ -1,0 +1,32 @@
+=== 呃那個我在想啊搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響 --tone aiPrompt --one-line
+prompt (on-device model, 3.63s, lang=same, untranslated=0):
+目標：搜尋框打字的時候每按一個鍵就打一次 API，這樣後端會被打爆，所以我想說是不是等使用者停下來零點三秒再送，然後那個舊的請求要取消掉。 | 限制：不能讓舊的結果蓋掉新的。 | 驗收：最後開兩個分頁試一下確認不會互相影響。
+=== 呃那個我在想啊搜尋框打字的時候每按一個鍵就打一次 API 這樣後端會被打爆所以我想說是不是等使用者停下來零點三秒再送然後那個舊的請求要取消掉不能讓舊的結果蓋掉新的最後開兩個分頁試一下確認不會互相影響 --tone general
+polished (on-device model, 1.92s, tone=general, lang=same):
+我在想搜尋框打字的時候每按一個鍵就打一次 API，這樣後端會被打爆，所以我想等使用者停下來零點三秒再送，然後取消舊的請求，不能讓舊的結果蓋掉新的，最後開兩個分頁試一下確認不會互相影響。
+=== 首頁的輪播圖在 iPad 上會被切掉一半我猜是高度寫死了你看一下 banner 那個元件把高度改成跟著比例走手機版現在是好的不要弄壞然後圖片的檔名不要動改好之後用 iPad 的寬度截一張圖給我看 --tone aiPrompt --one-line
+prompt (on-device model, 3.19s, lang=same, untranslated=0):
+目標：首頁的輪播圖在 iPad 上會被切掉一半。你看一下 banner 那個元件把高度改成跟著比例走手機版現在是好的，不要弄壞。 | 背景：我猜是高度寫死了。 | 限制：圖片的檔名不要動。 | 驗收：改好之後用 iPad 的寬度截一張圖給我看。
+=== 首頁的輪播圖在 iPad 上會被切掉一半我猜是高度寫死了你看一下 banner 那個元件把高度改成跟著比例走手機版現在是好的不要弄壞然後圖片的檔名不要動改好之後用 iPad 的寬度截一張圖給我看 --tone general
+polished (on-device model, 1.78s, tone=general, lang=same):
+首頁的輪播圖在 iPad 上會被切掉一半，我猜是高度寫死了。你看一下 banner 那個元件把高度改成跟著比例走手機版現在是好的，不要弄壞。然後圖片的檔名不要動，改好之後用 iPad 的寬度截一張圖給我看。
+=== 首頁的輪波圖在 Ivant 上會被切掉一半我猜是高度寫死了把高度改成跟著比例走手機版不要弄壞改好之後結一。張圖給我看 --tone aiPrompt --one-line
+prompt (on-device model, 1.92s, lang=same, untranslated=0):
+目標：首頁的輪波圖在 Ivant 上會被切掉一半。把高度改成跟著比例走手機版，不要弄壞。改好之後結一。 | 背景：我猜是高度寫死了。 | 驗收：張圖給我看。
+=== 首頁的輪波圖在 Ivant 上會被切掉一半我猜是高度寫死了把高度改成跟著比例走手機版不要弄壞改好之後結一。張圖給我看 --tone general
+polished (on-device model, 1.53s, tone=general, lang=same):
+首頁的輪波圖在 Ivant 上會被切掉一半，我猜是高度寫死了，把高度改成跟著比例走手機版，不要弄壞，改好之後結一張圖給我看。
+=== 第一把首頁的按鈕改成藍色第二把字放大第三把 footer 的連結拿掉 --tone aiPrompt --one-line
+prompt (on-device model, 0.99s, lang=same, untranslated=0):
+第一把首頁的按鈕改成藍色。第二把字放大。第三把 footer 的連結拿掉。
+=== 第一把首頁的按鈕改成藍色第二把字放大第三把 footer 的連結拿掉 --tone general
+polished (on-device model, 1.10s, tone=general, lang=same):
+把首頁的按鈕改成藍色  
+把字放大  
+把 footer 的連結拿掉
+=== 通知信寄出去之後標題會變成問號你先找原因再修資料庫的欄位不要改 --tone aiPrompt --one-line
+prompt (on-device model, 1.50s, lang=same, untranslated=0):
+目標：通知信寄出去之後標題會變成問號。你先找原因再修。 | 限制：資料庫的欄位不要改。
+=== 通知信寄出去之後標題會變成問號你先找原因再修資料庫的欄位不要改 --tone general
+polished (on-device model, 1.13s, tone=general, lang=same):
+通知信寄出去後標題會變成問號，你先找原因再修資料庫的欄位，不要改。

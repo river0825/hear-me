@@ -101,4 +101,82 @@ final class PromptTextTests: XCTestCase {
         }
         XCTAssertFalse(PromptText.isShortCommand("看 git status"))
     }
+
+    /// Design review 1: "third, remove the link" ended up under 限制, and one request was read as another.
+    func testARequestCutAwayFromTheRestrictionAfterIt() {
+        XCTAssertEqual(PromptText.clauses("你先找原因再修資料庫的欄位不要改。"), ["你先找原因再修", "資料庫的欄位不要改。"])
+        XCTAssertEqual(PromptText.clauses("先找原因再修登入頁。").count, 1)
+    }
+
+    func testWhatMustNotChangeIsNotGluedToTheWork() {
+        XCTAssertEqual(PromptText.clauses("補一個測試確認中文標題寄得出去資料庫的欄位不要改。"), ["補一個測試確認中文標題寄得出去", "資料庫的欄位不要改。"])
+        XCTAssertEqual(PromptText.clauses("不要弄壞改好之後截圖。"), ["不要弄壞", "改好之後截圖。"])
+        for whole in ["圖片的檔名不要動。", "登入頁面的按鈕顏色不要改。", "不要動桌機的版面。", "不要改資料庫的欄位。"] {
+            XCTAssertEqual(PromptText.clauses(whole), [whole])
+        }
+    }
+
+    func testABugReportIsNotACorrection() {
+        XCTAssertNil(PromptText.correction(in: "列表現在顯示三筆不對應該是五筆"))
+    }
+
+    func testAStretchThatWasNotCutIsNoticed() {
+        XCTAssertTrue(PromptText.isRunOn("登入頁在手機上會跑版按鈕被切掉我想要改成一欄不要動桌機版改完用手機寬度看一下有沒有問題"))
+        XCTAssertFalse(PromptText.isRunOn("登入頁在手機上會跑版，按鈕被切掉，我想要改成一欄，不要動桌機版。"))
+        XCTAssertFalse(PromptText.isRunOn("Please look at the login page and tell me why the button is cut off on small phones."))
+    }
+
+    func testCleanupThatLosesSomethingIsRefused() {
+        let raw = "首頁很慢不要改 orderService.ts 也不要加套件"
+        XCTAssertTrue(PromptText.acceptsCleanup("首頁很慢，不要改 orderService.ts，也不要加套件。", of: raw))
+        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，不要改 orderService.ts，加套件。", of: raw))
+        XCTAssertFalse(PromptText.acceptsCleanup("首頁很慢，不要改服務，也不要加套件。", of: raw))
+        XCTAssertFalse(PromptText.acceptsCleanup("", of: raw))
+    }
+
+    func testAStretchThatCouldNotBeCutNeverClaimsToBeTidied() async {
+        let raw = "登入頁在手機上會跑版按鈕被切掉我想要改成一欄不要動桌機版改完用手機寬度看一下有沒有問題"
+        // No time for the model: nothing is cut.
+        let said = await PromptBuilder.build(raw, english: false, seconds: 0)
+        XCTAssertFalse(said.usedModel)
+        XCTAssertEqual(letters(said.text(oneLine: true)), letters(raw))
+        let tidy = "登入頁在手機上會跑版，按鈕被切掉。我想要改成一欄，不要動桌機版，改完用手機寬度看一下有沒有問題。"
+        let cleaned = await PromptBuilder.build(raw, english: false, seconds: 0) { _ in tidy }
+        XCTAssertEqual(cleaned.text(oneLine: true), tidy)
+        XCTAssertTrue(cleaned.usedModel)
+        let lost = await PromptBuilder.build(raw, english: false, seconds: 0) { _ in "登入頁改成一欄。" }
+        XCTAssertFalse(lost.usedModel)
+        XCTAssertEqual(letters(lost.text(oneLine: true)), letters(raw))
+    }
+
+    func testCorrectionsWithoutTheModel() {
+        for (said, want) in [
+            ("重試次數設成三次不對五次好了超過就顯示錯誤", "重試次數設成五次，超過就顯示錯誤"),
+            ("逾時改成三十秒，不對，改成二十秒。", "逾時改成二十秒。"),
+            ("按鈕改成紅色不對藍色", "按鈕改成藍色"),
+            ("先做登入頁說錯了先做註冊頁", "先做註冊頁"),
+        ] { XCTAssertEqual(PromptText.applyCorrections(said), want) }
+        for kept in ["列表顯示三筆不對應該是五筆", "點三次數字不對五次才正常", "這個寫法不對先看一下", "三個檔案不對五筆資料也錯", "改成紅色之後畫面不對"] {
+            XCTAssertEqual(PromptText.applyCorrections(kept), kept)
+        }
+    }
+
+    func testARestrictionWithNoObjectStaysWithItsSentence() {
+        XCTAssertEqual(PromptText.joinBareRestrictions(["訂單的計算。", "不要動。", "跑測試。"]), ["訂單的計算，不要動。", "跑測試。"])
+        XCTAssertEqual(PromptText.joinBareRestrictions(["改標題。", "不要動資料庫。"]), ["改標題。", "不要動資料庫。"])
+    }
+
+    func testNumberedItemsStayTogetherAndGuessesNeedTheWords() {
+        XCTAssertEqual(PromptText.sections(of: ["第一，標題放大。", "第二，按鈕靠右。", "第三，拿掉輪播圖。"], guessed: [.context, .goal, .constraint]), [.goal, .goal, .goal])
+        XCTAssertEqual(PromptText.sections(of: ["記得更新文件。", "欄位名稱維持原樣。"], guessed: [.constraint, .constraint]).first, .goal)
+        XCTAssertEqual(PromptText.sections(of: ["你看一下 banner 那個元件把高度改成跟著比例走，不要弄壞。", "所以我想說是不是等使用者停下來再送。", "這樣後端會被打爆。"], guessed: [.constraint, .context, .context]), [.goal, .goal, .context])
+        XCTAssertEqual(PromptText.sections(of: ["所以我想說是不是等使用者停下來再送。", "最後開兩個分頁試一下。"], guessed: nil), [.goal, .verify])
+    }
+
+    func testTheHUDSaysWhatHappened() {
+        var r = PasteReport()
+        r.replaced = true
+        XCTAssertEqual(r.title, "已換掉選取的文字")
+        XCTAssertEqual(r.note, "按 ⌘Z 可以復原。")
+    }
 }

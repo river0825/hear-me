@@ -346,8 +346,8 @@ enum UITest {
         await wait(0.3)
         shot(hud.panel, "20-prompt-news")
         await click(hud.panel, NSPoint(x: 380 - 16 - 32, y: hud.panel.frame.height - 12 - 14))
-        check("改回照打 switches every app back", await until { settings.tone(forBundleId: "com.apple.Terminal") == .verbatim } && settings.tone(forBundleId: "dev.herdr.app") == .verbatim)
-        if case .notice(let n) = pipeline.state { check("says so: \(n.title)", n.title == "改回照打了") } else { check("says so", false) }
+        check("改回原來的方式 puts every app back", await until { settings.tone(forBundleId: "com.apple.Terminal") == .verbatim } && settings.tone(forBundleId: "dev.herdr.app") == settings.defaultTone)
+        if case .notice(let n) = pipeline.state { check("says so: \(n.title)", n.title == "改回更新前的方式了") } else { check("says so", false) }
         await wait(0.3)
         shot(hud.panel, "21-prompt-reverted")
         check("the note is not shown again", !pipeline.makeReport(draft).isNews)
