@@ -1,0 +1,25 @@
+##### change requests, expected: edit
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大家記得更新。] <- 改短一點
+intent: edit
+result (0.97s):
+下週推出新版，登入更快，也解決幾個閃退問題，請記得更新。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大家記得更新。] <- 可以幫我改得更客氣嗎
+intent: edit
+result (0.97s):
+下週將推出新版本，登入速度將更快速，並解決幾個閃退問題，誠摯邀請大家更新。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大家記得更新。] <- 翻成英文
+intent: edit
+result (1.10s):
+We will launch the new version next week, login will be faster, and several crash issues will be fixed, please remember to update.
+=== [const total = items.reduce((a, b) => a + b.price, 0)] <- 把 total 改名叫 sum
+intent: edit
+result (1.41s):
+const sum = items.reduce((a, b) => a + b.price, 0)
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大家記得更新。] <- 把最後一句刪掉
+intent: edit
+result (0.98s):
+我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題。
+=== [我們下週會推出新版本，登入會變快，也修掉幾個閃退的問題，請大家記得更新。] <- 語氣正式一點
+intent: edit
+result (16.28s):
+下週將推出新版本，登入速度將大幅提升，並修正數個閃退問題，請各位務必更新。

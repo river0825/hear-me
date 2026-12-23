@@ -1,0 +1,16 @@
+=== 把逾時改成三十秒不對改成二十秒 
+prompt (on-device model, 1.27s, lang=same, untranslated=0):
+把逾時改成二十秒。
+=== 先做登入頁說錯了先做註冊頁然後跑一下測試 
+prompt (on-device model, 0.65s, lang=same, untranslated=0):
+先做註冊頁然後跑一下測試。
+=== 把 retry 次數改成三次不對五次好了然後逾時維持十秒不要動 
+prompt (on-device model, 1.07s, lang=same, untranslated=0):
+把 retry 次數改成五次，然後逾時維持十秒不要動。
+=== 訂單列表在手機上會跑版我想要改成一欄不要動桌機的版面改完跑一下 npm run lint --lang english
+prompt (on-device model, 4.04s, lang=english, untranslated=0):
+Goal: The order list will break the layout on the mobile phone. I want to change to a single column. | Constraints: Do not move the desktop layout. | Verify: Run npm run lint after making changes.
+=== edit with a reason
+intent: edit
+result (0.86s):
+明天的會議改到三點，希望能準時出席，以確保大家有充足時間討論。
