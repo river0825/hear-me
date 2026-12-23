@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancellables = Set<AnyCancellable>()
     let fixHotkey = FixHotkey()
     private(set) var fixPanel: FixPanelController!
+    let answerPanel = AnswerPanelController()
     private var endedBadly = false
     private var availableUpdate: ReleaseInfo?
     private var updateStatus: String?   // non-nil while an install is running
@@ -38,7 +39,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pipeline = Pipeline(settings: settings)
         hud = HUDPanel(pipeline: pipeline, settings: settings,
                        onFix: { [weak self] in self?.fixLast() },
-                       onOpenPermission: { [weak self] in self?.openPermission() })
+                       onOpenPermission: { [weak self] in self?.openPermission() },
+                       onRevert: { [weak self] in self?.revertPrompts() })
+        pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
         fixPanel = FixPanelController(store: .shared)
         fixPanel.onDone = { [weak self] in self?.fixed($0, $1) }
@@ -147,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(polish)
 
         let toneMenu = NSMenu()
-        for tone in Tone.allCases {
+        for tone in Tone.forEveryApp {
             let item = NSMenuItem(title: tone.label, action: #selector(pickTone(_:)), keyEquivalent: "")
             item.representedObject = tone.rawValue
             item.state = settings.defaultTone == tone ? .on : .off
@@ -303,6 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         fixPanel.close()
+        answerPanel.close()     // ⌘C and ⌘V would land in it
         if !pipeline.start(mode: mode) {
             ptt.reset()     // otherwise the next press counts as "stop"
         }
@@ -330,6 +334,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Permissions.openAccessibilitySettings()
     }
 
+    private func revertPrompts() {
+        settings.revertPromptNews()
+        EventLog.record("prompt-reverted")
+        pipeline.notify(HUDNotice(title: "改回照打了", detail: "已貼上的不會變。想再打開：設定 →「每個 App 的語氣」。", seconds: 5))
+    }
+
+    /// No key and no click since the user let go of the dictation key.
+    private static func isIdle(since date: Date) -> Bool {
+        let gone = Date().timeIntervalSince(date)
+        return [CGEventType.keyDown, .leftMouseDown, .rightMouseDown].allSatisfy {
+            CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) > gone
+        }
+    }
+
     // MARK: 改上一句
 
     @objc private func fixLast() {
@@ -339,12 +357,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         EventLog.record("fix-open")
+        answerPanel.close()
         let onlyOnClipboard = pipeline.unpastedText == last.output
         pipeline.dismissResult()
         // Fixed and copied before: go on from there, or the first fix would be lost.
-        if let copy = pipeline.fixedCopy { fixPanel.open(copy, origin: .copied) }
+        if let copy = pipeline.fixedCopy { fixPanel.open(copy, origin: .copied, translated: last.translated ?? false) }
         // Remembered but not copied: the fix must not come undone when the whole sentence is copied next time.
-        else { fixPanel.open(CorrectionStore.shared.apply(last.output).0, origin: onlyOnClipboard ? .unpasted : .pasted) }
+        else { fixPanel.open(CorrectionStore.shared.apply(last.output).0, origin: onlyOnClipboard ? .unpasted : .pasted, translated: last.translated ?? false) }
     }
 
     private func fixed(_ result: FixPanelController.Result, _ sentence: String) {
@@ -375,7 +394,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
-            announce("已貼上。" + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回照打。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
         case .notPasted(_, let noPermission):
             announce("沒貼上。文字在剪貼簿，請按 Command V。"
                 + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))

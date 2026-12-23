@@ -37,6 +37,24 @@ struct PasteReport: Equatable {
     /// The first prompt after the update: say what changed and offer the way back.
     var isNews = false
 
+    var title: String {
+        switch fallback {
+        case .notPolished: return "已貼上，沒有整理"
+        case .notTranslated: return "已貼上，沒有翻成英文"
+        case .none: return !untranslated.isEmpty ? "已貼上，有 \(untranslated.count) 句沒翻成英文" : translated ? "已貼上（英文）" : "已貼上"
+        }
+    }
+
+    /// Replaces the pasted text on the HUD when something went wrong with it.
+    var note: String? {
+        if let s = untranslated.first { return "保留原文：「\(s)」" }
+        switch fallback {
+        case .notPolished: return "這次沒整理好，貼的是你說的原話。"
+        case .notTranslated: return "這次沒翻好，貼的是中文。"
+        case .none: return nil
+        }
+    }
+
     init() {}
     init(_ d: PromptDraft) {
         rows = d.isSectioned ? d.rows : []
@@ -49,7 +67,7 @@ struct PasteReport: Equatable {
 }
 
 /// A question about the selection, for the answer window.
-struct Question: Equatable { var selected: String; var text: String; var app: String? }
+struct Question: Equatable { var selected: String; var text: String; var app: String?; var asked = Date() }
 
 enum DictationMode: String { case dictate, command }
 
@@ -182,6 +200,7 @@ final class Pipeline: ObservableObject {
             return
         }
         let mine = session
+        let stoppedAt = Date()
         Log.info("stop")
         capture.stop()
         let audioSeconds = startedAt.map { Date().timeIntervalSince($0) } ?? 0
@@ -232,7 +251,7 @@ final class Pipeline: ObservableObject {
                     guard session == mine else { return }
                     EventLog.record("question", chars: selected.count, app: bundleId)
                     setIdle()
-                    onQuestion?(Question(selected: selected, text: raw, app: bundleId))
+                    onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt))
                     return
                 }
                 guard session == mine else { return }

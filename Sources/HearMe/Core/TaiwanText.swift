@@ -108,13 +108,13 @@ enum TaiwanText {
 
     /// Only characters that exist in simplified writing alone are converted, so 里, 后 or 只 in good text stay.
     static func fromSimplified(_ text: String) -> String {
-        var s = String(text.map { c -> Character in
-            guard !c.isASCII else { return c }
-            let one = String(c)
-            guard let hant = one.applyingTransform(StringTransform("Hans-Hant"), reverse: false), hant != one, hant.count == 1,
-                  one.applyingTransform(StringTransform("Hant-Hans"), reverse: false) == one, !"里后只面干台松谷斗才卷系制准冲划回当向须朱辟采借叶吁据".contains(c) else { return c }
-            return hant.first!
-        })
+        let ambiguous = "里后只面干台松谷斗才卷系制准冲划回当向须朱辟采借叶吁"
+        let original = Array(text)
+        guard let hant = text.applyingTransform(StringTransform("Hans-Hant"), reverse: false).map(Array.init),
+              let hans = text.applyingTransform(StringTransform("Hant-Hans"), reverse: false).map(Array.init),
+              hant.count == original.count, hans.count == original.count else { return repair(text) }
+        var s = String(original.indices.map { hans[$0] == original[$0] && !ambiguous.contains(original[$0]) ? hant[$0] : original[$0] })
+        s = s.replacingOccurrences(of: "拮據", with: "拮据")
         for (a, b) in programmingTerms { s = s.replacingOccurrences(of: a, with: b) }
         return repair(s)
     }

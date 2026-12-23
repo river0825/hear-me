@@ -217,6 +217,12 @@ final class Settings: ObservableObject {
 
     func promptNewsSeen() { if !promptNews.isEmpty { promptNews = [] } }
 
+    /// UI test only (it runs in a temporary home): the state right after the update.
+    func pretendUpdatedForTest() {
+        appTones = Settings.defaultAppTones
+        promptNews = appTones.filter { $0.tone == .aiPrompt }.map(\.bundleId)
+    }
+
     /// 改回照打: every app the update switched, unless the user has picked something else since.
     func revertPromptNews() {
         appTones = appTones.map { rule in

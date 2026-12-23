@@ -245,14 +245,21 @@ enum FixPlan: Equatable {
         var forget: Correction?
     }
     case unchanged, empty, tooLong, onlyInsertDelete, onlyPunctuation, tooMany
+    /// Only the prompt titles changed, or the sentence is a translation: neither is a misheard word.
+    case onlyTitles, translation
     case tooShort(String)
     case contextual(TextDiff.Swap)
     case items([Item])
 
     static let maxItems = 5
 
-    static func make(old: String, new: String, known: [Correction]) -> FixPlan {
+    static func make(old: String, new: String, known: [Correction], translated: Bool = false) -> FixPlan {
         if new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
+        if translated, old != new { return .translation }
+        // Moving a sentence from 背景 to 限制 must not teach "背景 → 限制".
+        let edited = old != new
+        let old = PromptText.withoutTitles(old), new = PromptText.withoutTitles(new)
+        if edited, old == new { return .onlyTitles }
         switch TextDiff.compare(old: old, new: new) {
         case .same: return .unchanged
         case .tooLong: return .tooLong
@@ -279,6 +286,8 @@ enum FixPlan: Equatable {
         case .tooLong: return "這句太長，不會記住，仍可複製整句。"
         case .onlyInsertDelete: return "只加字或刪字不會記住，仍可複製整句。"
         case .onlyPunctuation: return "只改標點不會記住，仍可複製整句。"
+        case .onlyTitles: return "只改標題不會記住，仍可複製整句。"
+        case .translation: return "這是翻譯，改了不會記住，仍可複製整句。"
         case .tooMany: return "改動太多，不會記住，仍可複製整句。"
         case .tooShort(let w): return "「\(w)」太短，記了會誤改別的地方，所以不會記。"
         case .contextual(let s): return "「\(s.from)」和「\(s.to)」記了會誤改別的句子，所以不會記，仍可複製整句。"

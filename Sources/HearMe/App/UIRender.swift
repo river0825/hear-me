@@ -11,6 +11,7 @@ enum UIRender {
         let pipeline = Pipeline(settings: settings)
         let samples: [(String, PipelineState, String, String)] = [
             ("hud-listening", .listening(mode: .dictate), "這次發版要做三件事第一更新登入頁第二", "修掉那個"),
+            ("hud-command-empty", .listening(mode: .command), "", ""),
             ("hud-command", .listening(mode: .command), "幫我翻成英文", ""),
             ("hud-polishing", .polishing, "這次發版要做三件事第一更新登入頁第二修掉那個那個閃退的問題第三寫 release notes", ""),
             ("hud-done", .done("這次發版要做三件事：\n1. 更新登入頁\n2. 修掉閃退的問題\n3. 寫 release notes"), "", ""),
@@ -26,7 +27,32 @@ enum UIRender {
             let view = NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings))
             written.append(try snapshot(view, to: dir.appendingPathComponent("\(name).png")))
         }
-        let settingsView = NSHostingView(rootView: SettingsView(settings: settings))
+        let long = PromptDraft(lines: [
+            PromptLine(text: "我想要加一個 cache，十分鐘內不要重複抓。", section: .goal),
+            PromptLine(text: "我現在在做訂單的 dashboard，目前圖表是每次打開頁面都重新抓資料，所以很慢。", section: .context),
+            PromptLine(text: "orderService.ts 裡面的 fetchOrders 函式不要改名字，因為別的地方也在用。", section: .constraint),
+            PromptLine(text: "跑一下 npm run build。", section: .verify),
+        ])
+        var english = PromptDraft(lines: [PromptLine(text: "Add a cache.", section: .goal), PromptLine(text: "Run npm test.", section: .verify)], english: true, englishTitles: true)
+        var reports: [(String, PasteReport, String)] = [("hud-prompt", PasteReport(long), long.text(oneLine: true)), ("hud-prompt-english", PasteReport(english), english.text(oneLine: true))]
+        var news = PasteReport(long); news.isNews = true
+        reports.append(("hud-prompt-news", news, long.text(oneLine: true)))
+        english.lines[1] = PromptLine(text: "跑一下 npm test。", section: .verify, untranslated: true)
+        reports.append(("hud-prompt-partly-english", PasteReport(english), english.text(oneLine: true)))
+        var plain = long; plain.usedModel = false
+        reports.append(("hud-prompt-notpolished", PasteReport(plain), plain.text(oneLine: true)))
+        for (name, report, text) in reports {
+            pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report)
+            written.append(try snapshot(NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings)), to: dir.appendingPathComponent("\(name).png")))
+        }
+        let answer = "這個錯誤表示程式對 undefined 呼叫了 map。最可能的原因是 OrderList.tsx 第 24 行的資料還沒載入就先畫出來。先檢查那一行用的變數有沒有初始值。"
+        for (name, phase) in [("answer-loading", .loading), ("answer-done", .answered(answer)), ("answer-long", .answered(Array(repeating: answer, count: 8).joined(separator: "\n"))),
+                              ("answer-failed", .failed(.noAnswer)), ("answer-toolong", .failed(.tooLong)), ("answer-unavailable", .failed(.unavailable))] as [(String, AnswerPanelController.Phase)] {
+            let a = AnswerPanelController()
+            a.preview("這個錯誤是什麼意思", phase)
+            written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
+        }
+        let settingsView = NSHostingView(rootView: SettingsView(settings: settings, height: 1700))
         written.append(try snapshot(settingsView, to: dir.appendingPathComponent("settings.png")))
         let store = CorrectionStore(url: dir.appendingPathComponent("demo-corrections.json"))
         store.learn(wrong: "登入業", right: "登入頁")
@@ -46,6 +72,11 @@ enum UIRender {
             fix.refresh()
             written.append(try snapshot(fix.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
+        let sections = FixPanelController(store: empty)
+        sections.load(long.text(oneLine: false))
+        sections.textView.string = long.text(oneLine: false).replacingOccurrences(of: "限制：", with: "背景：")
+        sections.refresh()
+        written.append(try snapshot(sections.panel.contentView!, to: dir.appendingPathComponent("fix-prompt.png")))
         try? FileManager.default.removeItem(at: dir.appendingPathComponent("demo-corrections.json"))
         return written
     }

@@ -1,0 +1,289 @@
+import AppKit
+
+/// The answer to a question about selected text. Nothing is pasted and the user's app stays in front.
+@MainActor
+final class AnswerPanelController: NSObject, NSWindowDelegate {
+    enum Phase: Equatable { case loading, answered(String), failed(Explainer.Failure) }
+
+    let panel = AnswerPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 200),
+                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+    let textView = AnswerTextView()
+    let actionButton = FocusButton(title: "複製回答", target: nil, action: nil)
+    let escLabel = NSTextField(labelWithString: "Esc 關閉")
+    let status = NSTextField(wrappingLabelWithString: "")
+    let caution = NSTextField(wrappingLabelWithString: "這台電腦上的小模型回答的，可能有錯。改之前先確認。")
+    private(set) var phase: Phase = .loading
+    /// Replaced by the UI test, which must not depend on what the model says.
+    var answer: (Question) async throws -> String = { try await Explainer.answer(selected: $0.selected, question: $0.text) }
+
+    private let closeButton = FocusButton(title: "", target: nil, action: nil)
+    private let asked = NSTextField(wrappingLabelWithString: "")
+    private let spinner = NSProgressIndicator()
+    private let scroll = NSScrollView()
+    private var textHeight: NSLayoutConstraint!
+    private var question: Question?
+    private var task: Task<Void, Never>?
+    private var copied: Timer?
+
+    override init() {
+        super.init()
+        build()
+    }
+
+    var isOpen: Bool { panel.isVisible }
+
+    /// `takeKeyboard`: only when the user has not gone on typing. It is decided here once; when the answer
+    /// arrives the user may be typing again.
+    func open(_ q: Question, takeKeyboard: Bool) {
+        question = q
+        asked.stringValue = "你問：\(q.text)"
+        set(.loading)
+        if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
+        if takeKeyboard {
+            panel.makeKeyAndOrderFront(nil)
+            panel.makeFirstResponder(textView)
+        } else { panel.orderFrontRegardless() }
+        escLabel.isHidden = !panel.isKeyWindow
+        ask()
+    }
+
+    /// Evidence hook: a state without a question or a model.
+    func preview(_ text: String, _ phase: Phase) {
+        asked.stringValue = "你問：\(text)"
+        set(phase)
+    }
+
+    func close() {
+        task?.cancel()
+        task = nil
+        question = nil
+        copied?.invalidate()
+        panel.orderOut(nil)
+    }
+
+    private func ask() {
+        guard let q = question else { return }
+        task?.cancel()
+        announce("正在想答案")
+        task = Task { [weak self, answer] in
+            let started = Date()
+            var next: Phase
+            do { next = .answered(try await answer(q)) }
+            catch let e as Explainer.Failure { next = .failed(e) }
+            catch { EventLog.record("answer-failed", error: error); next = .failed(.noAnswer) }
+            guard let self, !Task.isCancelled else { return }
+            if case .answered(let text) = next {
+                EventLog.record("answered", seconds: Date().timeIntervalSince(started), chars: text.count)
+                // The selected code is not kept.
+                History.shared.append(HistoryEntry(date: Date(), app: q.app, mode: "answer", tone: "general", raw: q.text, output: text,
+                                                   audioSeconds: 0, transcribeSeconds: 0, polishSeconds: Date().timeIntervalSince(started)))
+            }
+            self.set(next)
+            switch next {
+            case .answered: announce("回答好了，可能有錯")
+            default: announce(self.status.stringValue)
+            }
+        }
+    }
+
+    func set(_ new: Phase) {
+        phase = new
+        copied?.invalidate()
+        let loading = new == .loading
+        spinner.isHidden = !loading
+        if loading { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
+        var text = ""
+        actionButton.title = "複製回答"
+        actionButton.isHidden = false
+        actionButton.isEnabled = !loading
+        switch new {
+        case .loading: status.stringValue = "正在這台電腦上想答案，通常要 4–8 秒。"
+        case .answered(let t): text = t
+        case .failed(.noAnswer):
+            status.stringValue = "這次沒有答出來\n換個問法，或只選出錯的那幾行。"
+            actionButton.title = "再試一次"
+        case .failed(.tooLong):
+            status.stringValue = "選取的文字太長\n只選出錯的那幾行，再問一次。"
+            actionButton.isHidden = true
+        case .failed(.unavailable):
+            status.stringValue = "這台 Mac 現在不能回答\n請到「系統設定 → Apple Intelligence 與 Siri」打開 Apple Intelligence。"
+            actionButton.isHidden = true
+        }
+        let message = NSMutableAttributedString(string: status.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor])
+        let heading = (status.stringValue as NSString).range(of: "\n").location
+        if heading != NSNotFound { message.addAttribute(.font, value: NSFont.systemFont(ofSize: 13, weight: .semibold), range: NSRange(location: 0, length: heading)) }
+        status.attributedStringValue = message
+        textView.string = text
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        scroll.isHidden = text.isEmpty
+        caution.isHidden = text.isEmpty
+        status.isHidden = !text.isEmpty
+        actionButton.bezelColor = actionButton.isEnabled ? .controlAccentColor : nil
+        fit()
+        textView.scrollToBeginningOfDocument(nil)
+        if panel.isKeyWindow, panel.firstResponder === panel || (panel.firstResponder as? NSView)?.isHiddenOrHasHiddenAncestor == true {
+            panel.makeFirstResponder(textView)
+        }
+    }
+
+    @objc func act() {
+        switch phase {
+        case .answered(let text):
+            TextInjector.leaveOnClipboard(text)
+            actionButton.title = "已複製"
+            announce("已複製")
+            copied?.invalidate()
+            copied = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated { self?.actionButton.title = "複製回答" }
+            }
+        case .failed(.noAnswer): set(.loading); ask()
+        default: break
+        }
+    }
+
+    @objc private func closeClicked() { close() }
+
+    func windowDidBecomeKey(_ notification: Notification) { escLabel.isHidden = false }
+    func windowDidResignKey(_ notification: Notification) { escLabel.isHidden = true }
+
+    private func moveFocus(_ step: Int) {
+        let loop: [NSView] = [textView] + [actionButton].filter { !$0.isHidden && $0.isEnabled } + [closeButton]
+        let now = loop.firstIndex { $0 === panel.firstResponder } ?? 0
+        panel.makeFirstResponder(loop[(now + step + loop.count) % loop.count])
+    }
+
+    // MARK: layout
+
+    private func build() {
+        HUDPanel.style(panel)
+        panel.delegate = self
+        panel.isMovableByWindowBackground = true
+        panel.onTab = { [weak self] in self?.moveFocus($0) }
+        panel.onReturn = { [weak self] in
+            guard let self else { return }
+            if self.panel.firstResponder === self.closeButton { self.close() } else { self.act() }
+        }
+        panel.onCancel = { [weak self] in self?.close() }
+        panel.onCopy = { [weak self] in if case .answered = self?.phase { self?.act() } }
+        panel.setAccessibilityLabel("回答")
+
+        let background = NSVisualEffectView()
+        background.material = .popover
+        background.state = .active
+        background.maskImage = FixPanelController.roundedMask(14)
+
+        let title = NSTextField(labelWithString: "回答")
+        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "關閉")
+        closeButton.isBordered = false
+        closeButton.toolTip = "關閉"
+        closeButton.setAccessibilityLabel("關閉")
+        closeButton.target = self
+        closeButton.action = #selector(closeClicked)
+        closeButton.widthAnchor.constraint(equalToConstant: 24).isActive = true
+        closeButton.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        let top = NSStackView(views: [title, NSView(), closeButton])
+
+        for (label, size) in [(asked, 12.0), (status, 13.0), (caution, 12.0), (escLabel, 12.0)] {
+            label.font = .systemFont(ofSize: size)
+            label.textColor = .labelColor
+            label.preferredMaxLayoutWidth = 448
+        }
+        asked.maximumNumberOfLines = 2
+        asked.cell?.truncatesLastVisibleLine = true
+        spinner.style = .spinning
+        spinner.controlSize = .small
+        status.preferredMaxLayoutWidth = 420
+        let waiting = NSStackView(views: [spinner, status])
+        waiting.spacing = 8
+
+        textView.isEditable = false
+        textView.isSelectable = true
+        textView.isRichText = false
+        textView.drawsBackground = false
+        textView.font = .systemFont(ofSize: 14)
+        textView.textColor = .labelColor
+        textView.textContainerInset = NSSize(width: 0, height: 4)
+        textView.textContainer?.lineFragmentPadding = 0
+        textView.isVerticallyResizable = true
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.widthTracksTextView = true
+        textView.frame = NSRect(x: 0, y: 0, width: 448, height: 44)
+        textView.setAccessibilityLabel("回答，唯讀")
+        scroll.documentView = textView
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.borderType = .noBorder
+        textHeight = scroll.heightAnchor.constraint(equalToConstant: 44)
+        textHeight.isActive = true
+
+        actionButton.bezelStyle = .push
+        actionButton.target = self
+        actionButton.action = #selector(act)
+        actionButton.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        let bottom = NSStackView(views: [escLabel, NSView(), actionButton])
+
+        let column = NSStackView(views: [top, asked, waiting, scroll, caution, bottom])
+        column.orientation = .vertical
+        column.alignment = .leading
+        column.spacing = 10
+        column.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        column.translatesAutoresizingMaskIntoConstraints = false
+        background.addSubview(column)
+        NSLayoutConstraint.activate([
+            column.leadingAnchor.constraint(equalTo: background.leadingAnchor),
+            column.trailingAnchor.constraint(equalTo: background.trailingAnchor),
+            column.topAnchor.constraint(equalTo: background.topAnchor),
+            column.bottomAnchor.constraint(equalTo: background.bottomAnchor),
+            background.widthAnchor.constraint(equalToConstant: 480),
+        ])
+        for v in [top, asked, scroll, caution, bottom] { v.widthAnchor.constraint(equalToConstant: 448).isActive = true }
+        panel.contentView = background
+        panel.initialFirstResponder = textView
+    }
+
+    /// Answer 44–320 pt; the panel grows upwards from a fixed bottom edge.
+    private func fit() {
+        panel.contentView?.layoutSubtreeIfNeeded()      // the text has to wrap at its real width before it is measured
+        if let container = textView.textContainer, let layout = textView.layoutManager {
+            layout.ensureLayout(for: container)
+            textHeight.constant = min(320, max(44, ceil(layout.usedRect(for: container).height) + 8))
+        }
+        guard let content = panel.contentView else { return }
+        content.layoutSubtreeIfNeeded()
+        let size = NSSize(width: 480, height: content.fittingSize.height)
+        if panel.frame.size != size { panel.setFrame(NSRect(origin: panel.frame.origin, size: size), display: true) }
+    }
+}
+
+/// ⌘C without a selection copies the whole answer.
+final class AnswerPanel: KeyPanel {
+    var onCopy: (() -> Void)?
+    @objc func copy(_ sender: Any?) { onCopy?() }
+}
+
+final class AnswerTextView: NSTextView {
+    override func copy(_ sender: Any?) {
+        if selectedRange().length > 0 { super.copy(sender) } else { (window as? AnswerPanel)?.copy(sender) }
+    }
+
+    /// Read-only text has no use for typing keys: scroll, close, or run the button.
+    override func keyDown(with event: NSEvent) {
+        guard let panel = window as? KeyPanel else { return super.keyDown(with: event) }
+        switch event.keyCode {
+        case 36, 48, 53, 76: panel.keyDown(with: event)
+        case 49: if event.modifierFlags.contains(.shift) { pageUp(nil) } else { pageDown(nil) }
+        case 125: scroll(by: 40)
+        case 126: scroll(by: -40)
+        default: super.keyDown(with: event)
+        }
+    }
+
+    private func scroll(by dy: CGFloat) {
+        guard let clip = enclosingScrollView?.contentView else { return }
+        let y = min(max(0, clip.bounds.origin.y + dy), max(0, frame.height - clip.bounds.height))
+        clip.scroll(to: NSPoint(x: 0, y: y))
+        enclosingScrollView?.reflectScrolledClipView(clip)
+    }
+}

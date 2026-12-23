@@ -30,6 +30,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private let preview = NSStackView()
     private var textHeight: NSLayoutConstraint!
     private var original = ""
+    private var translated = false
     private var origin: Origin = .pasted
     /// Whatever is submitted also has to replace the sentence on the clipboard.
     private var needsPaste: Bool { origin != .pasted }
@@ -51,16 +52,17 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         zip(plan.items, checks).filter { $0.1.state == .on }.map(\.0)
     }
 
-    func open(_ sentence: String, origin: Origin = .pasted) {
+    func open(_ sentence: String, origin: Origin = .pasted, translated: Bool = false) {
         if isOpen { panel.makeKeyAndOrderFront(nil); return }
-        load(sentence, origin: origin)
+        load(sentence, origin: origin, translated: translated)
         place()
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(textView)
     }
 
-    func load(_ sentence: String, origin: Origin = .pasted) {
+    func load(_ sentence: String, origin: Origin = .pasted, translated: Bool = false) {
         original = sentence
+        self.translated = translated
         self.origin = origin
         unchecked = []
         textView.string = sentence
@@ -157,7 +159,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     func refresh() {
         debounce?.invalidate()
         composing = false
-        plan = FixPlan.make(old: original, new: text, known: store.items)
+        plan = FixPlan.make(old: original, new: text, known: store.items, translated: translated)
         checks = plan.items.map { item in
             let title = item.forget.map { "忘掉先前的更正「\($0.wrong) → \($0.right)」" } ?? "以後把「\(item.wrong)」換成「\(item.right)」"
             let box = FocusCheckbox(checkboxWithTitle: title, target: self, action: #selector(toggled(_:)))
@@ -329,11 +331,11 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         updateButtons()
     }
 
-    /// Text field 44–132 pt; the panel grows upwards from a fixed bottom edge.
+    /// Text field 44–132 pt, 220 for a prompt with sections; the panel grows upwards from a fixed bottom edge.
     private func fitText() {
         if let container = textView.textContainer, let layout = textView.layoutManager {
             layout.ensureLayout(for: container)
-            textHeight.constant = min(132, max(44, ceil(layout.usedRect(for: container).height) + 20))
+            textHeight.constant = min(PromptText.withoutTitles(original) == original ? 132 : 220, max(44, ceil(layout.usedRect(for: container).height) + 20))
         }
         guard let content = panel.contentView else { return }
         content.layoutSubtreeIfNeeded()
@@ -346,7 +348,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
     }
 
-    private static func roundedMask(_ r: CGFloat) -> NSImage {
+    static func roundedMask(_ r: CGFloat) -> NSImage {
         let side = r * 2 + 1
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             NSColor.black.setFill()
@@ -375,7 +377,7 @@ final class ComposingTextView: NSTextView {
 }
 
 /// Takes the keyboard without activating Hear Me, so the app the user was typing in stays in front.
-final class KeyPanel: NSPanel {
+class KeyPanel: NSPanel {
     var onReturn: (() -> Void)?
     var onTab: ((Int) -> Void)?
     var onCommandReturn: (() -> Void)?

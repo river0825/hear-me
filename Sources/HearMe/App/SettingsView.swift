@@ -4,11 +4,14 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: Settings
     @State private var dictionaryText: String
+    /// Taller only for the evidence picture.
+    private let height: CGFloat
     @State private var newBundleId = ""
     @State private var newTone: Tone = .general
 
-    init(settings: Settings) {
+    init(settings: Settings, height: CGFloat = 720) {
         self.settings = settings
+        self.height = height
         _dictionaryText = State(initialValue: settings.dictionary.joined(separator: "\n"))
     }
 
@@ -18,7 +21,7 @@ struct SettingsView: View {
                 Picker("按住說話", selection: $settings.hotkey) {
                     ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
                 }
-                Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。按住 ⇧ 加快捷鍵＝對選取的文字下指令。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
+                Text("按住說、放開就貼上；快速點一下會一直聽，再點一下結束。\n按住 ⇧ 加快捷鍵：對選取的文字說話。說「改短一點」會直接改掉那段文字；問「這個錯誤是什麼意思」會開小視窗回答，不動原文。\n用 fn 鍵時，建議到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」。")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("改上一句", selection: $settings.fixHotkey) {
                     ForEach(FixHotkeyChoice.allCases) { Text($0.label).tag($0) }
@@ -41,14 +44,51 @@ struct SettingsView: View {
             Section("整理") {
                 Toggle("用 AI 整理（去填充詞、改口只留最後、補標點、自動條列）", isOn: $settings.polishEnabled)
                 Picker("預設語氣", selection: $settings.defaultTone) {
-                    ForEach(Tone.allCases) { Text($0.label).tag($0) }
+                    ForEach(Tone.forEveryApp) { Text($0.label).tag($0) }
                 }
                 Picker("輸出語言", selection: $settings.outputLanguage) {
                     ForEach(OutputLanguage.allCases) { Text($0.label).tag($0) }
                 }
+                Toggle("AI 提示輸出英文", isOn: $settings.promptInEnglish).disabled(!settings.polishEnabled)
+                Text("「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。翻成英文可能有錯，送出前請看一下。")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("貼上後把剪貼簿還原", isOn: $settings.restoreClipboard)
                 Toggle("晶晶體：修英文技術詞拼字（內建開發用語＋字典），中英之間加空格", isOn: $settings.devVocabulary)
                 LabeledContent("裝置端模型") { Text(Polisher.availability).foregroundStyle(.secondary) }
+            }
+            Section("每個 App 的語氣") {
+                ForEach($settings.appTones) { $rule in
+                    if let name = shownName(rule) {
+                        HStack(spacing: 8) {
+                            icon(rule.bundleId)
+                            Text(name).lineLimit(1).help(rule.bundleId).frame(maxWidth: .infinity, alignment: .leading)
+                            Picker("\(name) 的語氣", selection: $rule.tone) { ForEach(Tone.allCases) { Text($0.label).tag($0) } }
+                                .labelsHidden().frame(width: 230, alignment: .trailing)
+                            Button {
+                                settings.appTones.removeAll { $0.id == rule.id }
+                            } label: { Image(systemName: "minus.circle") }
+                                .buttonStyle(.borderless).help("移除").accessibilityLabel("移除 \(name) 的語氣")
+                        }
+                    }
+                }
+                HStack {
+                    TextField("加入 App", text: $newBundleId, prompt: Text("bundle id，例如 com.apple.Notes")).font(.body.monospaced())
+                    Picker("新 App 的語氣", selection: $newTone) { ForEach(Tone.allCases) { Text($0.label).tag($0) } }
+                        .labelsHidden().frame(width: 230, alignment: .trailing)
+                    Button {
+                        let id = newBundleId.trimmingCharacters(in: .whitespaces)
+                        guard !id.isEmpty else { return }
+                        settings.appTones.removeAll { $0.bundleId.caseInsensitiveCompare(id) == .orderedSame }
+                        settings.appTones.append(AppToneRule(bundleId: id, tone: newTone))
+                        newBundleId = ""
+                    } label: { Image(systemName: "plus.circle") }
+                        .buttonStyle(.borderless).help("加入").accessibilityLabel("加入這個 App 的語氣")
+                        .disabled(newBundleId.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                let hidden = settings.appTones.count { shownName($0) == nil }
+                Text((hidden > 0 ? "另外 \(hidden) 個 App 也有預設語氣，安裝後會出現在這裡。\n" : "") + "沒列出的 App 用「預設語氣」。bundle id 結尾是「.」時，開頭相同的 App 都算。")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("恢復預設清單") { settings.appTones = Settings.defaultAppTones }
             }
             Section("個人字典（一行一個：人名、產品、術語）") {
                 TextEditor(text: $dictionaryText)
@@ -57,31 +97,6 @@ struct SettingsView: View {
                     .onChange(of: dictionaryText) { _, new in
                         settings.dictionary = new.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                     }
-            }
-            Section("每個 app 不同語氣（bundle id → 語氣；結尾是「.」的當成前綴）") {
-                ForEach($settings.appTones) { $rule in
-                    HStack {
-                        TextField("bundle id", text: $rule.bundleId).font(.body.monospaced())
-                        Picker("", selection: $rule.tone) { ForEach(Tone.allCases) { Text($0.label).tag($0) } }
-                            .labelsHidden().frame(width: 220)
-                        Button(role: .destructive) {
-                            settings.appTones.removeAll { $0.id == rule.id }
-                        } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
-                    }
-                }
-                HStack {
-                    TextField("新增 bundle id，例如 com.apple.Notes", text: $newBundleId).font(.body.monospaced())
-                    Picker("", selection: $newTone) { ForEach(Tone.allCases) { Text($0.label).tag($0) } }
-                        .labelsHidden().frame(width: 220)
-                    Button {
-                        let id = newBundleId.trimmingCharacters(in: .whitespaces)
-                        guard !id.isEmpty else { return }
-                        settings.appTones.append(AppToneRule(bundleId: id, tone: newTone))
-                        newBundleId = ""
-                    } label: { Image(systemName: "plus.circle") }.buttonStyle(.borderless)
-                }
-                Button("恢復預設清單") { settings.appTones = Settings.defaultAppTones }
-                Text("目前最前面的 app：\(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "—")").font(.caption).foregroundStyle(.secondary)
             }
             Section("記錄") {
                 LabeledContent("聽寫記錄檔（只存在本機）") {
@@ -97,7 +112,21 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 620, height: 720)
+        .frame(width: 620, height: height)
+    }
+
+    private func appURL(_ id: String) -> URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) }
+
+    /// nil hides a default for an app that is not installed. Whatever the user added or changed always shows.
+    private func shownName(_ rule: AppToneRule) -> String? {
+        if let url = appURL(rule.bundleId) { return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "") }
+        if Settings.defaultAppTones.contains(where: { $0.bundleId == rule.bundleId && $0.tone == rule.tone }), !rule.bundleId.hasSuffix(".") { return nil }
+        return rule.bundleId
+    }
+
+    @ViewBuilder private func icon(_ id: String) -> some View {
+        if let url = appURL(id) { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 16, height: 16).accessibilityHidden(true) }
+        else { Image(systemName: "app.dashed").frame(width: 16, height: 16).foregroundStyle(.secondary).accessibilityHidden(true) }
     }
 }
 

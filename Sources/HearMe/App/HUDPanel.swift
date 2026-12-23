@@ -6,6 +6,7 @@ struct HUDView: View {
     @ObservedObject var settings: Settings
     var onFix: () -> Void = {}
     var onOpenPermission: () -> Void = {}
+    var onRevert: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var icon: (name: String, color: Color) {
@@ -25,7 +26,7 @@ struct HUDView: View {
         case .idle: return ""
         case .listening(let mode): return mode == .command ? "說出要對選取文字做什麼…" : "聽寫中…"
         case .polishing: return "整理中…"
-        case .done: return "已貼上"
+        case .done: return pipeline.report.title
         case .notPasted: return "沒貼上，請按 ⌘V"
         case .error(let m): return m
         case .notice(let n): return n.title
@@ -34,8 +35,9 @@ struct HUDView: View {
 
     private var detail: String {
         switch pipeline.state {
-        case .listening, .polishing: return String((pipeline.finalText + pipeline.volatileText).suffix(90))
-        case .done(let t): return String(t.prefix(120))
+        case .listening, .polishing: let heard = String((pipeline.finalText + pipeline.volatileText).suffix(90))
+            return heard.isEmpty && pipeline.state == .listening(mode: .command) ? "例如「改短一點」，或「這個錯誤是什麼意思」" : heard
+        case .done(let t): return pipeline.report.note ?? String(t.prefix(120))
         case .notPasted(_, let noPermission):
             return noPermission ? "文字已在剪貼簿。允許「輔助使用」後就會自動貼上。" : "文字已在剪貼簿。先點一下要輸入的位置，再按 ⌘V。"
         case .notice(let n): return n.detail
@@ -48,14 +50,27 @@ struct HUDView: View {
             Image(systemName: icon.name).font(.system(size: 16)).foregroundStyle(icon.color).frame(width: 20)
                 .modifier(PulseIfListening(active: pipeline.isListening && !reduceMotion))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 13, weight: .semibold))
-                if !detail.isEmpty {
-                    Text(detail).font(.system(size: 12)).foregroundStyle(Color(nsColor: .labelColor)).lineLimit(2)
+            if rows.isEmpty, !isNews {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.system(size: 13, weight: .semibold))
+                    if !detail.isEmpty { small(detail).lineLimit(2) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                button
+            } else {
+                // The text gets the full width; the button only takes the title's line.
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text(title).font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+                        button
+                    }
+                    if rows.isEmpty { small(detail).lineLimit(2) }
+                    ForEach(rows, id: \.self) { small($0).lineLimit(1) }
+                    if isNews {
+                        small("這次更新後，在終端機和寫程式的 App 會先整理再貼上。").fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            button
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .frame(width: 380, alignment: .leading)
@@ -67,6 +82,12 @@ struct HUDView: View {
         .onTapGesture { pipeline.dismissResult() }
     }
 
+    private var isNews: Bool { if case .done = pipeline.state { return pipeline.report.isNews } else { return false } }
+    private var rows: [String] {
+        if case .done = pipeline.state, pipeline.report.note == nil { return pipeline.report.rows } else { return [] }
+    }
+    private func small(_ s: String) -> some View { Text(s).font(.system(size: 12)).foregroundStyle(Color(nsColor: .labelColor)) }
+
     @ViewBuilder private var button: some View {
         switch HUDAction.of(pipeline) {
         case .fix:
@@ -77,6 +98,7 @@ struct HUDView: View {
                 hudButton("改這句", action: onFix)
             }
             .fixedSize()
+        case .revert: hudButton("改回照打", action: onRevert).fixedSize()
         case .openPermission: hudButton("打開設定", action: onOpenPermission).fixedSize()
         case nil: EmptyView()
         }
@@ -90,11 +112,12 @@ struct HUDView: View {
 
 /// The one thing a click on the HUD can do in the current state.
 enum HUDAction {
-    case fix, openPermission
+    case fix, openPermission, revert
 
     @MainActor
     static func of(_ pipeline: Pipeline) -> HUDAction? {
         switch pipeline.state {
+        case .done where pipeline.report.isNews: return .revert
         case .done: return pipeline.mode == .dictate ? .fix : nil    // a command rewrites, it does not mishear
         case .notPasted(_, let noPermission):
             if noPermission { return .openPermission }
@@ -128,9 +151,9 @@ final class HUDPanel {
     private let pipeline: Pipeline
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
 
-    init(pipeline: Pipeline, settings: Settings, onFix: @escaping () -> Void = {}, onOpenPermission: @escaping () -> Void = {}) {
+    init(pipeline: Pipeline, settings: Settings, onFix: @escaping () -> Void = {}, onOpenPermission: @escaping () -> Void = {}, onRevert: @escaping () -> Void = {}) {
         self.pipeline = pipeline
-        hosting = ClickThroughHostingView(rootView: HUDView(pipeline: pipeline, settings: settings, onFix: onFix, onOpenPermission: onOpenPermission))
+        hosting = ClickThroughHostingView(rootView: HUDView(pipeline: pipeline, settings: settings, onFix: onFix, onOpenPermission: onOpenPermission, onRevert: onRevert))
         panel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: 380, height: 60),
             styleMask: [.borderless, .nonactivatingPanel],

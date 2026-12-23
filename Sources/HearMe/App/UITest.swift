@@ -322,8 +322,103 @@ enum UITest {
         shot(fix.panel, "13-deleted")
         fix.close()
 
+        await promptScenario(app)
+        await answerScenario(app, locked: locked)
+
         // The exported file.
         let report = Diagnostics.report(summary: AppDelegate.systemSummary(.shared))
-        check("export has events and no dictated text", report.contains("fix-open") && !report.contains("設定頁") && !report.contains("介面") && !report.contains("第一句"))
+        check("export has events and no dictated text", report.contains("fix-open") && !report.contains("設定頁") && !report.contains("介面") && !report.contains("第一句") && !report.contains("undefined"))
+    }
+
+    private static func promptScenario(_ app: AppDelegate) async {
+        let pipeline = app.pipeline!, hud = app.hud!, fix = app.fixPanel!, settings = Settings.shared
+        let draft = PromptDraft(lines: [
+            PromptLine(text: "加一個 cache。", section: .goal), PromptLine(text: "每次打開頁面都重新抓資料，所以很慢。", section: .context),
+            PromptLine(text: "不要加新的套件。", section: .constraint), PromptLine(text: "跑一下 npm run build。", section: .verify),
+        ])
+        let text = draft.text(oneLine: true)
+
+        // The one-time note after the update, with the way back.
+        settings.pretendUpdatedForTest()
+        check("after the update Terminal uses the prompt tone", settings.tone(forBundleId: "com.apple.Terminal") == .aiPrompt && !settings.promptNews.isEmpty)
+        pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: pipeline.makeReport(draft))
+        _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
+        await wait(0.3)
+        shot(hud.panel, "20-prompt-news")
+        await click(hud.panel, NSPoint(x: 380 - 16 - 32, y: hud.panel.frame.height - 12 - 14))
+        check("改回照打 switches every app back", await until { settings.tone(forBundleId: "com.apple.Terminal") == .verbatim } && settings.tone(forBundleId: "dev.herdr.app") == .verbatim)
+        if case .notice(let n) = pipeline.state { check("says so: \(n.title)", n.title == "改回照打了") } else { check("says so", false) }
+        await wait(0.3)
+        shot(hud.panel, "21-prompt-reverted")
+        check("the note is not shown again", !pipeline.makeReport(draft).isNews)
+        settings.appTones = Settings.defaultAppTones
+
+        // Sections on the HUD, and moving a sentence to another section.
+        History.shared.append(entry(text))
+        pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: pipeline.makeReport(draft))
+        _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
+        await wait(0.3)
+        shot(hud.panel, "22-prompt-sections")
+        await click(hud.panel, NSPoint(x: 380 - 16 - 28, y: hud.panel.frame.height - 12 - 14))
+        check("改這句 opens with the pasted text", await until { fix.isOpen } && fix.textView.string == text)
+        fix.textView.string = text.replacingOccurrences(of: "限制：", with: "背景：")
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("changing a title teaches nothing", await until { hint(fix).contains("只改標題不會記住") } && fix.plan.items.isEmpty)
+        shot(fix.panel, "23-prompt-title-changed")
+        fix.close()
+        var e = entry("Add a cache."); e.translated = true
+        History.shared.append(e)
+        app.fixHotkey.onPress?()
+        _ = await until { fix.isOpen }
+        fix.textView.string = "Add the cache."
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("a translation teaches nothing", await until { hint(fix).contains("這是翻譯") } && fix.plan.items.isEmpty)
+        fix.close()
+    }
+
+    private static func answerScenario(_ app: AppDelegate, locked: Bool) async {
+        let panel = app.answerPanel, esc: CGKeyCode = 53, enter: CGKeyCode = 36, c: CGKeyCode = 8
+        let q = Question(selected: "TypeError: undefined", text: "這個錯誤是什麼意思", app: "test")
+        let words = "這個錯誤表示程式對空的資料呼叫了 map。"
+        var calls = 0
+        panel.answer = { _ in calls += 1; try await Task.sleep(nanoseconds: 400_000_000); if calls == 1 { throw Explainer.Failure.noAnswer }; return words }
+        let before = History.shared.recent(1).first?.id
+        panel.open(q, takeKeyboard: true)
+        check("a question opens the window at once", panel.isOpen && panel.phase == .loading && !panel.actionButton.isEnabled)
+        check("Hear Me is still not the active app", !NSApp.isActive)
+        shot(panel.panel, "30-answer-loading")
+        check("no answer: offers another try", await until { panel.phase == .failed(.noAnswer) } && panel.actionButton.title == "再試一次" && panel.caution.isHidden)
+        shot(panel.panel, "31-answer-failed")
+        await click(panel.panel, panel.actionButton.convert(NSPoint(x: 20, y: 12), to: nil))
+        check("再試一次 answers", await until { panel.phase == .answered(words) } && !panel.caution.isHidden)
+        shot(panel.panel, "32-answer")
+        let saved = History.shared.recent(1).first
+        check("the answer is in the history, the selection is not", saved?.id != before && saved?.output == words && saved?.raw == q.text)
+        await click(panel.panel, panel.actionButton.convert(NSPoint(x: 20, y: 12), to: nil))
+        check("複製回答 copies the answer only", NSPasteboard.general.string(forType: .string) == words && panel.actionButton.title == "已複製" && panel.isOpen)
+        TextInjector.leaveOnClipboard("別的")
+        if locked { panel.panel.makeFirstResponder(panel.textView) }
+        await key(c, .maskCommand)
+        check("⌘C without a selection copies everything", NSPasteboard.general.string(forType: .string) == words)
+        TextInjector.leaveOnClipboard("別的")
+        await key(enter)
+        check("Enter copies too", NSPasteboard.general.string(forType: .string) == words)
+        await key(esc)
+        check("Esc closes", !panel.isOpen)
+
+        panel.answer = { _ in try await Task.sleep(nanoseconds: 300_000_000); return Array(repeating: words, count: 60).joined(separator: "\n") }
+        panel.open(q, takeKeyboard: false)
+        check("does not take the keyboard from someone typing", !panel.panel.isKeyWindow && panel.escLabel.isHidden)
+        _ = await until { panel.phase != .loading }
+        check("nor when the answer arrives", !panel.panel.isKeyWindow)
+        check("a long answer scrolls", panel.panel.frame.height < 520)
+        shot(panel.panel, "33-answer-long")
+        app.hotkeyPressedForTest()
+        check("a new dictation closes it", !panel.isOpen)
+        app.pipeline.cancel()
+        panel.open(q, takeKeyboard: true)
+        panel.close()
+        await wait(0.5)
+        check("closed while thinking: stays closed", !panel.isOpen && panel.phase == .loading)
     }
 }
