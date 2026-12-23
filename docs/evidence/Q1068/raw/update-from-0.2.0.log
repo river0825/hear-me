@@ -1,0 +1,23 @@
+# evidence-run Q1068
+$ bash /private/tmp/claude-501/s/581821684159/scratchpad/update.sh /private/tmp/claude-501/s/581821684159/scratchpad/v020
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 8afefdc1831430b3b3db299f46d3c26da5fffcec (q1068-impl, clean)   start: 2026-12-23T13:25:57+08:00
+before: 0.2.0
+current: 0.2.0
+latest: v0.3.0 https://github.com/river0825/hear-me/releases/download/v0.3.0/HearMe.zip sha256: true
+update available
+target: /private/tmp/claude-501/s/581821684159/scratchpad/v020/HearMe.app version: 0.2.0 latest: v0.3.0
+  下載 v0.3.0…
+  驗證簽章…
+  安裝…
+installed v0.3.0 → Info.plist says 0.3.0 (1.6s)
+after: 0.3.0
+HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+signature ok
+current: 0.3.0
+latest: v0.3.0 https://github.com/river0825/hear-me/releases/download/v0.3.0/HearMe.zip sha256: true
+up to date
+
+# end: 2026-12-23T13:26:05+08:00  duration: 7.6s
+exit 0

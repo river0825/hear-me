@@ -1,0 +1,27 @@
+# evidence-run Q1068
+$ scripts/release-local.sh 0.3.0
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 8afefdc1831430b3b3db299f46d3c26da5fffcec (q1068-impl, clean)   start: 2026-12-23T13:23:56+08:00
+[129 / 130] HearMe-product
+[130 / 130] AllExcludingTests
+Build complete! (50.85秒)
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app: replacing existing signature
+built: /Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app
+submitting 1.8M to the notary service…
+{"message":"Processing complete","id":"44d5765c-1cc3-436d-891a-eb16b167980f","status":"Accepted"}
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app
+The staple and validate action worked!
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app
+The validate action worked!
+/Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+notarized and stapled: /Users/riverlin/Documents/side-projects/hearme-wt-q1068/build/HearMe.app
+2dea07e45d8e1a37699b40095ce6963a0a3cb3a2f9ba9535bb92a89dc483def2  HearMe.zip
+https://github.com/river0825/hear-me/releases/tag/v0.3.0
+https://github.com/river0825/hear-me/releases/tag/v0.3.0
+HearMe.zip 1855489 bytes
+HearMe.zip.sha256 77 bytes
+
+# end: 2026-12-23T13:25:45+08:00  duration: 108.8s
+exit 0

@@ -1,0 +1,10 @@
+# evidence-run Q1068
+$ bash /private/tmp/claude-501/s/581821684159/scratchpad/readback.sh /private/tmp/claude-501/s/581821684159/scratchpad/v030
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1068   git: 8afefdc1831430b3b3db299f46d3c26da5fffcec (q1068-impl, clean)   start: 2026-12-23T13:25:53+08:00
+{"assets":[{"apiUrl":"https://api.github.com/repos/river0825/hear-me/releases/assets/925980737","contentType":"application/zip","createdAt":"2026-12-23T05:25:41Z","digest":"sha256:2dea07e45d8e1a37699b40095ce6963a0a3cb3a2f9ba9535bb92a89dc483def2","downloadCount":0,"id":"RA_kwDOVUd6TM43MVhB","label":"","name":"HearMe.zip","size":1855489,"state":"uploaded","updatedAt":"2026-12-23T05:25:42Z","url":"https://github.com/river0825/hear-me/releases/download/v0.3.0/HearMe.zip"},{"apiUrl":"https://api.github.com/repos/river0825/hear-me/releases/assets/925980747","contentType":"application/octet-stream","createdAt":"2026-12-23T05:25:42Z","digest":"sha256:5c3155da444c56933d10406e6c2a56796ae92e994fde0e08afbda57a846eb7da","downloadCount":0,"id":"RA_kwDOVUd6TM43MVhL","label":"","name":"HearMe.zip.sha256","size":77,"state":"uploaded","updatedAt":"2026-12-23T05:25:42Z","url":"https://github.com/river0825/hear-me/releases/download/v0.3.0/HearMe.zip.sha256"}],"body":"## 變更（v0.2.0 → v0.3.0）\n\n- docs: 0.3.0 設計、審查與測試證據（Q1068） (8afefdc)\n- 台灣用語錯字自動修正；貼上後可改上一句並記住；沒貼上會明說；修掉辨識器的資料競爭；可匯出診斷資料 (2d6c9d7)\n- Q0509: icon manifest no longer asks for an AI label (3062efa)\n- 回報巡檢 11-03：最新 Release v0.2.0 下載實測為公證版（v0.1.7 自簽版被拒）；README／KB 補「未驗證的開發者」先確認版本、重抓最新版的處理步驟 (795ab56)\n- docs/support/kb：客服信箱知識庫（support-mail Worker 依此回答 hearme 的使用問題；CEO SM-001 2026-11-02） (a51d6c0)\n- 證據：v0.2.0 公證版 Gatekeeper 通過、自簽版自動更新到公證版；問句防呆真模型補驗 (aa98e31)\n\nmacOS 26+、Apple Silicon。Apple Developer ID 簽章並經 Apple 公證。解開 HearMe.zip 後把 HearMe.app 放到「應用程式」再開啟；第一次會要「輔助使用」與「麥克風」權限。之後的版本從選單「有新版本…下載並安裝」更新。\n","isDraft":false,"isPrerelease":false,"publishedAt":"2026-12-23T05:25:43Z","tagName":"v0.3.0","targetCommitish":"8afefdc1831430b3b3db299f46d3c26da5fffcec"}
+
+  "tag_name": "v0.3.0",
+HearMe.zip: OK
+
+# end: 2026-12-23T13:25:57+08:00  duration: 3.4s
+exit 0

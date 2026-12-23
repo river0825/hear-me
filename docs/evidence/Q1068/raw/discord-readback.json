@@ -1,0 +1,31 @@
+{
+  "read_at": "2026-12-23T13:26:33+08:00",
+  "message_id": "1585166681469223004",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-23T05:26:27.835000+00:00",
+  "content_first_line": "✅ Hear Me 0.3.0 已發佈：界麵、上麵這類錯字會自動修正，貼上後可以直接改上一句並記住，沒貼上也會明說。偶爾掛掉還沒重現，請更新後試用。 🔗 https://claude.ai/artifact/F3t5GcpwXtRUAgQdBYeXK7",
+  "attachments": [],
+  "artifacts": [
+    "https://claude.ai/artifact/F3t5GcpwXtRUAgQdBYeXK7"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-23T13:26:28+08:00",
+    "project": "hearme",
+    "agent": "t361",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585166681469223004",
+    "kind": "done",
+    "cards": [
+      "Q1068"
+    ],
+    "files": [],
+    "artifacts": [
+      "https://claude.ai/artifact/F3t5GcpwXtRUAgQdBYeXK7"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
