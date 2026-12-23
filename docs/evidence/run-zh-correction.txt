@@ -16,3 +16,11 @@ raw:
 這個先寄給小美 不是 寄給小華 然後副本給我
 polished (on-device model, 0.85s, tone=general, lang=same):
 這個先寄給小美，不是寄給小華，然後副本給我。
+
+# 2026-12-23 v0.4.0 重跑（指令：docs/evidence/Q1070/raw/five-cases.sh）
+transcript (zh_TW, 0.24s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+polished (on-device model, 1.51s, tone=general, lang=same):
+我明天下午四點要跟客戶開會，你幫我記一下。

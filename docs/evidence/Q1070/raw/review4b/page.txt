@@ -1,0 +1,14 @@
+[agent-browser] launched browser
+✓ Done
+✓ Hear Me 0.4.0 改了什麼
+  file:///Users/riverlin/.local/state/hearme-evidence/Q1070/lin-page/index.html
+✓ Done
+"{\"w\":390,\"scrollW\":390,\"bodyW\":390,\"over\":[],\"img\":[[\"hud-prompt-news.png\",380,358],[\"answer-done.png\",480,358],[\"answer-rewritten-text.png\",480,358],[\"hud-replaced.png\",380,358]]}"
+✓ Screenshot saved to /Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/review4b/page-390.png
+✓ Done
+✓ Hear Me 0.4.0 改了什麼
+  file:///Users/riverlin/.local/state/hearme-evidence/Q1070/lin-page/index.html
+✓ Done
+"{\"w\":1280,\"scrollW\":1280,\"bodyW\":1280,\"over\":[],\"img\":[[\"hud-prompt-news.png\",380,380],[\"answer-done.png\",480,480],[\"answer-rewritten-text.png\",480,480],[\"hud-replaced.png\",380,380]]}"
+✓ Screenshot saved to /Users/riverlin/Documents/side-projects/hearme-wt-q1070/docs/evidence/Q1070/raw/review4b/page-1280.png
+✓ Browser closed

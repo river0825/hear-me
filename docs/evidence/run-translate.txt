@@ -16,3 +16,9 @@ transcript (en_US, 0.18s):
 Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
 polished (on-device model, 0.88s, tone=general, lang=traditionalChinese):
 我認為我們應該先發送登入頁面，然後修復崩潰。
+
+# 2026-12-23 v0.4.0 重跑（指令：docs/evidence/Q1070/raw/five-cases.sh）
+raw:
+欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛
+polished (on-device model, 1.25s, tone=general, lang=english):
+We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.

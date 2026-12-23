@@ -3,3 +3,9 @@ transcript (en_US, 0.18s):
 Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
 polished (on-device model, 0.61s, tone=formal, lang=same):
 I think we should ship the login page first and then fix the crash.
+
+# 2026-12-23 v0.4.0 重跑（指令：docs/evidence/Q1070/raw/five-cases.sh）
+transcript (en_US, 0.27s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+polished (on-device model, 0.79s, tone=formal, lang=same):
+I think we should ship the login page first and then fix the crash.

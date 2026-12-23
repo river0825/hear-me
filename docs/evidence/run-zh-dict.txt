@@ -11,3 +11,11 @@ transcript (zh_TW, 0.23s):
 請幫我把 Irannote的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
 polished (on-device model, 0.96s, tone=formal, lang=same):
 請協助將 IronNote的訓練紀錄繪出，並匯出至拆招的測試伺服器。
+
+# 2026-12-23 v0.4.0 重跑（指令：docs/evidence/Q1070/raw/five-cases.sh）
+transcript (zh_TW, 0.29s):
+請幫我把 Irannote的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+after rules:
+請幫我把 IronNote 的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+polished (on-device model, 0.99s, tone=formal, lang=same):
+請協助將 IronNote 的訓練紀錄繪出，並傳至拆招 的測試伺服器。

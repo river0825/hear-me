@@ -1,0 +1,29 @@
+# evidence-run Q1070
+$ bash docs/evidence/Q1070/raw/five-cases.sh
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1070   git: 80170b5e1b31485d07aae04ea371413af5b48698 (q1070-impl, dirty)   start: 2026-12-23T16:53:59+08:00
+== correction
+error: Error Domain=com.apple.coreaudio.avfaudio Code=2003334207 "(null)" UserInfo={failed call=ExtAudioFileOpenURL((__bridge CFURLRef)fileURL, &_extAudioFile)}
+== list
+error: Error Domain=com.apple.coreaudio.avfaudio Code=2003334207 "(null)" UserInfo={failed call=ExtAudioFileOpenURL((__bridge CFURLRef)fileURL, &_extAudioFile)}
+== dictionary
+error: Error Domain=com.apple.coreaudio.avfaudio Code=2003334207 "(null)" UserInfo={failed call=ExtAudioFileOpenURL((__bridge CFURLRef)fileURL, &_extAudioFile)}
+== english stays english
+error: Error Domain=com.apple.coreaudio.avfaudio Code=2003334207 "(null)" UserInfo={failed call=ExtAudioFileOpenURL((__bridge CFURLRef)fileURL, &_extAudioFile)}
+== translate
+raw:
+欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛
+polished (on-device model, 1.26s, tone=general, lang=english):
+We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+== edit: translate
+intent: edit
+original kept: shown with 換掉原文
+result (0.77s):
+Our latest update has redesigned the login process for improved speed, and several crashes have been resolved.
+== edit: shorten
+intent: edit
+original kept: shown with 換掉原文
+result (0.74s):
+這次更新重做登入流程，速度快且修復幾個閃退。
+
+# end: 2026-12-23T16:54:03+08:00  duration: 3.2s
+exit 0

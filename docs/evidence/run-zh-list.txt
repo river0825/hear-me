@@ -6,3 +6,14 @@ polished (on-device model, 0.99s, tone=casual, lang=same):
 1. 更新登入頁
 2. 修掉閃退的問題
 3. 寫 release notes
+
+# 2026-12-23 v0.4.0 重跑（指令：docs/evidence/Q1070/raw/five-cases.sh）
+transcript (zh_TW, 0.31s):
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 realeasenotes。
+after rules:
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 release notes。
+polished (on-device model, 1.07s, tone=casual, lang=same):
+這次發版要做三件事：
+1. 更新登入頁
+2. 修掉閃退的問題
+3. 寫 release notes

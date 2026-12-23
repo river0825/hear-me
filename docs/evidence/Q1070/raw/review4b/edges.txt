@@ -1,0 +1,10 @@
+=== [........if.count.>.10:~............print(count)~............stop()~] <- 把 10 改成 20
+intent:.edit~original.kept:.shown.with.換掉原文~result.(2.29s):~........if.count.>.20:~............print(count)~............stop()~~
+=== [停車場今天整天施工，請大家把車子停到後面的空地。~~~] <- 改短一點
+intent:.edit~original.kept:.shown.with.換掉原文~result.(0.66s):~停車場今天施工，請將車停到後面的空地。~~~~
+=== [週五的倉庫盤點延到下週一早上十點，請各組組長提早十分鐘到場。~] <- 改得客氣一點
+intent:.edit~original.kept:.shown.with.換掉原文~result.(0.96s):~週五的倉庫盤點延至下週一早上十點，敬請各組組長提前十分鐘準時出席。~~
+=== [....npm.install.lodash] <- 把 lodash 改成 dayjs
+intent:.edit~original.kept:.shown.with.換掉原文~result.(0.57s):~....npm.install.dayjs~
+=== [..-.先關掉電源~..-.再拔掉插頭~] <- 第二項改成等十秒再拔插頭
+intent:.edit~error:.Response.may.contain.sensitive.or.unsafe.content~

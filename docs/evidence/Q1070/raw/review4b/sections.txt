@@ -1,0 +1,12 @@
+=== 結帳頁現在金額不對。幫我改成用折扣後的價錢算。不要動運費。
+[aiPrompt] prompt (on-device model, 1.43s, lang=same, untranslated=0): 目標：幫我改成用折扣後的價錢算。 | 背景：結帳頁現在金額不對。 | 限制：不要動運費。 
+=== 改完價格以後，列表看起來就變慢了。幫我找出原因。資料表不要動。
+[aiPrompt] prompt (on-device model, 0.83s, lang=same, untranslated=0): 目標：幫我找出原因。 | 背景：改完價格以後，列表看起來就變慢了。 | 限制：資料表不要動。 
+=== 不知道是不是快取的關係，首頁變慢了。幫我把首頁的圖片壓縮。不要改版面。
+[aiPrompt] prompt (on-device model, 1.64s, lang=same, untranslated=0): 不知道是不是快取的關係，首頁變慢了。幫我把首頁的圖片壓縮。不要改版面。 
+=== 有沒有登入都會當掉。幫我修好設定頁。不要改登入的流程。
+[aiPrompt] prompt (on-device model, 0.86s, lang=same, untranslated=0): 目標：有沒有登入都會當掉。幫我修好設定頁。 | 限制：不要改登入的流程。 
+=== 幫我把排序改成照日期。不要動篩選。做完重新整理三次，看順序是不是一樣。
+[aiPrompt] prompt (on-device model, 0.87s, lang=same, untranslated=0): 目標：幫我把排序改成照日期。 | 限制：不要動篩選。 | 驗收：做完重新整理三次，看順序是不是一樣。 
+=== 幫我把匯入改成背景執行。檔案格式不要改。最後匯入一個空的檔案，看有沒有跳出錯誤訊息。
+[aiPrompt] prompt (on-device model, 0.95s, lang=same, untranslated=0): 目標：幫我把匯入改成背景執行。 | 限制：檔案格式不要改。 | 驗收：最後匯入一個空的檔案，看有沒有跳出錯誤訊息。 
