@@ -1,0 +1,25 @@
+# evidence-run Q1154
+$ bash /private/tmp/claude-501/s/105733707913/scratchpad/readback.sh /private/tmp/claude-501/s/105733707913/scratchpad
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1154   git: b8b25d6156ce5a4be5332334aebc6ceb343bbaa8 (q1154-impl, clean)   start: 2026-12-24T16:43:06+08:00
+v0.5.0
+false
+2026-12-24T08:42:58Z
+b8b25d6156ce5a4be5332334aebc6ceb343bbaa8
+HearMe.zip: OK
+0.5.0
+202612241642
+codesign ok
+CodeDirectory v=20500 size=6782 flags=0x10000(runtime) hashes=201+7 location=embedded
+Authority=Developer ID Application: HungHao lin (437258HXBJ)
+Authority=Developer ID Certification Authority
+TeamIdentifier=437258HXBJ
+app/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+Processing: /private/tmp/claude-501/s/105733707913/scratchpad/dl.j3UD/app/HearMe.app
+The validate action worked!
+2026-12-24 16:43:11.387 HearMe[78041:283559523] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+ui-test: all passed
+
+# end: 2026-12-24T16:43:52+08:00  duration: 46.1s
+exit 0

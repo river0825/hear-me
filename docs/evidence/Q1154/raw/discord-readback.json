@@ -1,0 +1,49 @@
+{
+  "read_at": "2026-12-24T16:45:23+08:00",
+  "message_id": "1585579114377777182",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-24T08:45:19.503000+00:00",
+  "content_first_line": "✅ Hear Me 0.5.0 已發佈：提示搬到瀏海、不擋打字的地方，按 × 或 Esc 就能關。請在 MacBook Pro 上照頁面的四步試一次；真的瀏海我們這邊沒有機器可驗。 🔗 https://claude.ai/artifact/FL3qeYwgtryqh9csj5vij1",
+  "attachments": [
+    {
+      "name": "notch.png",
+      "size": 399127
+    },
+    {
+      "name": "flat-light.png",
+      "size": 424905
+    }
+  ],
+  "artifacts": [
+    "https://claude.ai/artifact/FL3qeYwgtryqh9csj5vij1"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-24T16:45:19+08:00",
+    "project": "hearme",
+    "agent": "t3jd",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585579114377777182",
+    "kind": "done",
+    "cards": [
+      "Q1154"
+    ],
+    "files": [
+      {
+        "name": "notch.png",
+        "size": 399127
+      },
+      {
+        "name": "flat-light.png",
+        "size": 424905
+      }
+    ],
+    "artifacts": [
+      "https://claude.ai/artifact/FL3qeYwgtryqh9csj5vij1"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
