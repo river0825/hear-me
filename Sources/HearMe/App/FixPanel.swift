@@ -345,7 +345,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
 
     private func place() {
         fitText()
-        if let o = HUDPanel.origin(for: panel.frame.size) { panel.setFrameOrigin(o) }
+        if let o = HUDPanel.panelOrigin(for: panel.frame.size) { panel.setFrameOrigin(o) }
     }
 
     static func roundedMask(_ r: CGFloat) -> NSImage {

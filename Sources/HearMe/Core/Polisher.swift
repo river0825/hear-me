@@ -15,34 +15,46 @@ struct PolishRequest {
 /// Uses Apple's on-device Foundation Model; falls back to rule-based cleanup when it is unavailable.
 enum Polisher {
     static var availability: String {
-        switch SystemLanguageModel.default.availability {
+        switch modelAvailability {
         case .available: return "可用"
         case .unavailable(let reason): return "不可用：\(reason)"
         }
     }
 
+    /// Tests only: pretend the model is in this state.
+    static var pretend: SystemLanguageModel.Availability?
+    private static var modelAvailability: SystemLanguageModel.Availability { pretend ?? SystemLanguageModel.default.availability }
+
     static var isAvailable: Bool {
-        if case .available = SystemLanguageModel.default.availability { return true }
+        if case .available = modelAvailability { return true }
         return false
     }
 
+    static let preparing = "Apple Intelligence 還在準備。"
+    /// macOS is still downloading the model. It does that by itself; there is nothing for the user to switch on.
+    static var isPreparing: Bool { modelAvailability == .unavailable(.modelNotReady) }
+    static var watchStatus: ModelWatch.Status { isAvailable ? .ready : isPreparing ? .preparing : .unavailable }
+
     /// Why the model cannot be used, in words for the user; `canOpenSettings` when a switch there fixes it.
     static var whyUnavailable: (text: String, canOpenSettings: Bool)? {
-        guard case .unavailable(let reason) = SystemLanguageModel.default.availability else { return nil }
+        guard case .unavailable(let reason) = modelAvailability else { return nil }
         switch reason {
         case .appleIntelligenceNotEnabled: return ("Apple Intelligence 沒有打開。", true)
-        case .modelNotReady: return ("這台 Mac 還在下載需要的模型，晚點再試。", false)
+        case .modelNotReady: return (preparing, true)
         case .deviceNotEligible: return ("這台 Mac 不支援 Apple Intelligence。", false)
         @unknown default: return ("Apple Intelligence 現在不能用。", true)
         }
     }
 
     /// A failed edit in plain words. The system's own message is English ("Content contains 12206 tokens").
-    static func editFailure(_ error: Error) -> String {
-        if case Explainer.Failure.tooLong = error { return "選取的文字太長，原文沒有變。只選要改的那一段，再說一次。" }
-        if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return "選取的文字太長，原文沒有變。只選要改的那一段，再說一次。" }
-        if let why = whyUnavailable { return "\(why.text)原文沒有變。" }
-        return "這次沒有改成，原文沒有變。換個說法再試一次。"
+    static func editFailure(_ error: Error) -> HUDNotice {
+        if case Explainer.Failure.tooLong = error { return .selectionTooLong }
+        if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return .selectionTooLong }
+        if isPreparing { return .modelPreparing }
+        if let why = whyUnavailable {
+            return HUDNotice(.warning, title: why.text.trimmingCharacters(in: ["。"]), detail: "原文沒有變。", seconds: 8, action: why.canOpenSettings ? .openModelSettings : nil)
+        }
+        return .editFailed
     }
 
     static func instructions(for r: PolishRequest) -> String {

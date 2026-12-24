@@ -1,0 +1,90 @@
+import SwiftUI
+
+/// What the HUD says in a state, apart from where and how it is drawn.
+struct HUDContent: Equatable {
+    enum Tint { case red, orange, green, gray }
+    enum Trailing { case none, level, busy }
+    var isLive = false      // listening or polishing: the small form, clicks pass through
+    var symbol = "mic", tint = Tint.gray
+    var title = "", detail = "", detailLines = 3
+    var rows: [String] = []
+    /// Another line under the detail.
+    var extra: String?
+    var action: HUDAction?
+    var fixKeys: String?
+    var trailing = Trailing.none
+    /// Beside the text, while nothing else is there.
+    var hint: String?
+    var level: Float = 0
+
+    var form: HUDPlacement.Form {
+        if isLive { return .collapsed(lines: detail.isEmpty ? 1 : 2) }
+        return detail.isEmpty && rows.isEmpty && extra == nil ? .strip : .card(height: 0)
+    }
+    static let slow: TimeInterval = 8
+
+    @MainActor
+    init(_ p: Pipeline, settings: Settings, escCancels: Bool = true, polishingFor: TimeInterval = 0) {
+        action = HUDAction.of(p)
+        if action == .fix, settings.fixHotkey != .off, !settings.fixHotkeyTaken { fixKeys = settings.fixHotkey.keys }
+        let esc = escCancels && p.canCancel ? "Esc 取消" : nil
+        switch p.state {
+        case .idle: break
+        case .listening(let mode):
+            (isLive, symbol, tint, trailing, level) = (true, "mic.fill", .red, .level, p.level)
+            let heard = String((p.finalText + p.volatileText).suffix(60))
+            if !heard.isEmpty { title = heard }
+            else if mode == .command { (title, detail) = ("說要怎麼改，例如「改短一點」", "也可以問，例如「這是什麼意思」") }
+            else { (title, hint) = ("聽寫中", esc) }
+        case .polishing:
+            (isLive, symbol, tint, trailing, hint) = (true, "sparkles", .orange, .busy, esc)
+            title = polishingFor > Self.slow ? "還在整理，再等一下" : "整理中…"
+        case .done:
+            let r = p.report
+            (symbol, tint, title) = ("checkmark.circle.fill", .green, r.title)
+            detail = r.note ?? ""
+            if detail.isEmpty {
+                rows = r.rows.count > 4 ? r.rows.prefix(3) + ["還有 \(r.rows.count - 3) 項"] : r.rows
+                if rows.isEmpty { detail = r.caution ?? "" } else { extra = r.caution }
+            } else { extra = r.caution }
+            if r.isNews { extra = "這次更新後，在終端機和寫程式的 App 會先整理再貼上。" }
+        case .notPasted(_, let noPermission):
+            (symbol, tint, title) = (noPermission ? "lock.fill" : "exclamationmark.triangle.fill", .orange, "沒貼上，請按 ⌘V")
+            detail = noPermission ? "文字已在剪貼簿。允許「輔助使用」後就會自動貼上。" : "文字已在剪貼簿。先點一下要輸入的位置，再按 ⌘V。"
+        case .error(let n), .notice(let n):
+            (title, detail, detailLines) = (n.title, n.detail, n.action == .pasteAnyway ? 2 : 4)
+            switch n.kind {
+            case .ok: (symbol, tint) = ("checkmark.circle.fill", .green)
+            case .info: (symbol, tint) = ("info.circle", .gray)
+            case .warning: (symbol, tint) = ("exclamationmark.triangle.fill", .orange)
+            case .permission: (symbol, tint) = ("lock.fill", .orange)
+            case .download: (symbol, tint) = ("arrow.down.circle", .gray)
+            }
+        }
+    }
+}
+
+extension HUDAction {
+    @MainActor
+    static func of(_ pipeline: Pipeline) -> HUDAction? {
+        switch pipeline.state {
+        case .done where pipeline.report.isNews: return .revert
+        case .done where pipeline.report.opensSystemSettings: return .openModelSettings
+        case .done: return pipeline.mode == .dictate ? .fix : nil    // a command rewrites, it does not mishear
+        case .notPasted(_, let noPermission):
+            if noPermission { return .openPermission }
+            return pipeline.mode == .dictate ? .fix : nil
+        case .error(let n), .notice(let n): return n.action
+        default: return nil
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .fix: return "改這句"
+        case .revert: return "改回原來的方式"
+        case .openPermission, .openMicrophone, .openModelSettings: return "打開設定"
+        case .pasteAnyway: return "還是要貼上"
+        }
+    }
+}

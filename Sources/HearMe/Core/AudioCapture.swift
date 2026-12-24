@@ -30,6 +30,16 @@ final class AudioCapture {
         AVCaptureDevice.default(for: .audio) != nil
     }
 
+    /// Loudness of a buffer, 0–1: −50 dB (a quiet room) to −10 dB (speaking close by).
+    static func level(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        var sum: Float = 0
+        let n = Int(buffer.frameLength), step = max(1, buffer.stride)
+        for i in 0..<n { let v = samples[i * step]; sum += v * v }
+        let rms = (sum / Float(n)).squareRoot()
+        return rms > 0 ? min(1, max(0, (20 * log10(rms) + 50) / 40)) : 0
+    }
+
     static func requestPermission() async -> Bool {
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: return true

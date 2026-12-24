@@ -46,6 +46,12 @@ enum UITest {
         await wait(0.2)
     }
 
+    /// A button of the HUD, found where it was really drawn. `name`: "action" or "close".
+    private static func press(_ hud: HUDPanel, _ name: String) async {
+        guard let f = hud.frames[name] else { return check("HUD has a button: \(name)", false) }
+        await click(hud.panel, NSPoint(x: f.midX, y: hud.panel.frame.height - f.midY))
+    }
+
     private static func shot(_ window: NSWindow, _ name: String) {
         guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
         v.cacheDisplay(in: v.bounds, to: rep)
@@ -114,7 +120,7 @@ enum UITest {
         pipeline.debugSet(state: .done(sentence), finalText: "", volatileText: "")
         _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
         await wait(0.2)
-        await click(hud.panel, NSPoint(x: 380 - 16 - 28, y: hud.panel.frame.height - 12 - 14))
+        await press(hud, "action")
         check("first click on 改這句 opens the panel", await until { fix.isOpen })
         if locked { print("skip panel has the keyboard: the screen is locked") } else { check("panel has the keyboard", fix.panel.isKeyWindow) }
         check("HUD is gone", await until { !hud.panel.isVisible })
@@ -322,12 +328,77 @@ enum UITest {
         shot(fix.panel, "13-deleted")
         fix.close()
 
+        await hudScenario(app)
         await promptScenario(app)
         await answerScenario(app, locked: locked)
 
         // The exported file.
         let report = Diagnostics.report(summary: AppDelegate.systemSummary(.shared))
         check("export has events and no dictated text", report.contains("fix-open") && !report.contains("設定頁") && !report.contains("介面") && !report.contains("第一句") && !report.contains("undefined"))
+    }
+
+    /// Q1154: the HUD can always be put away, stays off the text field, and says what the model is doing.
+    private static func hudScenario(_ app: AppDelegate) async {
+        let pipeline = app.pipeline!, hud = app.hud!
+        func shown() async -> Bool { let ok = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }; await wait(0.2); return ok }
+        func gone() async -> Bool { await until { !hud.panel.isVisible } }
+
+        for (name, notice) in [("nothing-heard", HUDNotice.nothingHeard), ("preparing", .modelPreparing), ("no-microphone", .startFailed(CaptureError.noInputDevice))] {
+            pipeline.debugSet(state: .error(notice), finalText: "", volatileText: "")
+            check("\(name): shown", await shown())
+            shot(hud.panel, "40-\(name)")
+            await press(hud, "close")
+            let closed = await gone()
+            check("\(name): × puts it away", closed && pipeline.state == .idle)
+        }
+
+        // Listening: clicks go to the app under it, and it can be cancelled and taken back.
+        pipeline.debugSet(state: .listening(mode: .dictate), finalText: "會議改到", volatileText: "星期五")
+        check("listening: shown", await shown())
+        shot(hud.panel, "41-listening")
+        check("listening: clicks pass through, no close button without the pointer", hud.panel.ignoresMouseEvents)
+        check("listening: the menu bar form is \(Int(hud.panel.frame.height)) high", hud.panel.frame.height <= 61)
+        print("note Esc tap installed: \(app.escape.isInstalled), can cancel: \(app.escape.canCancel)")
+        app.escape.onCancel?()      // a locked screen hides all keys from taps, so the key itself is not tested here
+        check("cancelled: says so and offers to paste", await until { pipeline.state == .notice(.cancelled("會議改到星期五")) } && pipeline.undo != nil)
+        _ = await shown()
+        shot(hud.panel, "42-cancelled")
+        check("the Esc tap is gone after listening", await until { !app.escape.isInstalled })
+        app.escape.onDismiss?()
+        let away = await gone()
+        check("Esc puts a message away", away && pipeline.state == .idle && pipeline.undo == nil)
+        check("idle: Esc is not watched", !app.escape.isInstalled && !app.escape.isWatching)
+
+        // The caret under the middle of the top edge: the card goes elsewhere.
+        let screen = UIRender.flatScreen, field = NSRect(x: 500, y: 930, width: 900, height: 60)
+        hud.fakeScreen = screen
+        hud.fakeReading = CaretLocator.Reading(element: field)
+        pipeline.debugSet(state: .error(.modelPreparing), finalText: "", volatileText: "")
+        _ = await shown()
+        check("a field at the top is not covered: \(hud.place.frame)", !hud.place.frame.intersects(field))
+        pipeline.dismissResult()
+        _ = await gone()
+        hud.fakeScreen = UIRender.notchScreen
+        hud.fakeReading = CaretLocator.Reading()
+        pipeline.debugSet(state: .error(.modelPreparing), finalText: "", volatileText: "")
+        _ = await shown()
+        check("with a notch the card hangs from it: \(hud.place.frame)", hud.place.look == .notch && hud.place.neck != nil)
+        shot(hud.panel, "43-notch-preparing")
+        await press(hud, "close")
+        check("with a notch: × puts it away", await gone())
+        (hud.fakeScreen, hud.fakeReading) = (nil, nil)
+
+        // An edit while macOS downloads the model: said before the microphone opens; later: it is ready.
+        Polisher.pretend = .unavailable(.modelNotReady)
+        app.commandPressedForTest()
+        check("edit while the model is downloaded: says so, no microphone", await until { pipeline.state == .error(.modelPreparing) || pipeline.state == .notice(.modelPreparing) } && !pipeline.isListening)
+        check("and waits for it", app.modelWatch.isWaiting)
+        pipeline.dismissResult()
+        _ = await gone()
+        Polisher.pretend = .unavailable(.appleIntelligenceNotEnabled)
+        app.modelWatch.check()
+        check("switched off: stops waiting", !app.modelWatch.isWaiting)
+        Polisher.pretend = nil
     }
 
     private static func promptScenario(_ app: AppDelegate) async {
@@ -345,7 +416,7 @@ enum UITest {
         _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
         await wait(0.3)
         shot(hud.panel, "20-prompt-news")
-        await click(hud.panel, NSPoint(x: 380 - 16 - 32, y: hud.panel.frame.height - 12 - 14))
+        await press(hud, "action")
         check("改回原來的方式 puts every app back", await until { settings.tone(forBundleId: "com.apple.Terminal") == .verbatim } && settings.tone(forBundleId: "dev.herdr.app") == settings.defaultTone)
         if case .notice(let n) = pipeline.state { check("says so: \(n.title)", n.title == "改回更新前的方式了") } else { check("says so", false) }
         await wait(0.3)
@@ -359,7 +430,7 @@ enum UITest {
         _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
         await wait(0.3)
         shot(hud.panel, "22-prompt-sections")
-        await click(hud.panel, NSPoint(x: 380 - 16 - 28, y: hud.panel.frame.height - 12 - 14))
+        await press(hud, "action")
         check("改這句 opens with the pasted text", await until { fix.isOpen } && fix.textView.string == text)
         fix.textView.string = text.replacingOccurrences(of: "限制：", with: "背景：")
         fix.textDidChange(Notification(name: NSText.didChangeNotification))

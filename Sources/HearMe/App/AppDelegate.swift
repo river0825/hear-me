@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let fixHotkey = FixHotkey()
     private(set) var fixPanel: FixPanelController!
     let answerPanel = AnswerPanelController()
+    let escape = EscapeKey()
+    private(set) var modelWatch: ModelWatch!
     private var endedBadly = false
     private var availableUpdate: ReleaseInfo?
     private var updateStatus: String?   // non-nil while an install is running
@@ -38,10 +40,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         pipeline = Pipeline(settings: settings)
         hud = HUDPanel(pipeline: pipeline, settings: settings,
-                       onFix: { [weak self] in self?.fixLast() },
-                       onOpenPermission: { [weak self] in self?.openPermission() },
-                       onRevert: { [weak self] in self?.revertPrompts() },
-                       onOpenModelSettings: { Permissions.openModelSettings() })
+                       onAction: { [weak self] in self?.act($0) }, onCancel: { [weak self] in self?.cancelByUser() })
+        hud.escCancels = { [weak self] in self?.escape.canCancel ?? false }
+        escape.onCancel = { [weak self] in self?.cancelByUser() }
+        escape.onDismiss = { [weak self] in self?.pipeline.dismissResult() }
+        modelWatch = ModelWatch(status: { Polisher.watchStatus },
+                                canTell: { [weak self] in self?.pipeline.state == .idle && self?.fixPanel.isOpen == false && self?.answerPanel.isOpen == false && ModelWatch.someoneIsHere() },
+                                tell: { [weak self] in if let self { self.pipeline.notify(.modelReady(hotkey: self.settings.hotkey.label)) } })
+        modelWatch.onChange = { [weak self] in self?.rebuildMenu() }
+        pipeline.onModelPreparing = { [weak self] in self?.modelWatch.wait() }
         pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
         answerPanel.onReplace = { [weak self] q in Task { await self?.pipeline.replaceSelection(q) } }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
@@ -51,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         bindPipeline()
         setupHotkey()
         fixHotkey.onPress = { [weak self] in self?.fixLast() }
+        modelWatch.resume()
         warmUp()
         Log.info("launched \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") on \(ProcessInfo.processInfo.operatingSystemVersionString); ax=\(Permissions.accessibilityTrusted(prompt: false)) mic=\(Permissions.microphoneStatus) model=\(Polisher.availability)")
         scheduleUpdateChecks()
@@ -142,8 +150,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(stateItem)
         menu.addItem(NSMenuItem(title: pipeline.isListening ? "停止聽寫" : "開始聽寫（按住 \(settings.hotkey.label) 也可以）", action: #selector(toggleDictation), keyEquivalent: ""))
+        if pipeline.undo != nil {
+            menu.addItem(NSMenuItem(title: "還是要貼上", action: #selector(pasteAnyway), keyEquivalent: ""))
+        }
         if pipeline.state != .idle {
-            menu.addItem(NSMenuItem(title: "取消（強制回到待命）", action: #selector(cancelDictation), keyEquivalent: "."))
+            menu.addItem(NSMenuItem(title: pipeline.state.isFinished ? "關閉提示" : "取消（強制回到待命）", action: #selector(cancelDictation), keyEquivalent: "."))
+        }
+        if modelWatch.isWaiting {
+            menu.addItem(.separator())
+            let item = NSMenuItem(title: "Apple Intelligence 還在準備", action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
+            menu.addItem(NSMenuItem(title: "打開 Apple Intelligence 設定…", action: #selector(openModelSettings), keyEquivalent: ""))
         }
         menu.addItem(.separator())
 
@@ -217,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .polishing: return "Hear Me：整理中"
         case .done: return "Hear Me：已貼上"
         case .notPasted: return "Hear Me：沒貼上，文字在剪貼簿"
-        case .error(let m): return "Hear Me：\(m)"
+        case .error(let n): return "Hear Me：\(n.title)"
         case .notice: return "Hear Me：待命"
         }
     }
@@ -228,6 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pipeline.$state.receive(on: DispatchQueue.main).sink { [weak self] _ in
             guard let self else { return }
             self.updateIcon()
+            self.useEscape()
             self.rebuildMenu()
             // Delivery is delayed, so look at the state now: an old "idle" used to hide the next dictation's HUD.
             switch self.pipeline.state {
@@ -239,13 +258,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .done, .notPasted, .notice:
                 self.hud.show()
                 self.announceState()
-            case .error(let message):
+            case .error(let notice):
                 self.ptt.reset()
                 self.hud.show()
-                announce(message)
+                announce(notice.spoken)
             }
         }.store(in: &cancellables)
-        pipeline.$volatileText.merge(with: pipeline.$finalText).receive(on: DispatchQueue.main).sink { [weak self] _ in
+        pipeline.$isPasting.receive(on: DispatchQueue.main).sink { [weak self] _ in
+            self?.useEscape()
+            self?.hud.relayout()
+        }.store(in: &cancellables)
+        Publishers.Merge3(pipeline.$volatileText.map { _ in }, pipeline.$finalText.map { _ in }, pipeline.$level.map { _ in }).receive(on: DispatchQueue.main).sink { [weak self] _ in
             self?.hud.relayout()
         }.store(in: &cancellables)
         settings.$hotkey.receive(on: DispatchQueue.main).sink { [weak self] choice in
@@ -260,6 +283,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildMenu() }
         }.store(in: &cancellables)
+    }
+
+    /// Bound to the state and nothing else, so that Esc is never left taken from the whole Mac.
+    private func useEscape() {
+        escape.use(pipeline.canCancel ? .cancel : pipeline.state.isFinished ? .dismiss : .none)
     }
 
     private func setupHotkey() {
@@ -300,11 +328,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func hotkeyPressedForTest() { hotkey.onPress?(false); hotkey.onRelease?() }
+    func commandPressedForTest() { hotkey.onPress?(true); hotkey.onRelease?() }
 
     private func startDictation(_ mode: DictationMode) {
         if fixPanel.isOpen, fixPanel.hasEdits {
             ptt.reset()
             fixPanel.refuseDictation()
+            return
+        }
+        if mode == .command, Polisher.isPreparing, pipeline.state == .idle || pipeline.state.isFinished {
+            // Said before the microphone opens: nobody should speak a request that cannot be done.
+            ptt.reset()
+            fixPanel.close()
+            pipeline.notify(.modelPreparing)
+            modelWatch.wait()
             return
         }
         fixPanel.close()
@@ -313,7 +350,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ptt.reset()     // otherwise the next press counts as "stop"
         }
     }
-    @objc private func cancelDictation() { ptt.reset(); pipeline.cancel() }
+    @objc private func cancelDictation() { ptt.reset(); pipeline.cancelByUser() }
+    /// Esc or the close button: too late once the text is being pasted.
+    private func cancelByUser() { if pipeline.canCancel { cancelDictation() } }
+    @objc private func pasteAnyway() { pipeline.pasteAnyway() }
+    @objc private func openModelSettings() { Permissions.openModelSettings() }
+
+    private func act(_ action: HUDAction) {
+        switch action {
+        case .fix: fixLast()
+        case .openPermission: openPermission()
+        case .openMicrophone: Permissions.openMicrophoneSettings()
+        case .openModelSettings: openModelSettings()
+        case .revert: revertPrompts()
+        case .pasteAnyway: pasteAnyway()
+        }
+    }
     @objc private func togglePolish() { settings.polishEnabled.toggle() }
     @objc private func pickTone(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let t = Tone(rawValue: raw) { settings.defaultTone = t }
@@ -355,7 +407,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func fixLast() {
         guard pipeline.state == .idle || pipeline.state.isFinished else { return }
         guard let last = History.shared.recent(20).first(where: { $0.mode == DictationMode.dictate.rawValue }) else {
-            pipeline.notify(HUDNotice(ok: false, title: "還沒有聽寫記錄", detail: "按住 \(settings.hotkey.label)說一句話，再回來改。", seconds: 3))
+            pipeline.notify(HUDNotice(.info, title: "還沒有聽寫記錄", detail: "按住 \(settings.hotkey.label)說一句話，再回來改。", seconds: 5))
             return
         }
         EventLog.record("fix-open")
@@ -397,11 +449,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
             announce(pipeline.report.title + "。" + (pipeline.report.note ?? "")
-                + (pipeline.report.opensSystemSettings ? "到系統設定的 Apple Intelligence 與 Siri 打開。" : "") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+                + (pipeline.report.opensSystemSettings && !Polisher.isPreparing ? "到系統設定的 Apple Intelligence 與 Siri 打開。" : "") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
         case .notPasted(_, let noPermission):
             announce("沒貼上。文字在剪貼簿，請按 Command V。"
                 + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))
-        case .notice(let n): announce("\(n.title)，\(n.detail.replacingOccurrences(of: " → ", with: "改成"))")
+        case .notice(let n): announce(n.spoken + (n.action == .pasteAnyway ? "還是要貼上，可以從選單列的 Hear Me 選。" : ""))
         default: break
         }
     }

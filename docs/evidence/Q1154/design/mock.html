@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<title>Hear Me HUD Q1154 mock</title>
+<!-- Views: #notch-dark #notch-light #flat-dark #flat-light #context #avoid #geometry #more
+     1 CSS px = 1 pt. Notch numbers are simulated: 1512x982 screen, notch 185x32, menu bar 33. -->
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.4 -apple-system,"PingFang TC",sans-serif;background:#d9dadd;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+body.dark{background:#141416;color:#f2f2f4}
+#root{padding:28px;width:1580px}
+h1{font-size:20px;margin-bottom:4px}
+.sub{font-size:13px;opacity:.75;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:752px 752px;gap:22px 20px}
+.cell>b{display:block;font-size:13px;margin-bottom:6px}
+.scr{position:relative;width:752px;height:210px;border-radius:8px;overflow:hidden;background:#8fa3bd}
+.dark .scr{background:#2a3346}
+.bar{position:absolute;top:0;left:0;right:0;background:rgba(255,255,255,.62);display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:13px;color:#111}
+.dark .bar{background:rgba(20,22,30,.62);color:#eee}
+.bar span{margin-right:15px}.bar span:first-child{font-weight:700}
+.bar .r span{margin:0 0 0 14px;font-weight:400}
+.win{position:absolute;left:20px;right:20px;bottom:0;background:#fff;border-radius:10px 10px 0 0;border:1px solid #0002;color:#444}
+.dark .win{background:#1e1e20;border-color:#fff2;color:#bbb}
+.tb{height:38px;border-bottom:1px solid #8883;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px}
+.tb i{width:12px;height:12px;border-radius:6px;background:#ff5f57}.tb i+i{background:#febc2e}.tb i+i+i{background:#28c840}
+.ln{height:8px;border-radius:4px;background:#8883;margin:14px 18px 0}
+/* physical notch */
+.hw{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#000;border-radius:0 0 10px 10px;z-index:1}
+/* HUD */
+.h{position:absolute;z-index:2;left:50%;transform:translateX(-50%);font-size:12px}
+.on-black{color:#fff;--sec:rgba(255,255,255,.78);--red:#ff453a;--or:#ff9f0a;--gr:#32d74b;--btn:rgba(255,255,255,.2);--gy:#c7c7cc}
+.flat{--sec:#3c3c43;--red:#d70015;--or:#b25000;--gr:#1a7f37;--btn:#00000014;--gy:#5b5b60;color:#1d1d1f;background:#f7f7f8;border:1px solid #0000002e;box-shadow:0 6px 20px #0003}
+.dark .flat{--sec:#d2d2d7;--red:#ff453a;--or:#ff9f0a;--gr:#32d74b;--btn:#ffffff26;--gy:#c7c7cc;color:#fff;background:#2b2b2e;border-color:#ffffff38}
+.svgbg{position:absolute;left:0;top:0;z-index:-1;overflow:visible}
+.ear{position:absolute;top:0;width:44px;display:flex;align-items:center;justify-content:center}
+.cap{position:absolute;left:14px;right:14px;height:28px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cap .t{flex:1;overflow:hidden;direction:rtl;text-align:left;text-overflow:ellipsis}
+.cap .t bdi{direction:ltr}
+.key{color:var(--sec);font-size:11px;flex:none}
+.row{display:flex;align-items:center;gap:8px}
+.body{padding:11px 10px 12px 14px;display:flex;gap:10px;align-items:flex-start}
+.ico{width:18px;height:18px;flex:none;margin-top:1px}
+.tx{flex:1;min-width:0}
+.ti{font-size:13px;font-weight:600;line-height:19px}
+.de{color:var(--sec);line-height:17px;margin-top:2px}
+.li{color:var(--sec);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;background:var(--btn);font-size:12px;font-weight:500;flex:none}
+.acts{display:flex;gap:8px;margin-top:9px;align-items:center}
+.x{width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:12px;margin:-2px 0 0}
+.x svg{width:11px;height:11px}
+.strip{height:40px;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px}
+.strip .ti{flex:1}.strip .ico,.strip .x{margin:0}
+.dim{position:absolute;color:#c4007a;font-size:12px;font-weight:600;white-space:nowrap}
+.dl{position:absolute;background:#c4007a}
+</style>
+<body><div id="root"></div>
+<script>
+const N=185, SAFE=32, B=33, EAR=44, FB=30;
+const I={
+ mic:c=>`<svg class="ico" viewBox="0 0 18 18"><rect x="6" y="1.5" width="6" height="9.5" rx="3" fill="${c}"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
+ spark:c=>`<svg class="ico" viewBox="0 0 18 18"><path d="M8 3l1.6 4.4L14 9l-4.4 1.6L8 15l-1.6-4.4L2 9l4.4-1.6zM14.2 1.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="${c}"/></svg>`,
+ ok:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="${c}"/><path d="M5.6 9.3l2.3 2.3 4.5-4.8" stroke="var(--tick,#000)" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ warn:c=>`<svg class="ico" viewBox="0 0 18 18"><path d="M9 2l7.4 13H1.6z" fill="${c}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 6.8v4M9 13v.2" stroke="var(--tick,#000)" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+ down:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M9 5v7M6 9.3l3 3 3-3" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ info:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M9 8v4.4M9 5.4v.2" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+ lock:c=>`<svg class="ico" viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="8" rx="2" fill="${c}"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8" stroke="${c}" stroke-width="1.6" fill="none"/></svg>`,
+ x:`<span class="x"><svg viewBox="0 0 11 11"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>`,
+ bars:`<svg width="20" height="16" viewBox="0 0 20 16"><g fill="var(--red)"><rect x="1" y="5" width="3" height="6" rx="1.5"/><rect x="6" y="1" width="3" height="14" rx="1.5"/><rect x="11" y="3" width="3" height="10" rx="1.5"/><rect x="16" y="6" width="3" height="4" rx="1.5"/></g></svg>`,
+ spin:`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".28" stroke-width="2" fill="none"/><path d="M8 2a6 6 0 0 1 6 6" stroke="var(--or)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+};
+const V={red:'var(--red)',or:'var(--or)',gr:'var(--gr)',gy:'var(--gy)'};
+// compact: listening / polishing
+const compact={
+ start:{ico:I.mic(V.red),r:I.bars,t:'聽寫中',k:'Esc 取消'},
+ listen:{ico:I.mic(V.red),r:I.bars,t:'第一更新登入頁，第二修掉那個閃退的問題'},
+ cmd:{ico:I.mic(V.red),r:I.bars,t:'說要怎麼改，例如「改短一點」',k:'Esc 取消',t2:'也可以問，例如「這是什麼意思」'},
+ hover:{ico:I.mic(V.red),r:I.x,t:'第一更新登入頁，第二修掉那個閃退的問題'},
+ polish:{ico:I.spark(V.or),r:I.spin,t:'整理中…',k:'Esc 取消'}
+};
+// results
+const card={
+ done:{strip:1,ico:I.ok(V.gr),t:'已貼上',k:'⌃⌘E',b:'改這句'},
+ error:{ico:I.warn(V.or),t:'這台 Mac 沒有麥克風',d:'接上麥克風或耳機，再按一次快捷鍵。'},
+ model:{ico:I.down(V.gy),t:'Apple Intelligence 還在準備',d:'macOS 正在下載需要的檔案，看不到進度。<br>原文沒有變。語音聽寫照常能用，好了會通知你。',b:'打開設定'},
+ ready:{ico:I.ok(V.gr),t:'Apple Intelligence 可以用了',d:'選取一段文字，按住 ⇧ 加 fn，說要怎麼改。'},
+ nopaste:{ico:I.warn(V.or),t:'沒貼上，請按 ⌘V',d:'文字已在剪貼簿。先點一下要輸入的位置，再按 ⌘V。',b:'改這句'},
+ noperm:{ico:I.lock(V.or),t:'沒貼上，請按 ⌘V',d:'文字已在剪貼簿。允許「輔助使用」後就會自動貼上。',b:'打開設定'},
+ cancel:{ico:I.info(V.gy),t:'已取消，沒有貼上',d:'「第一更新登入頁，第二修掉那個閃退的問題」',b:'還是要貼上'},
+ long:{ico:I.warn(V.or),t:'選取的文字太長',d:'原文沒有變。只選要改的那一段，再說一次。'},
+ rows:{ico:I.ok(V.gr),t:'已貼上',k:'⌃⌘E',tb:'改這句',rows:['目標：我想要加一個 cache，十分鐘內不要重複抓。','背景：我現在在做訂單的 dashboard，目前圖表是每次打開頁面都重新抓資料','限制：orderService.ts 裡面的 fetchOrders 函式不要改名字，因為別的地方也在用。','驗證：跑一下 npm run build。']},
+ trans:{ico:I.ok(V.gr),t:'已貼上（英文）',d:'翻譯可能有錯，送出前看一下。',k:'⌃⌘E',tb:'改這句'},
+ remember:{ico:I.ok(V.gr),t:'記住了',d:'已貼上的那句不會變。界麵 → 介面'}
+};
+function cardBody(c){
+ if(c.strip) return `<div class="strip">${c.ico}<span class="ti">${c.t}</span><span class="key">${c.k||''}</span>${c.b?`<span class="btn">${c.b}</span>`:''}${I.x}</div>`;
+ return `<div class="body">${c.ico}<div class="tx"><div class="row"><div class="ti" style="flex:1">${c.t}</div>${c.tb?`<span class="key">${c.k||''}</span><span class="btn">${c.tb}</span>`:''}</div>${c.d?`<div class="de">${c.d}</div>`:''}${(c.rows||[]).map(r=>`<div class="li">${r}</div>`).join('')}${c.b?`<div class="acts"><span class="btn">${c.b}</span></div>`:''}</div>${I.x}</div>`;
+}
+const wOf=c=>c.strip?320:380;
+// notch compact shape: straight sides, flush with the top edge
+function notchCompact(c,mode){ // mode: full | ears | row
+ const w=N+EAR*2, extra=c.t2?46:28, h=mode==='ears'?SAFE:B+extra;
+ const cap=(l,r)=>`<div class="cap" style="top:${B-2}px">${l||''}<span class="t"><bdi>${c.t}</bdi></span>${c.k?`<span class="key">${c.k}</span>`:''}${r||''}</div>${c.t2?`<div class="cap" style="top:${B+16}px"><span class="t">${c.t2}</span></div>`:''}`;
+ if(mode==='row') return `<div class="h on-black" style="top:0;width:${w}px;height:${h}px">${tShape(w,h,14)}${cap(c.ico,c.r)}</div>`;
+ return `<div class="h on-black" style="top:0;width:${w}px;height:${h}px;background:#000;border-radius:0 0 14px 14px">
+  <svg class="svgbg" style="z-index:0" width="${w}" height="${h}"><path d="M.5 ${Math.min(B,h-14)}V${h-14}Q.5 ${h-.5} 14 ${h-.5}H${w-14}Q${w-.5} ${h-.5} ${w-.5} ${h-14}V${Math.min(B,h-14)}" fill="none" stroke="#fff" stroke-opacity=".22"/></svg><div class="ear" style="left:0;height:${SAFE}px">${c.ico}</div><div class="ear" style="right:0;height:${SAFE}px">${c.r}</div>${mode==='ears'?'':cap()}</div>`;
+}
+// T shape: neck as wide as the notch, card below the menu bar, 8 pt fillets
+function tShape(w,h,r=18){
+ const l=(w-N)/2, R=l+N, f=8, t=12;
+ const d=`M${l} 0H${R}V${B-f}Q${R} ${B} ${R+f} ${B}H${w-t}Q${w} ${B} ${w} ${B+t}V${h-r}Q${w} ${h} ${w-r} ${h}H${r}Q0 ${h} 0 ${h-r}V${B+t}Q0 ${B} ${t} ${B}H${l-f}Q${l} ${B} ${l} ${B-f}Z`;
+ const e=`M${R} ${B-f}Q${R} ${B} ${R+f} ${B}H${w-t}Q${w} ${B} ${w} ${B+t}V${h-r}Q${w} ${h} ${w-r} ${h}H${r}Q0 ${h} 0 ${h-r}V${B+t}Q0 ${B} ${t} ${B}H${l-f}Q${l} ${B} ${l} ${B-f}`;
+ return `<svg class="svgbg" width="${w}" height="${h}"><path d="${d}" fill="#000"/><path d="${e}" fill="none" stroke="#fff" stroke-opacity=".22"/></svg>`;
+}
+function notchCard(c){return `<div class="h on-black tcard" style="top:0;width:${wOf(c)}px;padding-top:${B}px">${cardBody(c)}</div>`}
+function flatCompact(c,top){
+ const under=top!==undefined;
+ return `<div class="h flat" style="top:${under?top:2}px;width:300px;height:${c.t2?46:26}px;border-radius:13px;box-shadow:none"><div class="cap" style="left:9px;right:9px;height:24px;top:0">${c.ico.replace('class="ico"','class="ico" style="width:15px;height:15px;margin:0"')}<span class="t"><bdi>${c.t}</bdi></span>${c.k?`<span class="key">${c.k}</span>`:''}${c.r}</div>${c.t2?`<div class="cap" style="left:32px;right:9px;height:18px;top:23px"><span class="t">${c.t2}</span></div>`:''}</div>`;
+}
+function flatCard(c,style){return `<div class="h flat" style="${style||`top:${FB+6}px`};width:${wOf(c)}px;border-radius:14px">${cardBody(c)}</div>`}
+function screen(kind,hud,label,o={}){
+ const b=kind==='notch'?B:FB;
+ const menus=o.many?['Xcode','File','Edit','View','Find','Navigate','Product']:['備忘錄','檔案','編輯','格式'];
+ const right=o.many?['◐','⌘','▣','◫','⌗','⏻','週四 14:20']:['⌘','週四 14:20'];
+ return `<div class="cell"><b>${label}</b><div class="scr">${`<div class="bar" style="height:${b}px"><div>${menus.map(m=>`<span>${m}</span>`).join('')}</div><div class="r">${right.map(m=>`<span>${m}</span>`).join('')}</div></div>`}
+ <div class="win" style="top:${b+6}px"><div class="tb"><i></i><i></i><i></i><span style="margin-left:14px">會議筆記</span></div><div class="ln" style="width:52%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:61%"></div></div>
+ ${kind==='notch'?`<div class="hw" style="width:${N}px;height:${SAFE}px"></div>`:''}${hud}</div></div>`;
+}
+const view=location.hash.slice(1)||'notch-dark';
+const root=document.getElementById('root');
+function sheet(kind,dark){
+ const nc=kind==='notch'?(k)=>notchCompact(compact[k],'full'):(k)=>flatCompact(compact[k]);
+ const cd=kind==='notch'?(k)=>notchCard(card[k]):(k)=>flatCard(card[k]);
+ root.innerHTML=`<h1>${kind==='notch'?'瀏海機（模擬，未在真瀏海上驗過）':'沒有瀏海的螢幕／外接螢幕'}　${dark?'深色':'淺色'}</h1><div class="sub">${kind==='notch'?'模擬尺寸：瀏海 185×32、選單列高 33。實際尺寸由 macOS 回報。瀏海是黑的，所以深淺色都用黑底。':'選單列高 30（這台 Mac 接 1920×1080 螢幕量到的值）。底色跟著系統深淺色。'}</div><div class="grid">`+
+ screen(kind,nc('start'),'1 聽寫中：還沒聽到字')+screen(kind,nc('listen'),'2 聽寫中：邊說邊顯示最新的字')+
+ screen(kind,nc('hover'),'3 聽寫中：滑鼠停著，右邊變成關閉鈕')+screen(kind,nc('polish'),'4 整理中')+
+ screen(kind,cd('done'),'5 已貼上')+screen(kind,cd('error'),'6 錯誤')+
+ screen(kind,cd('model'),'7 模型下載中')+screen(kind,cd('cancel'),'8 按 Esc 取消之後，可以反悔')+`</div>`;
+}
+function more(){
+ root.innerHTML=`<h1>其他狀態</h1><div class="sub">版型只有三種：細條、卡片、條列卡片。瀏海為模擬。</div><div class="grid">`+
+ screen('notch',notchCompact(compact.cmd,'full'),'選取文字後說指令：還沒開口')+screen('flat',flatCompact(compact.cmd,FB+6),'同上，沒有瀏海：兩行放不進選單列，掛在下面')+
+ screen('notch',notchCard(card.rows),'已貼上：AI 提示的條列（最多 4 行）')+screen('flat',flatCard(card.trans),'已貼上：翻譯')+
+ screen('notch',notchCard(card.nopaste),'沒貼上')+screen('flat',flatCard(card.noperm),'沒貼上：沒有權限')+
+ screen('notch',notchCompact(compact.listen,'ears'),'避讓：游標在頂端，收掉字幕，只留瀏海兩側')+screen('notch',notchCompact(compact.listen,'row'),'選單列很滿：收掉兩側，圖示移到下面那行',{many:1})+
+ screen('flat',flatCompact(compact.listen,FB+6),'沒有瀏海、選單列很滿：膠囊移到選單列下面',{many:1})+screen('flat',flatCard(card.ready),'模型好了，通知一次')+
+ screen('notch',notchCard(card.long),'改寫失敗：選太長')+screen('flat',flatCard(card.remember),'記住更正')+`</div>`;
+}
+function desk(kind,inner,w,h){
+ const b=kind==='notch'?B:FB;
+ return `<div class="scr" style="width:${w}px;height:${h}px"><div class="bar" style="height:${b}px"><div><span>Slack</span><span>檔案</span><span>編輯</span><span>顯示方式</span><span>前往</span><span>視窗</span></div><div class="r"><span>⌘</span><span>週四 14:20</span></div></div>${kind==='notch'?`<div class="hw" style="width:${N}px;height:${SAFE}px"></div>`:''}${inner}<div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:620px;height:58px;border-radius:16px;background:#ffffff40;border:1px solid #fff4"></div></div>`;
+}
+function field(style,txt){return `<div style="position:absolute;${style};border:2px solid #7b78ff;border-radius:8px;padding:10px 14px;font-size:14px">${txt}<span style="display:inline-block;width:2px;height:17px;background:#7b78ff;vertical-align:-3px;margin-left:1px"></span></div>`}
+function context(){
+ const win=`<div class="win" style="top:44px;left:120px;right:120px;bottom:72px;border-radius:10px"><div class="tb"><i></i><i></i><i></i><span style="margin-left:14px">團隊頻道</span></div>${[60,42,70,35,55,64,40,58,30].map(p=>`<div class="ln" style="width:${p}%;margin-top:34px"></div>`).join('')}${field('left:20px;right:20px;bottom:18px;height:92px','等一下就把登入頁改好')}</div>`;
+ const old=`<div class="h flat" style="bottom:128px;width:380px;border-radius:14px;opacity:.55;border-style:dashed"><div class="body">${I.warn(V.or)}<div class="tx"><div class="ti">舊位置：蓋住輸入框，也點不掉</div></div></div></div>`;
+ root.innerHTML=`<h1>在聊天 App 裡：輸入框在下面，提示在瀏海下面</h1><div class="sub">瀏海為模擬（1512×982）。虛線是改版前的位置。</div>`+desk('notch',win+notchCard(card.model)+old,1512,982);
+}
+function avoid(){
+ const url=`<div class="win" style="top:33px;left:0;right:0;bottom:72px;border-radius:10px 10px 0 0"><div class="tb" style="height:52px"><i></i><i></i><i></i></div>${field('left:470px;right:470px;top:7px;height:38px;padding:7px 14px;background:#8881','今天台北天氣')}${[60,42,70,35,55,64,40,58,30].map(p=>`<div class="ln" style="width:${p}%;margin-top:40px"></div>`).join('')}</div>`;
+ root.innerHTML=`<h1>輸入處就在頂端時：提示改到畫面下方</h1><div class="sub">瀏海為模擬（1512×982）。游標在網址列，頂端的卡片會蓋到它，所以改放在 Dock 上方 16pt。</div>`+desk('notch',url+flatCard(card.cancel,'bottom:88px'),1512,982);
+}
+function geometry(){
+ const z=(inner,h)=>`<div style="position:relative;height:${h}px;width:1500px;background:#eceef2;border-radius:8px;overflow:hidden;margin-bottom:22px"><div style="position:absolute;left:0;top:44px;width:1500px;transform-origin:0 0"><div style="position:absolute;top:0;left:0;right:0;height:66px;background:#fff9;border-bottom:1px solid #0003"></div><div style="position:absolute;left:750px;top:0;transform-origin:0 0;transform:scale(2)">${inner}</div></div>`;
+ const D=(x,y,w,t)=>`<div class="dl" style="left:${x}px;top:${y}px;width:${w}px;height:1.5px"></div><div class="dl" style="left:${x}px;top:${y-5}px;width:1.5px;height:11px"></div><div class="dl" style="left:${x+w-1.5}px;top:${y-5}px;width:1.5px;height:11px"></div><div class="dim" style="left:${x+w/2}px;top:${y-20}px;transform:translateX(-50%)">${t}</div>`;
+ const H=(x,y,h,t)=>`<div class="dl" style="left:${x}px;top:${y}px;width:1.5px;height:${h}px"></div><div class="dl" style="left:${x-5}px;top:${y}px;width:11px;height:1.5px"></div><div class="dl" style="left:${x-5}px;top:${y+h-1.5}px;width:11px;height:1.5px"></div><div class="dim" style="left:${x+12}px;top:${y+h/2-9}px">${t}</div>`;
+ const hw=`<div style="position:absolute;left:${-N/2}px;top:0;width:${N}px;height:${SAFE}px;outline:1px dashed #ff5fb8;z-index:5;border-radius:0 0 10px 10px"></div>`;
+ const c={...card.done,strip:0,d:'第二行說明，最多三行。',tb:'改這句',b:0};
+ root.innerHTML=`<h1>尺寸（2 倍放大，單位 pt）</h1><div class="sub">粉紅虛線是模擬的瀏海 N×S（185×32）。B＝選單列下緣。白色帶子是選單列。</div>`+
+ z(notchCompact(compact.start,'full').replace('left:50%;','')+hw,240)+D(477,34,546,'N + 88')+D(477,186,88,'')+`<div class="dim" style="left:372px;top:177px">兩側各 44</div>`+H(1050,44,66,'S／B（選單列）')+H(1050,110,56,'字幕 28，下圓角 14')+`</div>`+
+ z(notchCard(c).replace('left:50%;','')+hw,300)+D(565,34,370,'脖子＝N，不蓋選單列')+D(370,262,760,'卡片 380（細條 320）')+H(1160,110,120,'內容高度，最高 240')+`<div class="dim" style="left:80px;top:128px">上圓角 12、下圓角 18、交接處內凹 8</div></div>`;
+}
+function fixT(){document.querySelectorAll('.tcard').forEach(e=>{e.insertAdjacentHTML('afterbegin',tShape(e.offsetWidth,e.offsetHeight))})}
+const dark=/dark|context/.test(view);document.body.classList.toggle('dark',dark);
+if(/^(notch|flat)-/.test(view)) sheet(view.split('-')[0],dark); else ({context,avoid,geometry,more})[view]();
+fixT();
+if(!dark) document.querySelectorAll('.flat').forEach(e=>e.style.setProperty('--tick','#fff'));
+</script>
+</body>
+</html>

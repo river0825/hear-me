@@ -5,7 +5,7 @@ import SwiftUI
 /// Used for evidence on machines where screen capture is not permitted.
 @MainActor
 enum UIRender {
-    static func render(to dir: URL, settings: Settings) throws -> [URL] {
+    static func render(to dir: URL, settings: Settings, notch: Bool = false) throws -> [URL] {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         var written: [URL] = []
         let pipeline = Pipeline(settings: settings)
@@ -19,14 +19,22 @@ enum UIRender {
             ("hud-nopermission", .notPasted("這個設定頁的介面很清楚，但是按鈕太小。", noPermission: true), "", ""),
             ("hud-remembered", .notice(HUDNotice(title: "記住了", detail: "已貼上的那句不會變。界麵 → 介面", seconds: 5)), "", ""),
             ("hud-remembered-copied", .notice(HUDNotice(title: "記住了，整句已複製", detail: "要換掉原本那句，先選取它再按 ⌘V。", seconds: 5)), "", ""),
-            ("hud-nohistory", .notice(HUDNotice(ok: false, title: "還沒有聽寫記錄", detail: "按住 fn／🌐 鍵說一句話，再回來改。", seconds: 3)), "", ""),
-            ("hud-error", .error("這台電腦沒有麥克風輸入裝置"), "", ""),
+            ("hud-nohistory", .notice(HUDNotice(.info, title: "還沒有聽寫記錄", detail: "按住 fn／🌐 鍵說一句話，再回來改。", seconds: 5)), "", ""),
+            ("hud-listening-start", .listening(mode: .dictate), "", ""),
+            ("hud-nothing", .error(.nothingHeard), "", ""),
+            ("hud-error", .error(.startFailed(CaptureError.noInputDevice)), "", ""),
+            ("hud-microphone", .error(.startFailed(CaptureError.microphoneDenied)), "", ""),
+            ("hud-noselection", .error(.startFailed(DictationError.noSelection)), "", ""),
+            ("hud-language", .error(.startFailed(TranscribeError.modelMissing("zh_TW"))), "", ""),
+            ("hud-preparing", .error(.modelPreparing), "", ""),
+            ("hud-ready", .notice(.modelReady(hotkey: HotkeyChoice.fn.label)), "", ""),
+            ("hud-cancelled", .notice(.cancelled("這次發版要做三件事第一更新登入頁第二修掉那個閃退的問題第三寫 release notes，然後通知大家下週二之前要測完")), "", ""),
+            ("hud-cancelled-command", .notice(.commandCancelled), "", ""),
             ("hud-edit-failed", .error(Polisher.editFailure(Explainer.Failure.tooLong)), "", ""),
         ]
         for (name, state, final, volatile) in samples {
             pipeline.debugSet(state: state, finalText: final, volatileText: volatile)
-            let view = NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings))
-            written.append(try snapshot(view, to: dir.appendingPathComponent("\(name).png")))
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("\(name).png")))
         }
         let long = PromptDraft(lines: [
             PromptLine(text: "我想要加一個 cache，十分鐘內不要重複抓。", section: .goal),
@@ -59,8 +67,9 @@ enum UIRender {
         }
         for (name, report, text) in reports {
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report, mode: report.replaced ? .command : .dictate)
-            written.append(try snapshot(NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings)), to: dir.appendingPathComponent("\(name).png")))
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("\(name).png")))
         }
+        if notch { return written }     // the windows below have nothing to do with the notch
         let answer = "這個錯誤表示程式對 undefined 呼叫了 map。最可能的原因是 OrderList.tsx 第 24 行的資料還沒載入就先畫出來。先檢查那一行用的變數有沒有初始值。"
         for (name, phase) in [("answer-loading", .loading), ("answer-done", .answered(answer)), ("answer-long", .answered(Array(repeating: answer, count: 8).joined(separator: "\n"))),
                               ("answer-failed", .failed(.noAnswer)), ("answer-toolong", .failed(.tooLong)), ("answer-unavailable", .failed(.unavailable))] as [(String, AnswerPanelController.Phase)] {
@@ -104,6 +113,31 @@ enum UIRender {
         written.append(try snapshot(sections.panel.contentView!, to: dir.appendingPathComponent("fix-prompt.png")))
         try? FileManager.default.removeItem(at: dir.appendingPathComponent("demo-corrections.json"))
         return written
+    }
+
+    /// The sizes of a 14-inch MacBook Pro as assumed in the design; the app reads the real ones from macOS.
+    static let notchScreen = ScreenMetrics(frame: NSRect(x: 0, y: 0, width: 1512, height: 982), visibleFrame: NSRect(x: 0, y: 80, width: 1512, height: 869),
+                                           safeTop: 32, leftWidth: 663.5, rightWidth: 663.5)
+    static let flatScreen = ScreenMetrics(frame: NSRect(x: 0, y: 0, width: 1920, height: 1080), visibleFrame: NSRect(x: 0, y: 0, width: 1920, height: 1050))
+
+    /// The HUD at the top of a stand-in screen with a menu bar and a window under it.
+    private static func hud(_ pipeline: Pipeline, _ settings: Settings, _ notch: Bool, to url: URL) throws -> URL {
+        let screen = notch ? notchScreen : flatScreen, content = HUDContent(pipeline, settings: settings)
+        var form = content.form
+        if case .card = form {
+            let v = NSHostingView(rootView: HUDView(content: content, place: HUDPlacement.make(form, on: screen)))
+            form = .card(height: ceil(v.fittingSize.height))
+        }
+        let place = HUDPlacement.make(form, on: screen), top = screen.frame.maxY, left = screen.frame.midX - 260
+        func at(_ r: NSRect) -> CGSize { CGSize(width: r.minX - left, height: top - r.maxY) }
+        let view = ZStack(alignment: .topLeading) {
+            Color(nsColor: .windowBackgroundColor)
+            Color(nsColor: .underPageBackgroundColor).frame(height: screen.barHeight)
+            if let n = place.neck { NotchNeck().fill(.black).frame(width: n.width + NotchNeck.fillet * 2, height: n.height).offset(at(n.insetBy(dx: -NotchNeck.fillet, dy: 0))) }
+            HUDView(content: content, place: place).frame(width: place.frame.width, height: place.frame.height).offset(at(place.frame))
+        }
+        .frame(width: 520, height: top - place.frame.minY + 24, alignment: .topLeading).clipped()
+        return try snapshot(NSHostingView(rootView: view), to: url)
     }
 
     private static func snapshot(_ view: NSView, to url: URL) throws -> URL {

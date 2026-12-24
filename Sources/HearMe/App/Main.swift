@@ -12,7 +12,7 @@ struct HearMeMain {
             NSApp.setActivationPolicy(.prohibited)
             NSApp.appearance = NSAppearance(named: args.contains("--dark") ? .darkAqua : .aqua)
             do {
-                let files = try MainActor.assumeIsolated { try UIRender.render(to: URL(fileURLWithPath: dir), settings: Settings.shared) }
+                let files = try MainActor.assumeIsolated { try UIRender.render(to: URL(fileURLWithPath: dir), settings: Settings.shared, notch: args.contains("--notch")) }
                 for f in files { print("wrote", f.path) }
                 exit(0)
             } catch {
@@ -56,7 +56,7 @@ enum CLI {
         HearMe --paste-to <pid> "<文字>"                    用 App 自己的貼上流程貼進某個程序，回報有沒有被讀走
         HearMe --stress-hud <次數>                         反覆切換 HUD 狀態
         CFFIXED_USER_HOME=<暫存資料夾> HearMe --ui-test <dir>   用真的視窗與按鍵走一遍「改上一句」與貼上
-        HearMe --render-ui <dir> [--dark]                        把 HUD 各狀態與設定頁離屏畫成 PNG
+        HearMe --render-ui <dir> [--dark] [--notch]             把 HUD 各狀態與設定頁離屏畫成 PNG
         """
     }
 

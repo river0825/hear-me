@@ -161,9 +161,10 @@ final class TranslatorTests: XCTestCase {
         p.debugSet(state: .done("會議"), finalText: "", volatileText: "", report: r)
         XCTAssertEqual(HUDAction.of(p), .openModelSettings)
         var waiting = PasteReport(.init(text: "會議", untranslated: ["會議"]), to: .english)
-        waiting.explain(("這台 Mac 還在下載需要的模型，晚點再試。", false))
+        waiting.explain((Polisher.preparing, true))
         p.debugSet(state: .done("會議"), finalText: "", volatileText: "", report: waiting)
-        XCTAssertEqual(HUDAction.of(p), .fix)
+        XCTAssertEqual(HUDAction.of(p), .openModelSettings)
+        XCTAssertEqual(waiting.note, "Apple Intelligence 還在準備，所以不能翻譯。貼的是原話。")
         XCTAssertEqual(waiting.title, "已貼上，沒有翻成英文")
     }
 }

@@ -8,7 +8,7 @@ enum PipelineState: Equatable {
     case done(String)
     /// The text is ready and on the clipboard, but did not reach the app.
     case notPasted(String, noPermission: Bool)
-    case error(String)
+    case error(HUDNotice)
     /// A short message that is not about a dictation in progress, e.g. "記住了".
     case notice(HUDNotice)
 
@@ -18,13 +18,6 @@ enum PipelineState: Equatable {
         default: return false
         }
     }
-}
-
-struct HUDNotice: Equatable {
-    var ok = true
-    var title: String
-    var detail: String
-    var seconds: TimeInterval
 }
 
 /// What the HUD says about a pasted dictation besides its text.
@@ -81,6 +74,7 @@ struct PasteReport: Equatable {
     }
 
     init() {}
+    static let notPolished: PasteReport = { var r = PasteReport(); r.fallback = .notPolished; return r }()
     init(_ d: PromptDraft) {
         rows = d.isSectioned ? d.rows : []
         untranslated = d.untranslated
@@ -121,6 +115,10 @@ final class Pipeline: ObservableObject {
     @Published private(set) var state: PipelineState = .idle
     @Published private(set) var finalText = ""
     @Published private(set) var volatileText = ""
+    /// How loud the microphone is, 0–1, measured.
+    @Published private(set) var level: Float = 0
+    /// ⌘V is on its way: too late to cancel.
+    @Published private(set) var isPasting = false
 
     private let settings: Settings
     private let capture = AudioCapture()
@@ -137,6 +135,13 @@ final class Pipeline: ObservableObject {
     var isHovered: () -> Bool = { false }
     private(set) var report = PasteReport()
     var onQuestion: ((Question) -> Void)?
+    /// The user was told that the model is still being downloaded.
+    var onModelPreparing: () -> Void = {}
+    /// What was heard, as the recogniser wrote it, while a dictation is worked on.
+    private var heard: Heard?
+    /// A cancelled dictation, for as long as 還是要貼上 is on the screen. Only in memory.
+    private(set) var undo: Heard?
+    struct Heard: Equatable { var text: String, localeId: String, audioSeconds: Double }
     private var toldModelMissing = false
     private var told = Set<String>()
     private var hideAt = Date.distantPast
@@ -163,6 +168,9 @@ final class Pipeline: ObservableObject {
         return false
     }
 
+    /// Cancelling still keeps the text from being pasted.
+    var canCancel: Bool { (isListening || state == .polishing) && !isPasting }
+
     /// Returns false when a dictation is still being worked on.
     @discardableResult
     func start(mode: DictationMode) -> Bool {
@@ -175,6 +183,7 @@ final class Pipeline: ObservableObject {
         hideTimer?.invalidate()
         TextInjector.settle()
         unpastedText = nil
+        (undo, heard, level, isPasting) = (nil, nil, 0, false)
         self.mode = mode
         report = PasteReport()
         targetApp = Self.frontApp()
@@ -199,7 +208,7 @@ final class Pipeline: ObservableObject {
                     guard session == mine else { return }
                     selectedText = selection
                     if (selection ?? "").isEmpty {
-                        throw NSError(domain: "HearMe", code: 1, userInfo: [NSLocalizedDescriptionKey: "沒有選取文字。先選一段文字，再按住 ⇧ 加快捷鍵說指令。"])
+                        throw DictationError.noSelection
                     }
                 }
                 let t = Transcriber()
@@ -215,7 +224,7 @@ final class Pipeline: ObservableObject {
                 }
                 guard let started else {
                     await t.cancel()
-                    throw NSError(domain: "HearMe", code: 10, userInfo: [NSLocalizedDescriptionKey: "語音辨識啟動逾時（20 秒）。語言模型可能還在下載，稍後再試。"])
+                    throw DictationError.startTimeout
                 }
                 if let error = started { throw error }
                 guard session == mine, isListening else {
@@ -224,8 +233,10 @@ final class Pipeline: ObservableObject {
                     return
                 }
                 transcriber = t
-                let format = try await capture.start { buffer, time in
+                let format = try await capture.start { [weak self] buffer, time in
                     t.feed(buffer, at: time)
+                    let level = AudioCapture.level(of: buffer)
+                    DispatchQueue.main.async { if let self, self.session == mine, self.isListening { self.level = level } }
                 }
                 guard session == mine else { return }
                 Log.info("capture started: \(format.sampleRate) Hz ch=\(format.channelCount)")
@@ -233,7 +244,8 @@ final class Pipeline: ObservableObject {
             } catch {
                 guard session == mine, isListening else { return }
                 EventLog.record("start-failed", error: error)
-                await fail(error.localizedDescription)
+                Log.warn("start failed: \(error.localizedDescription)")
+                await fail(.startFailed(error))
             }
         }
         return true
@@ -279,93 +291,102 @@ final class Pipeline: ObservableObject {
             transcriber = nil
             EventLog.record("transcribed", seconds: audioSeconds, chars: rawText.count)
             Log.info("raw (\(String(format: "%.2f", transcribeSeconds))s, audio \(String(format: "%.1f", audioSeconds))s): \(Log.redact(rawText))")
-            let raw = TextRules.prepare(rawText, localeId: spokenLocale, store: .shared,
-                                        terms: settings.devVocabulary ? settings.vocabularyTerms : nil)
-            guard !raw.isEmpty else {
-                finish(.error("沒聽到內容"), after: 1.5)
-                return
-            }
-            if mode == .dictate, let front = Self.frontApp() { targetApp = front }
-            let bundleId = targetApp?.bundleIdentifier
-            let tone = settings.tone(forBundleId: bundleId)
-            let t1 = Date()
-            var output: String
-            var prompt: PromptDraft?
-            var translation: Translator.Result?
-            if mode == .command, let selected = selectedText {
-                @MainActor func ask(rewritten: String? = nil) {
-                    EventLog.record(rewritten == nil ? "question" : "rewrite-shown", chars: selected.count, app: bundleId)
-                    setIdle()
-                    onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt, rewritten: rewritten))
-                }
-                if Explainer.intent(of: raw) == .answer { return ask() }
-                guard session == mine else { return }
-                do {
-                    let changed = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
-                    guard session == mine else { return }
-                    // Three design reviews each found wording or text that slipped past every rule for when to paste
-                    // over the selection, so that is never decided here: the user sees the result and presses 換掉原文.
-                    return Explainer.isExplanation(changed, insteadOf: selected, instruction: raw) ? ask() : ask(rewritten: changed)
-                } catch {
-                    guard session == mine else { return }
-                    EventLog.record("command-failed", error: error)
-                    await fail(Polisher.editFailure(error), seconds: 8)
-                    return
-                }
-            } else if settings.polishEnabled {
-                let request = PolishRequest(
-                    raw: raw, tone: tone, outputLanguage: settings.outputLanguage,
-                    dictionary: settings.dictionary, appName: targetApp?.localizedName,
-                    speechLocale: spokenLocale, corrections: CorrectionStore.shared.items
-                )
-                if tone == .aiPrompt {
-                    prompt = await Polisher.prompt(request, english: settings.promptInEnglish)?.mapText { CorrectionStore.shared.apply($0).0 }
-                }
-                if let prompt {
-                    output = prompt.text(oneLine: Settings.isTerminal(bundleId))
-                } else {
-                    let written = await Polisher.write(request)
-                    (output, translation) = (written.text, written.translation)
-                    if tone == .aiPrompt, Settings.isTerminal(bundleId) { output = output.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression) }
-                }
-            } else {
-                output = TextRules.basicCleanup(raw)
-            }
-            guard session == mine else { return }
-            // Last word goes to what the user taught us: the model may have written the mistake itself.
-            if prompt == nil { output = CorrectionStore.shared.apply(output).0 }
-            let polishSeconds = Date().timeIntervalSince(t1)
-            guard !output.isEmpty else {
-                finish(.error("整理後是空的"), after: 1.5)
-                return
-            }
-            // Dictation goes where the cursor is now.
-            if let front = Self.frontApp() {
-                targetApp = front
-            } else if let app = targetApp, NSWorkspace.shared.frontmostApplication != app {
-                app.activate()
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                guard session == mine else { return }
-            }
-            RunMarker.stage("pasting")
-            let outcome = await deliver(output)
-            EventLog.record("paste", seconds: polishSeconds, chars: output.count, app: targetApp?.bundleIdentifier, detail: outcome.eventName)
-            Log.info("output (\(String(format: "%.2f", polishSeconds))s, tone \(tone.rawValue)) app=\(targetApp?.bundleIdentifier ?? "-") paste=\(outcome.rawValue): \(Log.redact(output))")
-            History.shared.append(HistoryEntry(
-                date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: tone.rawValue,
-                raw: raw, output: output, audioSeconds: audioSeconds,
-                transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds,
-                translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (translation.map { !$0.failed } ?? false)
-            ))
-            guard session == mine else { return }
-            if let prompt { report = makeReport(prompt) }
-            else if let translation { report = makeReport(PasteReport(translation, to: settings.outputLanguage)) }
-            else if mode == .dictate, tone == .verbatim || !settings.polishEnabled, let r = notTranslatedReport(output, bundleId: bundleId) { report = r }
-            show(outcome, of: output)
+            await work(on: Heard(text: rawText, localeId: spokenLocale, audioSeconds: audioSeconds), transcribeSeconds: transcribeSeconds, stoppedAt: stoppedAt)
         }
     }
 
-    static let selectionChanged = HUDNotice(ok: false, title: "選取的文字變了，沒有換掉", detail: "改好的內容已複製。重新選取要換的那段，再按 ⌘V。", seconds: 8)
+    /// From what was heard to the paste.
+    private func work(on input: Heard, transcribeSeconds: Double, stoppedAt: Date) async {
+        let mine = session
+        heard = input
+        let spokenLocale = input.localeId, audioSeconds = input.audioSeconds, rawText = input.text
+        let raw = TextRules.prepare(rawText, localeId: spokenLocale, store: .shared,
+                                    terms: settings.devVocabulary ? settings.vocabularyTerms : nil)
+        guard !raw.isEmpty else { return finish(.nothingHeard) }
+        if mode == .dictate, let front = Self.frontApp() { targetApp = front }
+        let bundleId = targetApp?.bundleIdentifier
+        let tone = settings.tone(forBundleId: bundleId)
+        let t1 = Date()
+        var output: String
+        var prompt: PromptDraft?
+        var translation: Translator.Result?
+        var isRaw = false
+        if mode == .command, let selected = selectedText {
+            @MainActor func ask(rewritten: String? = nil) {
+                EventLog.record(rewritten == nil ? "question" : "rewrite-shown", chars: selected.count, app: bundleId)
+                setIdle()
+                onQuestion?(Question(selected: selected, text: raw, app: bundleId, asked: stoppedAt, rewritten: rewritten))
+            }
+            if Explainer.intent(of: raw) == .answer { return ask() }
+            guard session == mine else { return }
+            do {
+                let changed = try await Polisher.applyCommand(selected: selected, instruction: raw, speechLocale: spokenLocale)
+                guard session == mine else { return }
+                // Three design reviews each found wording or text that slipped past every rule for when to paste
+                // over the selection, so that is never decided here: the user sees the result and presses 換掉原文.
+                return Explainer.isExplanation(changed, insteadOf: selected, instruction: raw) ? ask() : ask(rewritten: changed)
+            } catch {
+                guard session == mine else { return }
+                EventLog.record("command-failed", error: error)
+                let notice = Polisher.editFailure(error)
+                if notice == .modelPreparing { onModelPreparing() }
+                await fail(notice)
+                return
+            }
+        } else if settings.polishEnabled {
+            let request = PolishRequest(
+                raw: raw, tone: tone, outputLanguage: settings.outputLanguage,
+                dictionary: settings.dictionary, appName: targetApp?.localizedName,
+                speechLocale: spokenLocale, corrections: CorrectionStore.shared.items
+            )
+            if tone == .aiPrompt {
+                prompt = await Polisher.prompt(request, english: settings.promptInEnglish)?.mapText { CorrectionStore.shared.apply($0).0 }
+            }
+            if let prompt {
+                output = prompt.text(oneLine: Settings.isTerminal(bundleId))
+            } else {
+                let written = await Polisher.write(request)
+                (output, translation) = (written.text, written.translation)
+                isRaw = tone != .verbatim && !written.usedModel && Polisher.isPreparing
+                if tone == .aiPrompt, Settings.isTerminal(bundleId) { output = output.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression) }
+            }
+        } else {
+            output = TextRules.basicCleanup(raw)
+        }
+        guard session == mine else { return }
+        // Last word goes to what the user taught us: the model may have written the mistake itself.
+        if prompt == nil { output = CorrectionStore.shared.apply(output).0 }
+        let polishSeconds = Date().timeIntervalSince(t1)
+        guard !output.isEmpty else { return finish(.nothingLeft) }
+        // Dictation goes where the cursor is now.
+        if let front = Self.frontApp() {
+            targetApp = front
+        } else if let app = targetApp, NSWorkspace.shared.frontmostApplication != app {
+            app.activate()
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard session == mine else { return }
+        }
+        RunMarker.stage("pasting")
+        isPasting = true
+        let outcome = await deliver(output)
+        if session == mine { isPasting = false }
+        EventLog.record("paste", seconds: polishSeconds, chars: output.count, app: targetApp?.bundleIdentifier, detail: outcome.eventName)
+        Log.info("output (\(String(format: "%.2f", polishSeconds))s, tone \(tone.rawValue)) app=\(targetApp?.bundleIdentifier ?? "-") paste=\(outcome.rawValue): \(Log.redact(output))")
+        History.shared.append(HistoryEntry(
+            date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: tone.rawValue,
+            raw: raw, output: output, audioSeconds: audioSeconds,
+            transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds,
+            translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (translation.map { !$0.failed } ?? false)
+        ))
+        guard session == mine else { return }
+        if let prompt { report = makeReport(prompt) }
+        else if let translation { report = makeReport(PasteReport(translation, to: settings.outputLanguage)) }
+        else if mode == .dictate, tone == .verbatim || !settings.polishEnabled, let r = notTranslatedReport(output, bundleId: bundleId) { report = r }
+        else if isRaw { report = makeReport(.notPolished) }
+        show(outcome, of: output)
+    }
+
+    static let selectionChanged = HUDNotice(.info, title: "選取的文字變了，沒有換掉", detail: "改好的內容已複製。重新選取要換的那段，再按 ⌘V。", seconds: 8)
 
     /// 換掉原文: the window may have been open for a while, so the same text has to be selected still.
     func replaceSelection(_ q: Question, pid: pid_t? = nil) async {
@@ -389,11 +410,14 @@ final class Pipeline: ObservableObject {
         show(outcome, of: text)
     }
 
+    /// Tests only: ⌘V goes to this process and nowhere else.
+    var pastePid: pid_t?
+
     /// Paste, and keep watching for the user's own ⌘V when nothing took the text. `pid`: tests only.
     func deliver(_ output: String, pid: pid_t? = nil) async -> TextInjector.PasteOutcome {
         let mine = session
         if mode == .dictate { fixedCopy = nil }
-        let outcome = await TextInjector.paste(output, restoreClipboard: settings.restoreClipboard, pid: pid) { [weak self] in
+        let outcome = await TextInjector.paste(output, restoreClipboard: settings.restoreClipboard, pid: pid ?? pastePid) { [weak self] in
             self?.pastedLate(output)
         }
         if session == mine, outcome != .pasted { unpastedText = output }
@@ -427,12 +451,15 @@ final class Pipeline: ObservableObject {
         var r = report
         if r.fallback == .notPolished, !Polisher.isAvailable {
             // The model is off: once is enough.
-            if toldModelMissing { r.fallback = .none }
+            if toldModelMissing { r.fallback = .none } else {
+                r.modelProblem = Polisher.whyUnavailable?.text
+                if Polisher.isPreparing { r.hint = "Apple Intelligence 還在準備，貼的是你說的原話。好了會通知你。" }
+            }
             toldModelMissing = true
-            r.modelProblem = Polisher.whyUnavailable?.text
         }
         // Said every time: the text that was pasted is in the wrong language.
         if r.fallback == .notTranslated { r.explain(Polisher.whyUnavailable) }
+        if r.fallback != .none, Polisher.isPreparing { onModelPreparing() }
         // Said once, so it waits for a paste that shows what changed: "git status" or a failure does not.
         r.isNews = !settings.promptNews.isEmpty && r.note == nil && !r.rows.isEmpty
         return r
@@ -444,7 +471,9 @@ final class Pipeline: ObservableObject {
         case .pasted:
             if let key = report.onceKey { told.insert(key) }
             let least: Double = report.isNews ? 20 : report.opensSystemSettings ? 15 : !report.untranslated.isEmpty || report.fallback == .notTranslated ? 8 : 0
-            finish(.done(output), after: max(least, min(12, 6 + Double(output.count) / 10)))
+            // Only "已貼上": nothing on it takes long to read, and 改這句 stays in the menu.
+            let plain = report == PasteReport()
+            finish(.done(output), after: plain ? 6 : max(least, min(12, 6 + Double(output.count) / 10)))
         case .notRead: finish(.notPasted(output, noPermission: false), after: 12)
         case .noPermission: finish(.notPasted(output, noPermission: true), after: 15)
         }
@@ -492,10 +521,40 @@ final class Pipeline: ObservableObject {
         self.report = report
         self.finalText = finalText
         self.volatileText = volatileText
+        heard = nil
         self.state = state
     }
 
-    /// Hard reset from any state; used by the menu's 取消 and as the escape hatch.
+    /// Esc, the close button or the menu. Once is enough, because it can be taken back.
+    func cancelByUser() {
+        guard canCancel else { if !state.isFinished { cancel() }; return dismissResult() }
+        let live = finalText + volatileText
+        let taken = heard ?? Heard(text: live, localeId: settings.speechLocale, audioSeconds: startedAt.map { Date().timeIntervalSince($0) } ?? 0)
+        let wasCommand = mode == .command
+        cancel()
+        if wasCommand { return finish(.notice(.commandCancelled), after: HUDNotice.commandCancelled.seconds) }
+        let text = taken.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        let notice = HUDNotice.cancelled(text)
+        finish(.notice(notice), after: notice.seconds)
+        undo = taken
+    }
+
+    /// 還是要貼上: go on from what was heard.
+    func pasteAnyway() {
+        guard let taken = undo, state.isFinished else { return }
+        EventLog.record("cancel-undone")
+        session += 1
+        undo = nil
+        hideTimer?.invalidate()
+        TextInjector.settle()
+        report = PasteReport()
+        state = .polishing
+        RunMarker.stage("polishing")
+        Task { await work(on: taken, transcribeSeconds: 0, stoppedAt: Date()) }
+    }
+
+    /// Hard reset from any state; used before an update and as the escape hatch.
     func cancel() {
         Log.info("cancel from \(stateName)")
         EventLog.record("cancelled")
@@ -508,18 +567,22 @@ final class Pipeline: ObservableObject {
         setIdle()
     }
 
-    private func fail(_ message: String, seconds: TimeInterval = 3) async {
-        Log.warn("fail: \(message)")
+    private func fail(_ notice: HUDNotice) async {
+        Log.warn("fail: \(notice.title)")
         let mine = session
         capture.stop()
         let t = transcriber
         transcriber = nil
         await t?.cancel()
         guard session == mine else { return }
-        finish(.error(message), after: seconds)
+        finish(.error(notice), after: notice.seconds)
     }
 
+    /// Nothing went wrong, there is just nothing to paste.
+    private func finish(_ notice: HUDNotice) { finish(.error(notice), after: notice.seconds) }
+
     private func setIdle() {
+        (heard, undo, isPasting) = (nil, nil, false)
         state = .idle
         endActivity()
         RunMarker.stage("idle")
@@ -531,8 +594,11 @@ final class Pipeline: ObservableObject {
     }
 
     private func finish(_ result: PipelineState, after seconds: TimeInterval) {
+        (heard, undo, isPasting) = (nil, nil, false)
         state = result
         shownAt = Date()
+        // VoiceOver reads the message first; only then can the user get to the button.
+        let seconds = NSWorkspace.shared.isVoiceOverEnabled ? seconds * 2 : seconds
         endActivity()
         RunMarker.stage("idle")
         hideAt = Date().addingTimeInterval(seconds)
@@ -554,6 +620,7 @@ final class Pipeline: ObservableObject {
     func dismissResult() {
         hideTimer?.invalidate()
         guard state.isFinished else { return }
+        undo = nil
         state = .idle
     }
 }

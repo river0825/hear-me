@@ -172,6 +172,8 @@ final class PromptTextTests: XCTestCase {
 
     /// Design review 3: the general cleanup turned "wait until I say so" into "go ahead". Only its punctuation is used.
     func testWithoutSectionsTheWordsAreStillTheSpeakers() async {
+        Polisher.pretend = .available     // the answers are given below; macOS may be downloading the real model
+        defer { Polisher.pretend = nil }
         for (raw, model) in [
             ("資料庫的備份昨天失敗了硬碟滿了舊的備份只留七天其他的刪掉但是每個月一號的那份不能刪刪之前先列出來給我看我說可以你再動手最後把剩下的空間告訴我",
              "資料庫的備份昨天失敗了，硬碟滿了，舊的備份只留七天，其他的刪掉，但每月一號的那份不能刪，刪之前先列出來給我看，你可以再動手，最後把剩下的空間告訴我。"),
@@ -191,6 +193,8 @@ final class PromptTextTests: XCTestCase {
     }
 
     func testAStretchThatCouldNotBeCutNeverClaimsToBeTidied() async {
+        Polisher.pretend = .available     // the answers are given below; macOS may be downloading the real model
+        defer { Polisher.pretend = nil }
         let raw = "登入頁在手機上會跑版按鈕被切掉我想要改成一欄不要動桌機版改完用手機寬度看一下有沒有問題"
         // No time for the model: nothing is cut.
         let said = await PromptBuilder.build(raw, english: false, seconds: 0)
