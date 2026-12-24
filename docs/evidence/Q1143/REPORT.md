@@ -43,7 +43,7 @@
 - `Polisher.borrowsFromExample`：整理那一步抄了範例就重做。
 - AI 提示某句翻不出來時，改用上面的翻譯再試。
 - HUD：翻好顯示「已貼上（英文）」；沒翻成顯示「已貼上，沒有翻成英文」與原因、去哪裡改。
-- **移除 Q1091 的第二關**（`finishEnglish`、`--finish-english`）與它的 `EnglishRepairTests`：那段程式沒有了，測試的對象也不存在；它要防的「夾中文」改由上面的檢查擋，並用 Q1091 原本的 8 句重量過（0/96）。`PolisherPromptTests` 少一個「提示詞要含 English」的斷言，因為整理的提示詞現在刻意不提輸出語言。
+- **移除 Q1091 的第二關**（`finishEnglish`、`--finish-english`）與它的 `EnglishRepairTests`：那段程式沒有了，測試的對象也不存在；它要防的「夾中文」改由上面的檢查擋，並用 Q1091 原本的 8 句重量過（0/96，`raw/q1091-set.txt`）。`PolisherPromptTests` 少一個「提示詞要含 English」的斷言，因為整理的提示詞現在刻意不提輸出語言。
 
 代價：翻譯多跑一次模型，五個案例裡一句約 1–2 秒；AI 提示輸出英文長句約 8 秒。
 
@@ -80,3 +80,11 @@
 - main `37f7d6d`（推之前 fetch，origin/main 沒有別人的新 commit）；`scripts/release-local.sh 0.4.2` exit 0（`raw/release-local.log`）。https://github.com/river0825/hear-me/releases/tag/v0.4.2 ，`HearMe.zip` 2,105,447 bytes，sha256 `26f120cf…03ad4c`。
 - 讀回（`raw/release-readback.log`）：`releases/latest` 是 v0.4.2、指向 37f7d6d；zip sha256 一致；`spctl` accepted、Notarized Developer ID；Info.plist 0.4.2。用**下載回來的正式版**跑 zh1→英、en3→中，都翻對。
 - 復原：把 v0.4.1 設回最新版；已更新的人要手動裝回。
+
+## Discord
+
+threads.json key `hearme`，message ID 1585554061594333294，artifact https://claude.ai/artifact/PpDkUW51Kpq7WqCjKQMmFn ，讀回 `raw/discord-readback.json`。
+
+## 清理
+
+清理：刪了 3 項 0.55G；df 剩餘 495.51G → 496.07G；留著 0 項 另外移除自己開的比對用 worktree `hearme-wt-q1143-v040`。交付 worktree `hearme-wt-q1143` 留著給驗收。
