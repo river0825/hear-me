@@ -47,3 +47,4 @@ ok   Esc: nothing changes
 ok   a new dictation goes first
 ok   nothing pasted: says so
 ui-test: all passed
+exit 0

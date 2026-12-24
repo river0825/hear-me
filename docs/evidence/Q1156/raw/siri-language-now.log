@@ -1,0 +1,7 @@
+# evidence-run Q1156
+$ defaults read com.apple.assistant.backedup 'Session Language'
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1156   git: 05b24d7661e711b402d4d1af980dc578ff33fd9f (q1156-main, clean)   start: 2026-12-24T17:49:10+08:00
+en-US
+
+# end: 2026-12-24T17:49:10+08:00  duration: 0.0s
+exit 0

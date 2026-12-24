@@ -16,7 +16,7 @@
 ## 做了什麼
 
 1. **跑原版的真視窗情境**：`UI_TEST_ONLY=redo`，新的空資料夾，全部通過，exit 0。記錄在 `review-2/ui-test.log`，截圖在 `review-2/ui/`。
-2. **另外補測**：把 Sources 複製到暫存位置，只在副本的 `UITest.swift` 加步驟，正式的 Sources 沒有動。結果在 `review-2/extra.log`（`X` 開頭的行），截圖在 `review-2/extra/`，加的步驟在 `review-2/extra-steps.swift.txt`。測了：
+2. **另外補測**：把 Sources 複製到暫存位置，只在副本的 `UITest.swift` 加步驟，正式的 Sources 沒有動。結果在 `review-2/extra.log`（`X` 開頭的行），截圖在 `review-2/extra/`，加的步驟在 `review-2/extra-steps.swift`。測了：
    - 真選單只用鍵盤做翻譯、換語氣、還原。
    - 按鈕旁點歪。
    - 讀不到內容的輸入框。
@@ -186,7 +186,7 @@
 - 跨程序的輔助使用選取：螢幕鎖著，macOS 不給輸入框。測試裡的 12 次與我這次的晚生效測試，都是直接問同一個程序裡的文字框。請在解鎖的 Mac 用備忘錄走一次翻譯與還原。
 - 真的切換 App、真 App、實體按鍵、真瀏海、麥克風、VoiceOver 念法、譯文品質。
 
-證據在 `docs/evidence/Q1156/review-2/recheck/`。補測步驟是 `extra-steps.swift.txt`，只加在暫存副本，沒有動到 `Sources`。
+證據在 `docs/evidence/Q1156/review-2/recheck/`。補測步驟是 `extra-steps.swift`，只加在暫存副本，沒有動到 `Sources`。
 
 ---
 

@@ -32,7 +32,7 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 | 替換或放剪貼簿，並清楚提示 | ✅ 用假模型、測試視窗 | `ui-test-release.log` |
 | 可還原 | ✅ 同上，來回 12 次 | `ui-test-release.log` |
 | 鍵盤可操作 | ✅ 送模擬按鍵；實體鍵盤未測 | `review-2/recheck/extra.log` |
-| 用 say 音檔測各動作 12 次 | **未驗**，一次都沒跑。模型不能用（R-CEO 裁決列未驗先發） | `raw/model-siri-language.log` |
+| 用 say 音檔測各動作 12 次 | **未驗**，一次都沒跑。模型不能用（R-CEO 裁決列未驗先發） | `raw/model-state-0.6.0.log` |
 | 公證發佈並讀回 | ✅ | `raw/release-0.6.0.log`、`raw/release-readback.log` |
 | 請 Lin 試的步驟 | ✅ | 下面 |
 
@@ -42,6 +42,8 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 - 第 2 輪（`design/review-2.md`）：另一位沒參與設計、第 1 輪和實作的 ux-designer 審實作 `da289a7`，結論「改完再發佈」。
 - 同一位複驗三次：`d894eb7` 找到 S3，`ba9ee89` 找到 S4，`a27e76a` 結論「**可以發佈**」。
 - 審查員每次都自己跑真視窗情境並另外補測（`review-2/`）。都在同一個程序裡模擬，沒有在真的 App 之間試過。
+- `review-2/` 記錄檔尾的 `exit` 是審查員事後照當時看到的數字補的，不是執行當下寫進檔案的。`extra-old-replacer.log` 的 exit 1 是預期的：那次故意配上舊程式。
+- `review-2/ui/52-moved.png` 和 `review-2/extra/x2-blind.png` 內容相同：兩個情境當時顯示同一句話，這就是 S1 的問題。
 
 ## 測試（程式 `a27e76a`）
 
@@ -60,7 +62,7 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 ## 未測
 
 - 真模型的翻譯與換語氣，每種 12 次。
-- 用輔助使用在別的 App 裡選取與替換：螢幕鎖著時 macOS 不給任何 App 的輸入框（`raw/ax-while-locked.log`）。
+- 用輔助使用在別的 App 裡選取與替換：螢幕鎖著時 macOS 不給任何 App 的輸入框（公司 repo 的 `hq/reports/hearme/Q1156-raw/ax-while-locked.log`）。
 - 備忘錄、瀏覽器、LINE、VS Code、Cursor、終端機；替換途中真的切換 App，以及退到背景的 App 會不會處理取消反白的按鍵。
 - 實體按鍵、⌃⌥⌘R 和別的程式衝突、真瀏海、麥克風、VoiceOver 念法、系統選單外觀與用滑鼠點選項。
 - 系統設定頁的實際名稱；改回 Siri 語言後模型會不會好、要多久。
@@ -74,7 +76,7 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 
 ## 模型為什麼不能用
 
-- 事實：這台的 Siri 語言在 15:45:32 從 zh-TW 變成 en-US，Mac 是繁體中文。macOS 記成兩者不符，15:45:47 卸掉模型（`raw/model-siri-language.log`）。
+- 事實：這台的 Siri 語言在 15:45:32 從 zh-TW 變成 en-US，Mac 是繁體中文。macOS 記成兩者不符，15:45:47 卸掉模型（`r1/model-siri-language.log`，系統記錄的摘錄）。17:49 再查仍是 `modelNotReady`、Siri 是 en-US（`raw/model-state-0.6.0.log`、`raw/siri-language-now.log`，exit 0）。
 - **推論**：是 iCloud 同步過來的。變更前 0.7 秒內有 iCloud 推播和 Siri 設定的抓取；螢幕從 12-18 就鎖著，當時 agent 的紀錄裡也沒有改語言的動作。沒有直接證據指出是哪一台裝置改的。
 - 我們沒有改任何系統設定。修法要 Lin 決定：把 Siri 語言改回和 Mac 一樣。
 - 詳細記錄含這台 Mac 的使用時間，不放公開 repo：公司 repo 的 `hq/reports/hearme/Q1156-raw/model-siri-who.log`。
@@ -115,5 +117,6 @@ threads.json key `hearme`，任務 Q1156，message `1585594939717460069`，給 L
 ## 沒解決、要交給別人的
 
 - 較早的分支 `origin/q1156-impl` 已在公開的 GitHub 上，歷史裡有 `raw/model-siri-who.log`（這台 Mac 的鎖屏時間、Siri 的 iCloud 活動、系統程序編號；沒有密鑰、姓名或口述內容）。main 裡沒有。建議 R-CEO 刪掉那個遠端分支；分支不是我推的，我沒有動它。
+- 我的疏失：`ax-while-locked.log`（這台 Mac 當時在跑的 App 代號，沒有內容或密鑰）隨 `c58eac8` 推上了公開的 main，之後才移走，main 的歷史裡還看得到。要清掉得改寫 main 歷史（force push，目前禁止），我認為不值得；由 R-CEO 決定。
 - 清理：刪了 3 項 0.60G；df 剩餘 502.10G → 502.70G；留著 0 項
 - GitHub CI：main 這次的執行發佈時還在排隊。前一次（Q1154）失敗是 GitHub 沒派到 macOS 機器，不是程式問題。

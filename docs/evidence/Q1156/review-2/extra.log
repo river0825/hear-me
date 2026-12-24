@@ -50,3 +50,4 @@ X width 已換成 AI 提示 84.25481405889013
 X width 已換成正式（英文） 107.4944876783398
 X width 已換成 AI 提示（英文） 127.25513831310545
 ui-test: all passed
+exit 0

@@ -312,7 +312,7 @@
 
 0.5.0 說「不用做什麼，好了會通知你」。Siri 語言和 Mac 不一樣時這句是錯的：Apple 寫明[兩者要設成相同的支援語言，改了 Siri 語言還要等它下載完](https://support.apple.com/zh-tw/121115)。使用者不動手就永遠等不到。
 
-這台 Mac 現在就是這樣，工程留的系統記錄（`docs/evidence/Q1156/raw/model-siri-language.log`）看得到：Siri 在 15:45:32 變成 `en-US`；一秒後 macOS 記下 `selectedLanguageDoesNotMatchSelectedSiriLanguage（system: zh-TW, siri: en）`；15 秒內已下載的模型被移除。16:41 模型回報 `modelNotReady`（`docs/evidence/Q1154/raw/model-availability.2.log`）。所以「改完可能要重新下載」是實際會發生的。**還沒有驗過的是**：把語言改回來之後會不會好、要多久。
+這台 Mac 現在就是這樣，工程留的系統記錄（`docs/evidence/Q1156/r1/model-siri-language.log`）看得到：Siri 在 15:45:32 變成 `en-US`；一秒後 macOS 記下 `selectedLanguageDoesNotMatchSelectedSiriLanguage（system: zh-TW, siri: en）`；15 秒內已下載的模型被移除。16:41 模型回報 `modelNotReady`（`docs/evidence/Q1154/raw/model-availability.2.log`）。所以「改完可能要重新下載」是實際會發生的。**還沒有驗過的是**：把語言改回來之後會不會好、要多久。
 
 macOS 的設定頁自己也有這句（系統字串）：「Apple Intelligence需要將Mac和Siri設為相同語言。目前你的Mac設為%@，而Siri設為%@。」我們用同樣的說法。
 

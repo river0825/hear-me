@@ -1,0 +1,13 @@
+# evidence-run Q1156
+$ env CFFIXED_USER_HOME=/var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.7FWBfsdScF /private/tmp/claude-501/s/998844279845/scratchpad/dl.bNWZ/app/HearMe.app/Contents/MacOS/HearMe --doctor
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1156   git: 05b24d7661e711b402d4d1af980dc578ff33fd9f (q1156-main, clean)   start: 2026-12-24T17:49:10+08:00
+macOS: 版本27.2.1（版號26B131）
+accessibility: true
+microphone: 尚未詢問 input device: false
+on-device model: 不可用：modelNotReady，語言不一致：是
+speech locales installed: ["en_AU", "en_CA", "en_GB", "en_IE", "en_IN", "en_NZ", "en_SG", "en_US", "en_ZA", "zh_CN", "zh_TW"]
+history: /var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.7FWBfsdScF/Library/Application Support/HearMe/history.jsonl
+log: /var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.7FWBfsdScF/Library/Logs/HearMe.log
+
+# end: 2026-12-24T17:49:10+08:00  duration: 0.2s
+exit 0
