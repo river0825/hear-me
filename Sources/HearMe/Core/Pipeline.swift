@@ -166,6 +166,9 @@ final class Pipeline: ObservableObject {
     var unpastedText: String?
     /// The last dictation as the user fixed and copied it.
     var fixedCopy: String?
+    /// The last dictation as the user left it after 記住 without copying. Not every edit can be learned, so it cannot be made again from the corrections.
+    /// `entry`: the history line it belongs to.
+    var remembered: (entry: UUID, text: String)?
     /// True while the pointer rests on the HUD; a finished result then stays.
     var isHovered: () -> Bool = { false }
     private(set) var report = PasteReport()

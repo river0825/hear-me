@@ -147,6 +147,12 @@ enum UIRender {
             fix.refresh()
             written.append(try snapshot(fix.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
+        for (name, origin, shows) in [("fix-remembered", FixPanelController.Origin.pasted, FixPanelController.Shown.fixed),
+                                      ("fix-remembered-unpasted", .unpasted, .corrected), ("fix-corrected", .pasted, .corrected)] {
+            let fix = FixPanelController(store: empty)
+            fix.load("這個設定頁的介面很清楚，但是按鈕太小。", origin: origin, shows: shows)
+            written.append(try snapshot(fix.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
+        }
         let sections = FixPanelController(store: empty)
         sections.load(long.text(oneLine: false))
         sections.textView.string = long.text(oneLine: false).replacingOccurrences(of: "限制：", with: "背景：")

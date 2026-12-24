@@ -1,0 +1,10 @@
+# evidence-run Q1074
+$ env CFFIXED_USER_HOME=/var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.tbhNoAvlWa .build/debug/HearMe --transcribe /private/tmp/claude-501/s/285748849825/scratchpad/audio/zh-correction.wav
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1074   git: 099b37e5666f4f95dbddbe93ede6697126e06ffc (q1074-impl, clean)   start: 2026-12-24T18:01:52+08:00
+transcript (zh_TW, 0.34s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+
+# end: 2026-12-24T18:01:53+08:00  duration: 0.4s
+exit 0

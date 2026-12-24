@@ -1,0 +1,10 @@
+# evidence-run Q1074
+$ nice swift build -j 8
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1074   git: 86f337c95c313166ca4a4c148d6d583cd9120554 (q1074-impl, clean)   start: 2026-12-24T18:13:59+08:00
+Building for debugging...
+[Using on-disk description]
+[1 / 7]
+Build complete! (1.15秒)
+
+# end: 2026-12-24T18:14:06+08:00  duration: 6.3s
+exit 0

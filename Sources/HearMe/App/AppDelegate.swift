@@ -490,14 +490,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Fixed and copied before: go on from there, or the first fix would be lost.
         if let copy = pipeline.fixedCopy { fixPanel.open(copy, origin: .copied, translated: last.translated ?? false) }
         // Remembered but not copied: the fix must not come undone when the whole sentence is copied next time.
-        else { fixPanel.open(CorrectionStore.shared.apply(last.output).0, origin: onlyOnClipboard ? .unpasted : .pasted, translated: last.translated ?? false) }
+        else {
+            let kept = pipeline.remembered.flatMap { $0.entry == last.id ? $0.text : nil }
+            let sentence = kept ?? CorrectionStore.shared.apply(last.output).0
+            fixPanel.open(sentence, origin: onlyOnClipboard ? .unpasted : .pasted,
+                          shows: sentence == last.output ? .asPasted : kept == nil ? .corrected : .fixed, translated: last.translated ?? false)
+        }
+        fixing = last.id
     }
+
+    /// The history line in the panel.
+    private var fixing: UUID?
 
     private func fixed(_ result: FixPanelController.Result, _ sentence: String) {
         // Asked now, not when the panel opened: the user may have pasted the old sentence meanwhile.
         let howTo = pipeline.fixedCopy != nil ? "如果已經貼過，先選取那句，再按 ⌘V。"
             : pipeline.unpastedText != nil ? "先點一下要輸入的位置，再按 ⌘V。" : "要換掉原本那句，先選取它再按 ⌘V。"
-        if case .remembered(_, copied: false) = result {} else {
+        if case .remembered(_, copied: false) = result {
+            pipeline.remembered = fixing.map { ($0, sentence) }
+        } else {
             pipeline.unpastedText = nil     // the clipboard holds the fixed sentence from here on
             pipeline.fixedCopy = sentence
             pipeline.forgetPasted()         // which text is in the document now, nobody knows

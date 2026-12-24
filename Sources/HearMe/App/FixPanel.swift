@@ -13,6 +13,15 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         case copied
     }
 
+    /// Anything but the pasted sentence is worth copying as it is.
+    enum Shown {
+        case asPasted
+        /// The pasted sentence with the remembered corrections; other mistakes may be left.
+        case corrected
+        /// As the user left it.
+        case fixed
+    }
+
     /// The second value is the sentence as the user left it.
     var onDone: ((Result, String) -> Void)?
 
@@ -37,6 +46,8 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private var unchecked: Set<String> = []
     private var debounce: Timer?
     private var composing = false
+    private var shows: Shown = .asPasted
+    private var canSubmit: Bool { plan.canSubmit || (plan == .unchanged && shows != .asPasted) }
 
     init(store: CorrectionStore) {
         self.store = store
@@ -52,18 +63,19 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         zip(plan.items, checks).filter { $0.1.state == .on }.map(\.0)
     }
 
-    func open(_ sentence: String, origin: Origin = .pasted, translated: Bool = false) {
+    func open(_ sentence: String, origin: Origin = .pasted, shows: Shown = .asPasted, translated: Bool = false) {
         if isOpen { panel.makeKeyAndOrderFront(nil); return }
-        load(sentence, origin: origin, translated: translated)
+        load(sentence, origin: origin, shows: shows, translated: translated)
         place()
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(textView)
     }
 
-    func load(_ sentence: String, origin: Origin = .pasted, translated: Bool = false) {
+    func load(_ sentence: String, origin: Origin = .pasted, shows: Shown = .asPasted, translated: Bool = false) {
         original = sentence
         self.translated = translated
         self.origin = origin
+        self.shows = origin == .copied ? .fixed : shows
         unchecked = []
         textView.string = sentence
         textView.undoManager?.removeAllActions()
@@ -77,7 +89,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         panel.makeKeyAndOrderFront(nil)
         if textView.hasMarkedText() { showHint("先選好字，再按 Enter 記住或按 Esc 關閉，\(next)。"); return }
         refresh()
-        if !plan.canSubmit { showHint("先改好或按 Esc 關閉，\(next)。") }      // the text was emptied
+        if !canSubmit { showHint("先改好或按 Esc 關閉，\(next)。") }      // the text was emptied
         else { showHint("先按 Enter \(chosen.isEmpty ? "複製" : "記住")或按 Esc 關閉，\(next)。") }
     }
 
@@ -92,13 +104,13 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     /// Enter: the highlighted button.
     @objc func submitDefault() {
         refresh()
-        guard plan.canSubmit else { return }
+        guard canSubmit else { return }
         submit(copy: needsPaste || chosen.isEmpty)
     }
 
     @objc func submitCopy() {
         refresh()
-        guard plan.canSubmit else { return }
+        guard canSubmit else { return }
         submit(copy: true)
     }
 
@@ -173,7 +185,9 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
             return box
         }
         if checks.isEmpty {
-            if plan == .unchanged, needsPaste {
+            if plan == .unchanged, shows != .asPasted {
+                showHint((origin == .unpasted ? "這句還沒貼上。" : "") + (shows == .fixed ? "這是改好的句子，可以複製整句，也可以接著改。" : "已換上你記住的字，看過再複製整句，也可以接著改。"))
+            } else if plan == .unchanged, needsPaste {
                 showHint("直接改上面的錯字，以後會自動換掉。" + (origin == .unpasted ? "這句還沒貼上，" : "") + "改好會放進剪貼簿。")
             } else if plan == .onlyInsertDelete, text.count < original.count {
                 showHint("接著打對的字。只刪字不會記住，仍可複製整句。")     // the wrong word is gone, the right one not typed yet
@@ -215,15 +229,15 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
 
     private func updateButtons() {
         let learns = !chosen.isEmpty
-        let single = needsPaste || (plan.canSubmit && !learns)
+        let single = needsPaste || (canSubmit && !learns)
         let verb = learns && chosen.allSatisfy { $0.forget != nil } ? "忘掉" : "記住"
-        copyButton.title = learns || !plan.canSubmit ? "\(verb)並複製整句" : "複製整句"
+        copyButton.title = learns || !canSubmit ? "\(verb)並複製整句" : "複製整句"
         rememberButton.title = verb
         rememberButton.isHidden = single
-        copyButton.isEnabled = plan.canSubmit
-        rememberButton.isEnabled = plan.canSubmit
-        copyButton.bezelColor = single && plan.canSubmit ? .controlAccentColor : nil
-        rememberButton.bezelColor = plan.canSubmit ? .controlAccentColor : nil
+        copyButton.isEnabled = canSubmit
+        rememberButton.isEnabled = canSubmit
+        copyButton.bezelColor = single && canSubmit ? .controlAccentColor : nil
+        rememberButton.bezelColor = canSubmit ? .controlAccentColor : nil
     }
 
     /// Text → checkboxes → copy → remember → close. Kept by hand: the rows are rebuilt while typing.

@@ -80,7 +80,7 @@ extension Pipeline {
     private func settle(on version: Pasted.Version) {
         pasted?.shown = version
         pasted?.spare = nil
-        fixedCopy = nil
+        (fixedCopy, remembered) = (nil, nil)
         guard let id = pasted?.historyId else { return }
         History.shared.update(id) {
             ($0.output, $0.tone, $0.translated) = (version.text, version.tone.rawValue, version.language != .same)

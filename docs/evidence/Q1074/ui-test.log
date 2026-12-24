@@ -1,0 +1,215 @@
+# evidence-run Q1074
+$ env CFFIXED_USER_HOME=/var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.vLf7kyXd5f .build/debug/HearMe --ui-test /private/tmp/claude-501/s/285748849825/scratchpad/ui-final
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1074   git: 86f337c95c313166ca4a4c148d6d583cd9120554 (q1074-impl, clean)   start: 2026-12-24T18:13:59+08:00
+2026-12-24 18:14:04.152 HearMe[55454:286200287] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+2026-12-24 18:14:54.216 HearMe[55454:286234120] NSPasteboard: synchronous promise fulfillment requested from a background thread! This is likely to cause problems.
+[hearme] start failed: 這台電腦沒有麥克風輸入裝置
+[hearme] fail: 這台 Mac 沒有麥克風
+ok   no history: HUD says so
+ok   ⌃⌥⌘E registered
+ok   HUD takes clicks while it has a button
+ok   HUD does not take the keyboard
+ok   click beside the button puts the HUD away
+ok   first click on 改這句 opens the panel
+skip panel has the keyboard: the screen is locked
+ok   HUD is gone
+ok   Hear Me did not become the active app
+ok   shows the pasted sentence, not the command
+ok   cursor at the end
+ok   Enter without a change keeps the panel
+ok   Enter/Esc while composing are left to the input method
+ok   composing: says what Enter does, buttons off
+ok   dictation is refused while composing
+ok   composing given up: back to the first hint
+ok   preview offers 界麵→介面
+ok   dictation is refused while editing
+ok   Tab moves to the checkbox
+ok   ⇧Tab moves back to the text
+ok   Enter remembers and closes
+ok   a new sentence is fixed
+ok   reopened after 記住: the fix is in the sentence
+ok   reopened after 記住: 複製整句 is offered
+ok   edited and changed back: 複製整句 is still offered
+ok   reopened after 記住: Esc copies nothing
+ok   reopened after 記住: a click copies the fixed sentence
+ok   and says how to use it: 整句已複製 要換掉原本那句，先選取它再按 ⌘V。
+ok   reopened after 記住: Tab and Enter copies the fixed sentence
+ok   and says how to use it: 整句已複製 要換掉原本那句，先選取它再按 ⌘V。
+ok   reopened after 記住: ⌘Enter copies the fixed sentence
+ok   and says how to use it: 整句已複製 要換掉原本那句，先選取它再按 ⌘V。
+ok   reopened after 記住: Enter copies the fixed sentence
+ok   and says how to use it: 整句已複製 要換掉原本那句，先選取它再按 ⌘V。
+ok   opened once more after copying: can be copied again
+ok   without the kept sentence: does not call it fixed
+ok   a sound-alike: opens with the pasted sentence
+ok   a sound-alike: remembered, not copied
+ok   a sound-alike: reopened as the user left it
+ok   a sound-alike: ⌘Enter copies all of it
+ok   an added word: opens with the pasted sentence
+ok   an added word: remembered, not copied
+ok   an added word: reopened as the user left it
+ok   an added word: ⌘Enter copies all of it
+ok   a second lesson: opens with the pasted sentence
+ok   a second lesson: remembered, not copied
+ok   a second lesson: opens with the last edit
+ok   a second lesson: remembered, not copied
+ok   a second lesson: reopened as the user left it
+ok   a second lesson: ⌘Enter copies all of it
+ok   忘掉: opens with the pasted sentence
+ok   忘掉: remembered, not copied
+ok   忘掉: reopened as the user left it
+ok   忘掉: ⌘Enter copies all of it
+ok   the next sentence is not mixed up with the kept one
+note posting ⌃⌥⌘E to this process only does not reach Carbon; calling the handler
+ok   shortcut opens the panel
+ok   undoing it offers to forget
+ok   Space unticks (Optional(0) 複製整句 FocusCheckbox); only 複製整句 is left
+ok   forgotten
+ok   Esc closes
+ok   Esc closes with the focus on a checkbox
+ok   Esc closes with the focus on a button
+ok   Enter on 關閉 closes without remembering
+ok   two Tabs reach 記住並複製整句
+ok   Enter on 記住並複製整句 also copies
+ok   unpasted: the hint says it goes to the clipboard
+ok   unpasted: 先點一下要輸入的位置，再按 ⌘V。
+ok   reopened: the first fix is still there
+ok   reopened: does not claim it was or was not pasted
+ok   reopened: Enter copies both fixes
+ok   他→她 is only copied
+ok   他→她 taught nothing
+ok   dictation closes an untouched panel
+ok   losing the keyboard closes an untouched panel
+ok   a changed panel stays
+ok   long text scrolls inside the panel
+ok   ⌘A ⌘X empties the text
+ok   ⌘Z brings it back: 20
+ok   ⌘Enter copies the sentence
+ok   paste into a text field: pasted
+ok   clipboard restored
+ok   nothing takes the text: notRead
+ok   the user's own ⌘V works and is noticed
+ok   unpasted text stays on the clipboard
+ok   not pasted: a click puts the HUD away
+ok   panel says 還沒貼上
+ok   ⌘V inside the panel is not the user's paste
+ok   not pasted: a click puts the HUD away
+ok   the user pastes it after that
+ok   panel does not say 還沒貼上
+ok   after deleting a word the hint says to go on typing
+ok   nothing-heard: shown
+ok   nothing-heard: × puts it away
+ok   preparing: shown
+ok   preparing: × puts it away
+ok   no-microphone: shown
+ok   no-microphone: × puts it away
+ok   listening: shown
+ok   listening: clicks pass through, no close button without the pointer
+ok   listening: the menu bar form is 26 high
+note Esc tap installed: true, can cancel: true
+ok   cancelled: says so and offers to paste
+ok   the Esc tap is gone after listening
+ok   Esc puts a message away
+ok   idle: Esc is not watched
+ok   flat not-pasted after polishing is whole: 93
+ok   flat no-permission after polishing is whole: 93
+ok   flat preparing after polishing is whole: 138
+ok   flat no-microphone after polishing is whole: 60
+ok   notch not-pasted after polishing is whole: 93
+ok   notch no-permission after polishing is whole: 93
+ok   notch preparing after polishing is whole: 138
+ok   notch no-microphone after polishing is whole: 60
+ok   listening: a resting pointer does not take the clicks
+ok   listening: a pointer that comes gets the close button
+ok   a resting pointer does not keep a message
+ok   a 3-second message goes by itself
+ok   a command does not jump: (810.0, 998.0, 300.0, 46.0)
+ok   a field at the top is not covered: (770.0, 16.0, 380.0, 138.0)
+ok   with a notch the card hangs from it: (566.0, 811.0, 380.0, 138.0)
+ok   with a notch: × puts it away
+ok   edit while the model is downloaded: says so, no microphone
+ok   and waits for it
+ok   switched off: stops waiting
+ok   ⌃⌥⌘R registered
+ok   the line has both buttons: (150.0, 8.0, 52.0, 24.0) (210.0, 8.0, 146.0, 24.0)
+ok   the button opens the menu
+note menu: 「明天下午三點開會。」 | - | 翻成英文 | - | 語氣 | ✓一般 | 正式 | 口語 | AI 提示 | 照打
+ok   ↓ and Enter in the menu translate: 前面的字。Meeting at 3 pm tomorrow.
+ok   Hear Me is still not the active app
+ok   翻成英文 replaces the pasted text only: 前面的字。Meeting at 3 pm tomorrow.
+ok   the clipboard comes back
+ok   the same line of the history has the new text
+ok   a tone keeps the language
+ok   還原 brings the first text back: 前面的字。明天下午三點開會。
+ok   ⌘Z still works after it
+ok   the field selects the pasted text:{5, 9}
+ok   selected by the field, 1 of 12: there and back
+ok   selected by the field, 2 of 12: there and back
+ok   selected by the field, 3 of 12: there and back
+ok   selected by the field, 4 of 12: there and back
+ok   selected by the field, 5 of 12: there and back
+ok   selected by the field, 6 of 12: there and back
+ok   selected by the field, 7 of 12: there and back
+ok   selected by the field, 8 of 12: there and back
+ok   selected by the field, 9 of 12: there and back
+ok   selected by the field, 10 of 12: there and back
+ok   selected by the field, 11 of 12: there and back
+ok   selected by the field, 12 of 12: there and back
+ok   more than 200 characters are no problem
+ok   com.microsoft.VSCode, untouched: says that it is not certain
+ok   jp.naver.line.mac, untouched: says that it is not certain
+ok   another app in front, by the field: moved, selected {14, 0}
+ok   another app in front, the field no longer answers: moved, selected {14, 0}
+ok   another app in front, by keys: moved, selected {14, 0}
+ok   typed right after a field that is 0.05 s late: nothing is lost
+ok   typed right after a field that is 0.3 s late: nothing is lost
+ok   typing puts the line away
+ok   the caret moved: the text stays: 前面的字。明天下午三點開會。後來打的
+ok   says that the new one is on the clipboard: 沒換掉，英文版在剪貼簿
+ok   ⌘V by hand is noticed: 前面的字。明天下午三點開會。後來打的Meeting at 3 pm tomorrow.
+ok   a terminal: only the clipboard
+ok   the same text: says so
+ok   no translation: nothing changes
+ok   says what it is doing: 正在翻成英文…
+ok   Esc: nothing changes
+ok   a new dictation goes first
+ok   nothing pasted: says so
+ok   after the update Terminal uses the prompt tone
+ok   改回原來的方式 puts every app back
+ok   says so: 改回更新前的方式了
+ok   the note is not shown again
+ok   改這句 opens with the pasted text
+ok   changing a title teaches nothing
+ok   a translation teaches nothing
+ok   a question opens the window at once
+ok   Hear Me is still not the active app
+ok   no answer: offers another try
+ok   再試一次 answers
+ok   the answer is in the history, the selection is not
+ok   複製回答 copies the answer only
+ok   ⌘C without a selection copies everything
+ok   Enter copies too
+ok   Esc closes
+ok   changed code is shown at once and not asked again
+ok   複製改好的內容 copies and stays open
+ok   an edit only opens the window; the text is untouched
+ok   Esc: the text stays
+ok   Enter closes the window and asks for the replacement once
+ok   換掉原文 replaces only the selection: 前面。改好的後面。
+ok   and the clipboard comes back
+ok   ⌘Z brings the original back
+ok   a whole line keeps its line break
+ok   something else is selected by now: nothing is replaced, the result is on the clipboard
+ok   換掉原文 works with the mouse
+ok   in a terminal there is only copying
+ok   and Enter copies
+ok   does not take the keyboard from someone typing
+ok   nor when the answer arrives
+ok   a long answer scrolls
+ok   a new dictation closes it
+ok   closed while thinking: stays closed
+ok   export has events and no dictated text
+ui-test: all passed
+
+# end: 2026-12-24T18:15:11+08:00  duration: 71.5s
+exit 0

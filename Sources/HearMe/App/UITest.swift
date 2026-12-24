@@ -168,7 +168,82 @@ enum UITest {
         // Remembered but not copied: opened again, the first fix is in place.
         app.fixHotkey.onPress?()
         check("reopened after 記住: the fix is in the sentence", await until { fix.isOpen } && fix.textView.string == better)
+        // Q1074: that sentence is not the pasted one, so it can be copied as it is.
+        func onlyCopy() -> Bool { fix.copyButton.isEnabled && fix.copyButton.title == "複製整句" && fix.rememberButton.isHidden }
+        check("reopened after 記住: 複製整句 is offered", onlyCopy() && hint(fix).contains("這是改好的句子，可以複製整句"))
+        shot(fix.panel, "16-reopened-remembered")
+        fix.textView.string = better + "好"
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        _ = await until { !hint(fix).contains("這是改好的句子") }
+        fix.textView.string = better
+        fix.textDidChange(Notification(name: NSText.didChangeNotification))
+        check("edited and changed back: 複製整句 is still offered", await until { hint(fix).contains("這是改好的句子") } && onlyCopy())
         await key(esc)
+        check("reopened after 記住: Esc copies nothing", !fix.isOpen && pipeline.fixedCopy == nil)
+        // The button by mouse, the button by keyboard, ⌘Enter, Enter.
+        for way in ["a click", "Tab and Enter", "⌘Enter", "Enter"] {
+            pipeline.fixedCopy = nil
+            TextInjector.leaveOnClipboard("舊的剪貼簿")
+            app.fixHotkey.onPress?()
+            _ = await until { fix.isOpen }
+            switch way {
+            case "a click": await click(fix.panel, fix.copyButton.convert(NSPoint(x: fix.copyButton.bounds.midX, y: fix.copyButton.bounds.midY), to: nil))
+            case "Tab and Enter": await key(tab); await key(enter)
+            case "⌘Enter": await key(enter, .maskCommand)
+            default: await key(enter)
+            }
+            check("reopened after 記住: \(way) copies the fixed sentence", await until { !fix.isOpen } && NSPasteboard.general.string(forType: .string) == better && store.items.count == 1)
+            if case .notice(let n) = pipeline.state { check("and says how to use it: \(n.title) \(n.detail)", n.title == "整句已複製" && n.detail.hasPrefix("要換掉原本那句")) } else { check("and says how to use it", false) }
+            if way == "a click" { _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }; await wait(0.2); shot(hud.panel, "17-copied-after-remembered") }
+        }
+        app.fixHotkey.onPress?()
+        check("opened once more after copying: can be copied again", await until { fix.isOpen } && fix.textView.string == better && onlyCopy())
+        await key(esc)
+        pipeline.fixedCopy = nil
+
+        // Hear Me was started again: only the remembered words are known, so it does not promise more.
+        pipeline.remembered = nil
+        app.fixHotkey.onPress?()
+        check("without the kept sentence: does not call it fixed", await until { fix.isOpen } && fix.textView.string == better && onlyCopy()
+            && hint(fix).contains("已換上你記住的字，看過再複製整句") && !hint(fix).contains("改好的句子"))
+        shot(fix.panel, "18-only-corrections")
+        await key(esc)
+        store.items.forEach { store.remove(id: $0.id) }
+
+        // What cannot be remembered must not come undone either (review 1): a sound-alike, an added word, a second lesson, 忘掉.
+        func reopened(_ pasted: String, _ edits: [String], _ what: String) async {
+            History.shared.append(entry(pasted))
+            TextInjector.leaveOnClipboard("舊的剪貼簿")
+            for (i, edit) in edits.enumerated() {
+                app.fixHotkey.onPress?()
+                check("\(what): opens with \(i == 0 ? "the pasted sentence" : "the last edit")", await until { fix.isOpen } && fix.textView.string == (i == 0 ? pasted : edits[i - 1]))
+                fix.textView.string = edit
+                fix.textDidChange(Notification(name: NSText.didChangeNotification))
+                _ = await until { !fix.plan.items.isEmpty }
+                await key(enter)
+                check("\(what): remembered, not copied", !fix.isOpen && pipeline.fixedCopy == nil && NSPasteboard.general.string(forType: .string) == "舊的剪貼簿")
+            }
+            app.fixHotkey.onPress?()
+            check("\(what): reopened as the user left it", await until { fix.isOpen } && fix.textView.string == edits.last! && onlyCopy() && hint(fix).contains("這是改好的句子"))
+            await key(enter, .maskCommand)
+            check("\(what): ⌘Enter copies all of it", await until { !fix.isOpen } && NSPasteboard.general.string(forType: .string) == edits.last!)
+            pipeline.fixedCopy = nil
+        }
+        await reopened("他說" + sentence, ["她說" + better], "a sound-alike")
+        store.items.forEach { store.remove(id: $0.id) }
+        await reopened(sentence, [better.replacingOccurrences(of: "太小", with: "還是太小")], "an added word")
+        store.items.forEach { store.remove(id: $0.id) }
+        await reopened("這個設定頁的界麵很清楚，請看遊標的位置。", ["這個設定頁的介面很清楚，請看遊標的位置。", "這個設定頁的介面很清楚，請看游標的位置。"], "a second lesson")
+        store.items.forEach { store.remove(id: $0.id) }
+        store.learn(wrong: "界麵", right: "介面")
+        await reopened(better, [sentence], "忘掉")
+        store.items.forEach { store.remove(id: $0.id) }
+        // The next dictation starts from its own sentence.
+        History.shared.append(entry("下一句的界麵。"))
+        app.fixHotkey.onPress?()
+        check("the next sentence is not mixed up with the kept one", await until { fix.isOpen } && fix.textView.string == "下一句的界麵。" && !fix.copyButton.isEnabled && !fix.rememberButton.isEnabled)
+        await key(esc)
+        store.learn(wrong: "界麵", right: "介面")
 
         // Shortcut, undo a lesson, checkbox with the keyboard.
         History.shared.append(entry(better))
@@ -226,7 +301,7 @@ enum UITest {
         app.fixHotkey.onPress?()
         _ = await until { fix.isOpen }
         check("reopened: the first fix is still there", fix.textView.string == better)
-        check("reopened: does not claim it was or was not pasted", hint(fix).contains("改好會放進剪貼簿") && !hint(fix).contains("貼上"))
+        check("reopened: does not claim it was or was not pasted", hint(fix).contains("這是改好的句子，可以複製整句") && !hint(fix).contains("貼上"))
         shot(fix.panel, "14-reopened")
         let best = better.replacingOccurrences(of: "太小", with: "太大")
         fix.textView.string = best

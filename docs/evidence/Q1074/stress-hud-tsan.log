@@ -1,0 +1,7 @@
+# evidence-run Q1074
+$ env CFFIXED_USER_HOME=/var/folders/2n/4927b2n13zn2g3y4101rd9200000gn/T/tmp.0PYrIrW6qB .build-tsan/debug/HearMe --stress-hud 300
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1074   git: 86f337c95c313166ca4a4c148d6d583cd9120554 (q1074-impl, clean)   start: 2026-12-24T18:11:00+08:00
+hud rounds 300 ok
+
+# end: 2026-12-24T18:11:09+08:00  duration: 8.4s
+exit 0
