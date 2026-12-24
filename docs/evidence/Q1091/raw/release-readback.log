@@ -1,0 +1,13 @@
+# evidence-run Q1091
+$ gh api repos/river0825/hear-me/releases/latest --jq ".tag_name + \" \" + .target_commitish" && cd /private/tmp/claude-501/s/577110404699/scratchpad/dl && shasum -a 256 HearMe.zip && cat HearMe.zip.sha256 && spctl -a -vv HearMe.app 2>&1 && defaults read "$PWD/HearMe.app/Contents/Info" CFBundleShortVersionString
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1091   git: 8590a1f8ab0fff53d1951d137a7de12d1786811d (q1091-impl, clean)   start: 2026-12-24T08:45:07+08:00
+v0.4.1 8590a1f8ab0fff53d1951d137a7de12d1786811d
+45b0a1fda6280075baf3559f09c4da4aee11af865f852da44570a754e2adae41  HearMe.zip
+45b0a1fda6280075baf3559f09c4da4aee11af865f852da44570a754e2adae41  HearMe.zip
+HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+0.4.1
+
+# end: 2026-12-24T08:45:08+08:00  duration: 0.5s
+exit 0

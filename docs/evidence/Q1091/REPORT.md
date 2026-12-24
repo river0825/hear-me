@@ -52,6 +52,12 @@ c1 改前 12 次：8 次「We should maybe先把 the homepage fixed, then work o
 
 新的單元測試（`Tests/HearMeTests/HearMeTests.swift` `EnglishRepairTests`）：英文提示詞的範例答案不能有漢字（舊提示詞會紅）；刪掉中文、留著中文、改寫掉英文、加標籤、掉名稱、攤平條列都被擋；正確的補翻被接受。未在舊程式碼上實際跑過紅燈，改前的重現以評測集 `raw/before.txt` 為準。
 
+## 發版
+
+- 8590a1f 直接 fast-forward 推上 main（推之前 fetch，origin/main 仍是 dbc3713，沒有別人的新 commit）。
+- `scripts/release-local.sh 0.4.1`：Developer ID 簽章、公證、staple、建 GitHub Release，exit 0（`raw/release-local.log`）。https://github.com/river0825/hear-me/releases/tag/v0.4.1，`HearMe.zip` 2,087,334 bytes，sha256 `45b0a1fd…e2adae41`。
+- 讀回（`raw/release-readback.log`）：`releases/latest` 是 v0.4.1、指向 8590a1f；下載的 zip sha256 跟附檔一致；`spctl` accepted、`source=Notarized Developer ID`；Info.plist 0.4.1。已裝的使用者從選單「有新版本…」更新。
+
 ## 限制
 
 - 評測句是我寫的 8 句加 Q1070 那句，不是真實使用者語料；真人錄音沒驗（這台沒麥克風）。

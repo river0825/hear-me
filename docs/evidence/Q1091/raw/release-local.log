@@ -1,0 +1,22 @@
+[128 / 130] HearMe-product
+[129 / 130] HearMe-product
+Build complete! (22.63秒)
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app: replacing existing signature
+built: /Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app
+submitting 2.0M to the notary service…
+{"message":"Processing complete","status":"Accepted","id":"65308d41-3e3e-4848-88a5-b77d336c89df"}
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app
+The staple and validate action worked!
+Processing: /Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app
+The validate action worked!
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+notarized and stapled: /Users/riverlin/Documents/side-projects/hearme-wt-q1091/build/HearMe.app
+45b0a1fda6280075baf3559f09c4da4aee11af865f852da44570a754e2adae41  HearMe.zip
+https://github.com/river0825/hear-me/releases/tag/v0.4.1
+https://github.com/river0825/hear-me/releases/tag/v0.4.1
+HearMe.zip 2087334 bytes
+HearMe.zip.sha256 77 bytes
+exit 0
