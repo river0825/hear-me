@@ -33,7 +33,8 @@ struct HUDContent: Equatable {
         case .listening(let mode):
             (isLive, symbol, tint, trailing, level) = (true, "mic.fill", .red, .level, p.level)
             let heard = String((p.finalText + p.volatileText).suffix(60))
-            if !heard.isEmpty { title = heard }
+            if !heard.isEmpty { (title, hint) = (heard, heard.count <= 8 ? esc : nil) }
+            else if !p.isRecording { (title, symbol, tint, trailing, hint) = ("準備中…", "mic", .gray, .busy, esc) }
             else if mode == .command { (title, detail) = ("說要怎麼改，例如「改短一點」", "也可以問，例如「這是什麼意思」") }
             else { (title, hint) = ("聽寫中", esc) }
         case .polishing:

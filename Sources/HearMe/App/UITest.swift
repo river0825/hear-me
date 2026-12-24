@@ -366,8 +366,52 @@ enum UITest {
         check("the Esc tap is gone after listening", await until { !app.escape.isInstalled })
         app.escape.onDismiss?()
         let away = await gone()
-        check("Esc puts a message away", away && pipeline.state == .idle && pipeline.undo == nil)
+        check("Esc puts a message away", away && pipeline.state == .idle && pipeline.undo != nil)
         check("idle: Esc is not watched", !app.escape.isInstalled && !app.escape.isWatching)
+
+        // A card right after the small form is measured as a card (review 1, A1).
+        for (name, fake) in [("flat", UIRender.flatScreen), ("notch", UIRender.notchScreen)] {
+            hud.fakeScreen = fake
+            hud.fakeReading = CaretLocator.Reading()
+            for (what, result) in [("not-pasted", PipelineState.notPasted("字", noPermission: false)), ("no-permission", .notPasted("字", noPermission: true)),
+                                   ("preparing", .error(.modelPreparingAfterSpeaking)), ("no-microphone", .error(.startFailed(CaptureError.noInputDevice)))] {
+                pipeline.debugSet(state: result, finalText: "", volatileText: "")
+                _ = await shown()
+                let alone = hud.panel.frame
+                pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+                _ = await gone()
+                pipeline.debugSet(state: .polishing, finalText: "一二三", volatileText: "")
+                _ = await shown()
+                pipeline.debugSet(state: result, finalText: "一二三", volatileText: "")
+                _ = await until { hud.panel.frame == alone }
+                check("\(name) \(what) after polishing is whole: \(Int(hud.panel.frame.height))", hud.panel.frame == alone && alone.height > 50)
+                if what == "not-pasted" { shot(hud.panel, "44-\(name)-after-polishing") }
+                pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+                _ = await gone()
+            }
+        }
+
+        // A pointer that was left at the top does not keep the HUD there; one that moves does (review 1, A2).
+        hud.fakeScreen = UIRender.flatScreen
+        var at = NSPoint(x: 960, y: 1065)
+        hud.pointer = { at }
+        pipeline.debugSet(state: .listening(mode: .dictate), finalText: "一二三", volatileText: "")
+        _ = await shown()
+        await wait(0.6)
+        check("listening: a resting pointer does not take the clicks", !hud.isHovered && hud.panel.ignoresMouseEvents)
+        at.x += 10
+        check("listening: a pointer that comes gets the close button", await until { !hud.panel.ignoresMouseEvents })
+        await wait(0.1)
+        shot(hud.panel, "45-close-while-listening")
+        pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+        _ = await gone()
+        at = NSPoint(x: 960, y: 1030)
+        pipeline.notify(.nothingHeard)
+        _ = await shown()
+        check("a resting pointer does not keep a message", !hud.isHovered && hud.panel.frame.contains(at))
+        let left = await until(5) { !hud.panel.isVisible }
+        check("a 3-second message goes by itself", left)
+        hud.pointer = { NSEvent.mouseLocation }
 
         // The caret under the middle of the top edge: the card goes elsewhere.
         let screen = UIRender.flatScreen, field = NSRect(x: 500, y: 930, width: 900, height: 60)

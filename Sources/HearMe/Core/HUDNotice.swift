@@ -31,8 +31,11 @@ extension HUDNotice {
     static let selectionTooLong = HUDNotice(.warning, title: "選取的文字太長", detail: "原文沒有變。只選要改的那一段，再說一次。", seconds: 8)
     static let editFailed = HUDNotice(.warning, title: "這次沒有改成", detail: "原文沒有變。換個說法再試一次。", seconds: 8)
     /// macOS downloads the model by itself and tells apps neither how far it is nor how long it takes.
-    static let modelPreparing = HUDNotice(.download, title: "Apple Intelligence 還在準備",
-                                          detail: "macOS 正在下載需要的檔案，看不到進度。\n原文沒有變。語音聽寫照常能用，好了會通知你。", seconds: 12, action: .openModelSettings)
+    static let modelPreparing = HUDNotice(.download, title: "現在還不能改選取的文字",
+                                          detail: "macOS 還在準備 Apple Intelligence，可能正在下載，看不到進度。不用做什麼，好了會通知你。語音聽寫照常能用。", seconds: 12)
+    /// The same, found out only after the user said what to change.
+    static let modelPreparingAfterSpeaking = HUDNotice(.download, title: "現在還不能改選取的文字",
+                                                       detail: "原文沒有變。macOS 還在準備 Apple Intelligence，可能正在下載，看不到進度。不用做什麼，好了會通知你。", seconds: 12)
 
     static func modelReady(hotkey: String) -> HUDNotice {
         HUDNotice(title: "Apple Intelligence 可以用了", detail: "選取一段文字，按住 ⇧ 加 \(hotkey)，說要怎麼改。", seconds: 8)

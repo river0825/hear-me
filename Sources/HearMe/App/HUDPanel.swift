@@ -88,7 +88,18 @@ final class HUDPanel {
         }))
     }
 
-    var isHovered: Bool { panel.isVisible && panel.frame.contains(NSEvent.mouseLocation) }
+    /// Tests: a pointer that can be put anywhere.
+    var pointer: () -> NSPoint = { NSEvent.mouseLocation }
+    /// Where the pointer was when the HUD appeared; nil once it has moved. A pointer that was left there wants nothing.
+    private var restingPointer: NSPoint?
+    var isHovered: Bool {
+        let p = pointer()
+        if let r = restingPointer {
+            if hypot(p.x - r.x, p.y - r.y) <= 4 { return false }
+            restingPointer = nil
+        }
+        return panel.isVisible && panel.frame.contains(p)
+    }
 
     // MARK: showing
 
@@ -104,7 +115,7 @@ final class HUDPanel {
             if let fakeReading { found = fakeReading } else { found = await CaretLocator.read() }
             guard turn == mine else { return }
             reading = found
-            (display, measured) = (nil, nil)
+            (display, measured, restingPointer) = (nil, nil, pointer())
             present()
         }
     }
@@ -160,7 +171,8 @@ final class HUDPanel {
         measured = (screen, menuBar)
         var form = content.form
         if case .card = form {
-            draw(content, place)
+            // Measured as a card: `place` may still be the small form of the state before.
+            draw(content, HUDPlacement.make(form, on: screen))
             hosting.layoutSubtreeIfNeeded()
             form = .card(height: ceil(hosting.fittingSize.height))
         }

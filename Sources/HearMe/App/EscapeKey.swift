@@ -9,8 +9,9 @@ struct EscapeFilter: Equatable {
     private(set) var held = false
     var isDone: Bool { !active && !held }
 
-    mutating func handle(down: Bool, keyCode: Int64, isRepeat: Bool) -> (swallow: Bool, cancel: Bool) {
-        guard keyCode == Self.esc else { return (false, false) }
+    /// `forceQuit`: ⌘ and ⌥ are down. One of them alone may be the dictation key.
+    mutating func handle(down: Bool, keyCode: Int64, isRepeat: Bool, forceQuit: Bool = false) -> (swallow: Bool, cancel: Bool) {
+        guard keyCode == Self.esc, !(down && forceQuit && !held) else { return (false, false) }
         guard down else { defer { held = false }; return (held, false) }
         if held { return (true, false) }
         guard active, !isRepeat else { return (false, false) }
@@ -75,7 +76,8 @@ final class EscapeKey {
             return false
         }
         let r = filter.handle(down: type == .keyDown, keyCode: event.getIntegerValueField(.keyboardEventKeycode),
-                              isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0)
+                              isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                              forceQuit: event.flags.isSuperset(of: [.maskCommand, .maskAlternate]))
         if r.cancel { DispatchQueue.main.async { [weak self] in self?.onCancel?() } }
         if filter.isDone { DispatchQueue.main.async { [weak self] in self?.settle() } }
         return r.swallow

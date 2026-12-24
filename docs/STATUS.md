@@ -2,7 +2,7 @@
 
 原名〈說寫〉（shuoxie），CEO 10-23 15:5x 指示改名 Hear Me 並放上 GitHub：https://github.com/river0825/hear-me（CEO 10-23 17:4x 指示改公開）。
 
-最後更新：2026-12-24（第十四輪：輸出英文不再夾中文）
+最後更新：2026-12-24（第十六輪：提示窗跟瀏海結合、關得掉、不擋游標）
 
 ## 是什麼
 CEO 10-23 直接交辦：「參考 Typeless 的功能，寫一個可以語音輸入的軟體」。
@@ -167,6 +167,14 @@ CEO 看過三張候選選 B，`make-icon.sh` 預設改成 B，tag v0.1.6（Relea
 - 結論：最新版沒問題，不用補公證；使用者很可能裝到 v0.1.7 以前的自簽版。README 安裝第 4 點與 KB 改成先確認版本（取得資訊／`spctl -a -vv`）、刪舊版重抓 releases/latest、最新版仍跳警告再回報。S-5 不變。
 - 回覆使用者由 PM／客服處理（建議內容見任務檔「## 結果」）。
 
+## 12-24 第十六輪：提示窗跟瀏海結合、關得掉、不擋游標（Q1154，v0.5.0）
+
+- Lin 用 0.4.2 回報「這個位置會擋到，而且關不掉。能不能跟我們 mac book pro 的瀏海結合」。規格與競品研究：`docs/evidence/Q1154/design/design.md`。
+- **位置**（`App/HUDPlacement.swift`，純計算、有單元測試）：聽寫中只占瀏海兩側與下面一行；結果是掛在瀏海下的卡片。沒有瀏海的螢幕放在選單列中間，訊息在選單列下。游標所在的輸入框（`CaretLocator`，輔助使用 API，最多等 0.15 秒）若在那裡就避開，移到螢幕下方。瀏海尺寸一律問系統，不寫死機型。
+- **關掉**：訊息有 ×、點空白處、Esc 都能關；聽寫與整理中按 Esc 或停在上面 0.3 秒出現的 × 取消，取消後可「還是要貼上」。Esc 用只在聽寫／整理中存在的事件攔截（`EscapeKey`），不用 Carbon 快捷鍵：按住 fn 等修飾鍵時 Carbon 收不到。
+- **「還在下載需要的模型」**：那是 macOS 自己的 Apple Intelligence 模型（`modelNotReady`），0.4.2 沒有多要任何檔案，App 也拿不到進度。做這輪時開發機剛好也在這個狀態，系統的 ModelCatalog 記錄把整套模型標成未就緒；macOS 為什麼變成這樣沒查到。現在：說明發生什麼、聽寫照常、好了通知一次（`Core/ModelWatch.swift`）；按改字快捷鍵時在開麥克風前就說。
+- **沒驗過**：真的瀏海、實體鍵盤的 Esc（鎖定畫面收不到全域按鍵）、真麥克風的音量條。
+
 ## 12-24 第十五輪：翻譯改成單獨一步（Q1143，v0.4.2）
 
 - Lin 回報「翻譯功能沒有作用」。原因：以前一次叫小模型同時整理＋翻譯。它會照抄提示詞的範例（0.4.1：「三點…準備資料」變成「at four … make a note of it」，12/12），或只整理不翻（英→中 5–8/12 原樣貼回英文；0.4.0 有一句中→英 12/12 貼中文）。HUD 不管有沒有翻成都說「已貼上」。
@@ -208,6 +216,6 @@ CEO 看過三張候選選 B，`make-icon.sh` 預設改成 B，tag v0.1.6（Relea
 
 ## 檔案
 - `Sources/HearMe/Core/`：`Settings`（偏好、app 語氣規則）、`PushToTalk`（按住／點一下狀態機）、`HotkeyMonitor`（CGEvent tap）、`AudioCapture`、`Transcriber`（SpeechAnalyzer）、`Polisher`（FoundationModels 提示詞）、`TextInjector`（剪貼簿＋⌘V）、`History`、`Pipeline`。
-- `Sources/HearMe/App/`：`AppDelegate`（選單列）、`HUDPanel`（浮動提示）、`SettingsView`（SwiftUI 設定）、`Main`（CLI 模式）。
+- `Sources/HearMe/App/`：`AppDelegate`（選單列）、`HUDPanel`／`HUDView`／`HUDContent`／`HUDPlacement`（提示窗：視窗、畫面、內容、位置）、`CaretLocator`、`EscapeKey`、`SettingsView`（SwiftUI 設定）、`Main`（CLI 模式）。
 - `Tests/HearMeTests/`：純邏輯單元測試。
 - `docs/evidence/`：`run-*.txt` 跑出來的逐字稿與整理結果、截圖；`.wav` 不進 git（`make-test-audio.sh` 重產）。

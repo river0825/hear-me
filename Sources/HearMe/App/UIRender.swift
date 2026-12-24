@@ -27,6 +27,7 @@ enum UIRender {
             ("hud-noselection", .error(.startFailed(DictationError.noSelection)), "", ""),
             ("hud-language", .error(.startFailed(TranscribeError.modelMissing("zh_TW"))), "", ""),
             ("hud-preparing", .error(.modelPreparing), "", ""),
+            ("hud-preparing-after", .error(.modelPreparingAfterSpeaking), "", ""),
             ("hud-ready", .notice(.modelReady(hotkey: HotkeyChoice.fn.label)), "", ""),
             ("hud-cancelled", .notice(.cancelled("這次發版要做三件事第一更新登入頁第二修掉那個閃退的問題第三寫 release notes，然後通知大家下週二之前要測完")), "", ""),
             ("hud-cancelled-command", .notice(.commandCancelled), "", ""),

@@ -106,7 +106,8 @@ struct HUDView: View {
         .frame(maxHeight: HUDPlacement.maxCard)
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onClose)
+        // 還是要貼上 is the only way back to the words: a click that just misses it must not close the card.
+        .onTapGesture { if content.action != .pasteAnyway { onClose() } }
     }
 
     /// 改這句 belongs to the text that was pasted; the others answer the message above them.

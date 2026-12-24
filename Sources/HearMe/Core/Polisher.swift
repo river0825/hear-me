@@ -50,7 +50,7 @@ enum Polisher {
     static func editFailure(_ error: Error) -> HUDNotice {
         if case Explainer.Failure.tooLong = error { return .selectionTooLong }
         if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return .selectionTooLong }
-        if isPreparing { return .modelPreparing }
+        if isPreparing { return .modelPreparingAfterSpeaking }
         if let why = whyUnavailable {
             return HUDNotice(.warning, title: why.text.trimmingCharacters(in: ["。"]), detail: "原文沒有變。", seconds: 8, action: why.canOpenSettings ? .openModelSettings : nil)
         }

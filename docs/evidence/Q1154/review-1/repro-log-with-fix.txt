@@ -1,0 +1,15 @@
+flat notPasted: from idle 93.0, live 26.0, after polishing 93.0
+flat noPermission: from idle 93.0, live 26.0, after polishing 93.0
+flat preparing: from idle 108.0, live 26.0, after polishing 108.0
+flat nomic: from idle 60.0, live 26.0, after polishing 60.0
+notch notPasted: from idle 93.0, live 61.0, after polishing 93.0
+notch noPermission: from idle 93.0, live 61.0, after polishing 93.0
+notch preparing: from idle 108.0, live 61.0, after polishing 108.0
+notch nomic: from idle 60.0, live 61.0, after polishing 60.0
+real start: error(HearMe.HUDNotice(kind: HearMe.HUDNotice.Kind.warning, title: "這台 Mac 沒有麥克風", detail: "接上麥克風或耳機，再按一次快捷鍵。", seconds: 6.0, action: nil)) height 60.0
+still pointer inside result: true frame (800.0, 524.0, 320.0, 40.0) mouse (960.0, 540.0)
+3 s message after 12 s: visible true
+still pointer inside listening: hovered true, takes clicks true
+after paste anyway: polishing row
+then: notPasted("會議改到星期五", noPermission: false) title 已貼上，沒有整理 note Apple Intelligence 還在準備，貼的是你說的原話。好了會通知你。 height 93.0
+ui-test: all passed

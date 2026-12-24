@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                 tell: { [weak self] in if let self { self.pipeline.notify(.modelReady(hotkey: self.settings.hotkey.label)) } })
         modelWatch.onChange = { [weak self] in self?.rebuildMenu() }
         pipeline.onModelPreparing = { [weak self] in self?.modelWatch.wait() }
+        answerPanel.onPreparing = { [weak self] in self?.modelWatch.wait() }
         pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
         answerPanel.onReplace = { [weak self] q in Task { await self?.pipeline.replaceSelection(q) } }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
@@ -261,9 +262,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .error(let notice):
                 self.ptt.reset()
                 self.hud.show()
-                announce(notice.spoken)
+                announce(notice.spoken + (notice.action == .openMicrophone ? "可以從選單列的 Hear Me 選檢查權限。" : ""))
             }
         }.store(in: &cancellables)
+        pipeline.$undo.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.rebuildMenu() }.store(in: &cancellables)
+        pipeline.$isRecording.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.hud.relayout() }.store(in: &cancellables)
         pipeline.$isPasting.receive(on: DispatchQueue.main).sink { [weak self] _ in
             self?.useEscape()
             self?.hud.relayout()

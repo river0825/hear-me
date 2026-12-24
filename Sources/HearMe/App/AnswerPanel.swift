@@ -5,6 +5,8 @@ import AppKit
 final class AnswerPanelController: NSObject, NSWindowDelegate {
     enum Phase: Equatable { case loading, answered(String), failed(Explainer.Failure) }
 
+    /// The window promises to say when the model is ready.
+    var onPreparing: () -> Void = {}
     let panel = AnswerPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 200),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
     let textView = AnswerTextView()
@@ -138,9 +140,10 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             actionButton.isHidden = true
         case .failed(.unavailable):
             let why = whyUnavailable() ?? ("Apple Intelligence 現在不能用。", true)
-            status.stringValue = "這台 Mac 現在不能回答\n\(why.text)" + (why.text == Polisher.preparing ? "macOS 正在下載需要的檔案，好了會通知你。" : why.canOpenSettings ? "到「系統設定 → Apple Intelligence 與 Siri」打開它，再問一次。" : "")
+            status.stringValue = "這台 Mac 現在不能回答\n\(why.text)" + (why.text == Polisher.preparing ? "不用做什麼，好了會通知你。" : why.canOpenSettings ? "到「系統設定 → Apple Intelligence 與 Siri」打開它，再問一次。" : "")
             actionButton.title = "打開系統設定"
             actionButton.isHidden = !why.canOpenSettings
+            if why.text == Polisher.preparing { actionButton.isHidden = true; onPreparing() }
         }
         let message = NSMutableAttributedString(string: status.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor])
         let firstLine = (status.stringValue as NSString).range(of: "\n").location

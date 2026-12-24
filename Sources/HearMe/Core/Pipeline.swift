@@ -123,7 +123,9 @@ final class Pipeline: ObservableObject {
     private let settings: Settings
     private let capture = AudioCapture()
     private var transcriber: Transcriber?
-    private var startedAt: Date?
+    private var startedAt: Date? { didSet { isRecording = startedAt != nil } }
+    /// The microphone is open; before that nothing the user says is heard.
+    @Published private(set) var isRecording = false
     private var targetApp: NSRunningApplication?
     private var selectedText: String?
     private(set) var mode: DictationMode = .dictate
@@ -139,8 +141,9 @@ final class Pipeline: ObservableObject {
     var onModelPreparing: () -> Void = {}
     /// What was heard, as the recogniser wrote it, while a dictation is worked on.
     private var heard: Heard?
-    /// A cancelled dictation, for as long as 還是要貼上 is on the screen. Only in memory.
-    private(set) var undo: Heard?
+    /// A cancelled dictation, for a minute (the menu keeps 還是要貼上 after the HUD is gone) or until the next one. Only in memory.
+    @Published private(set) var undo: Heard?
+    private var undoTimer: Timer?
     struct Heard: Equatable { var text: String, localeId: String, audioSeconds: Double }
     private var toldModelMissing = false
     private var told = Set<String>()
@@ -329,7 +332,7 @@ final class Pipeline: ObservableObject {
                 guard session == mine else { return }
                 EventLog.record("command-failed", error: error)
                 let notice = Polisher.editFailure(error)
-                if notice == .modelPreparing { onModelPreparing() }
+                if notice == .modelPreparingAfterSpeaking { onModelPreparing() }
                 await fail(notice)
                 return
             }
@@ -473,7 +476,7 @@ final class Pipeline: ObservableObject {
             let least: Double = report.isNews ? 20 : report.opensSystemSettings ? 15 : !report.untranslated.isEmpty || report.fallback == .notTranslated ? 8 : 0
             // Only "已貼上": nothing on it takes long to read, and 改這句 stays in the menu.
             let plain = report == PasteReport()
-            finish(.done(output), after: plain ? 6 : max(least, min(12, 6 + Double(output.count) / 10)))
+            finish(.done(output), after: plain ? 4 : max(least, min(12, 6 + Double(output.count) / 10)))
         case .notRead: finish(.notPasted(output, noPermission: false), after: 12)
         case .noPermission: finish(.notPasted(output, noPermission: true), after: 15)
         }
@@ -522,6 +525,7 @@ final class Pipeline: ObservableObject {
         self.finalText = finalText
         self.volatileText = volatileText
         heard = nil
+        if case .listening = state { isRecording = true } else { isRecording = false }
         self.state = state
     }
 
@@ -538,11 +542,15 @@ final class Pipeline: ObservableObject {
         let notice = HUDNotice.cancelled(text)
         finish(.notice(notice), after: notice.seconds)
         undo = taken
+        undoTimer?.invalidate()
+        let t = Timer(timeInterval: 60, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.undo = nil } }
+        RunLoop.main.add(t, forMode: .common)
+        undoTimer = t
     }
 
     /// 還是要貼上: go on from what was heard.
     func pasteAnyway() {
-        guard let taken = undo, state.isFinished else { return }
+        guard let taken = undo, state == .idle || state.isFinished else { return }
         EventLog.record("cancel-undone")
         session += 1
         undo = nil
@@ -594,7 +602,7 @@ final class Pipeline: ObservableObject {
     }
 
     private func finish(_ result: PipelineState, after seconds: TimeInterval) {
-        (heard, undo, isPasting) = (nil, nil, false)
+        (heard, isPasting) = (nil, false)
         state = result
         shownAt = Date()
         // VoiceOver reads the message first; only then can the user get to the button.
@@ -620,7 +628,6 @@ final class Pipeline: ObservableObject {
     func dismissResult() {
         hideTimer?.invalidate()
         guard state.isFinished else { return }
-        undo = nil
         state = .idle
     }
 }

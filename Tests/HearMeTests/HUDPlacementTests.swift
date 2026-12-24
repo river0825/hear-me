@@ -132,6 +132,7 @@ final class EscapeTests: XCTestCase {
         XCTAssertEqual(down(), [false, false], "idle: Esc belongs to the app in front")
         f.active = true
         XCTAssertEqual(down(0), [false, false], "other keys go on")
+        XCTAssertFalse(f.handle(down: true, keyCode: 53, isRepeat: false, forceQuit: true).swallow, "⌥⌘Esc is macOS's")
         XCTAssertEqual(down(again: true), [false, false], "held since before the dictation")
         XCTAssertEqual(down(), [true, true])
         f.active = false
@@ -161,9 +162,13 @@ final class EscapeTests: XCTestCase {
         XCTAssertEqual(p.undo?.text, "會議改到星期五")
         XCTAssertEqual(HUDAction.of(p), .pasteAnyway)
         p.dismissResult()
-        XCTAssertNil(p.undo, "gone with the card")
+        XCTAssertNotNil(p.undo, "the menu still has it after the card is gone")
         p.pasteAnyway()
-        XCTAssertEqual(p.state, .idle)
+        XCTAssertEqual(p.state, .polishing)
+        XCTAssertNil(p.undo)
+        p.cancel()
+        p.pasteAnyway()
+        XCTAssertEqual(p.state, .idle, "only once")
 
         p.debugSet(state: .listening(mode: .dictate), finalText: "", volatileText: " ")
         p.cancelByUser()
@@ -204,7 +209,7 @@ final class ModelWatchTests: XCTestCase {
     @MainActor func testWhatIsSaidWhileTheModelIsDownloaded() {
         defer { Polisher.pretend = nil }
         Polisher.pretend = .unavailable(.modelNotReady)
-        XCTAssertEqual(Polisher.editFailure(DictationError.startTimeout), .modelPreparing)
+        XCTAssertEqual(Polisher.editFailure(DictationError.startTimeout), .modelPreparingAfterSpeaking)
         XCTAssertEqual(Polisher.editFailure(Explainer.Failure.tooLong), .selectionTooLong)
         let p = Pipeline(settings: Settings(defaults: UserDefaults(suiteName: "hearme-test-\(UUID().uuidString)")!))
         var waits = 0
