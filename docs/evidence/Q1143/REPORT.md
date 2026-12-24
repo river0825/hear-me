@@ -54,8 +54,8 @@
 ## 測試
 
 - 修之前的紅燈：`raw/red.log`（0.4.1 程式上跑新測試，exit 1，中→英抄範例）。英→中那個測試當次碰巧通過，失敗是機率性的，以上表的 12 次量測為準。
-- 編譯與完整測試：`raw/swift-build.log`、`raw/swift-test.log`。
-- 視窗與按鍵：`raw/ui-test.log`。
+- 編譯與完整測試（程式同發版的版本）：123 個全過、0 失敗，exit 0；`raw/swift-build.log`、`raw/swift-test.log`。
+- 視窗與按鍵 `--ui-test`（隔離家目錄）：全過，1 項略過（視窗拿到鍵盤：螢幕鎖著）；`raw/ui-test.log`。
 
 ## 設計審查
 

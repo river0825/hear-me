@@ -1,0 +1,9 @@
+# evidence-run Q1143
+$ swift build --build-tests -j 8
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1143   git: cc5459baf8fbd02f3639e8ae40bb0b80233bab77 (q1143-impl, clean)   start: 2026-12-24T15:00:42+08:00
+Building for debugging...
+[1 / 5]
+Build complete! (0.23秒)
+
+# end: 2026-12-24T15:00:44+08:00  duration: 1.7s
+exit 0

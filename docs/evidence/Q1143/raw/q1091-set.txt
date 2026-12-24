@@ -10,3 +10,97 @@ c1	0	Should we first fix the homepage and then deal with payments? Because users
 c1	0	Should we first fix the homepage and then deal with payments? Because users see the homepage first.
 c1	0	Should we first fix the homepage and then deal with payments? Because users see the homepage first.
 c1	0	Should we first fix the homepage and then deal with payments? Because users see the homepage first.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to write the release notes first, then close the issue on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c2	0	We need to finish writing our release notes, then close the issues on GitHub.
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c3	0	I think this bug is because the API of the login page is too slow, should we add a cache first?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c4	0	I will be off next Wednesday, so can the weekly meeting be moved to Thursday?
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c5	0	Change this button to blue and make the text bigger because the elderly cannot see clearly
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c6	0	This release needs to do three things: 1. Update login page 2. Fix the crash problem 3. Write release notes
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c7	0	Can you please send this report to my boss, and cc Xiao Wang?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first get the homepage ready before dealing with the payment section?
+c8	0	Should we first get the homepage ready before dealing with the payment section?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first get the homepage ready before dealing with the payment section?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+c8	0	Should we first finish the homepage and then deal with the payment part?
+== summary (runs with any Chinese character, out of 12 each)
+c1: 0/12
+c2: 0/12
+c3: 0/12
+c4: 0/12
+c5: 0/12
+c6: 0/12
+c7: 0/12
+c8: 0/12
+total: 0/96
