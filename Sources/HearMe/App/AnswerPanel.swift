@@ -174,7 +174,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             }
         case .failed(.noAnswer): set(.loading); ask()
         case .failed(.unavailable):
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!)
+            Permissions.openModelSettings()
             close()
         default: break
         }

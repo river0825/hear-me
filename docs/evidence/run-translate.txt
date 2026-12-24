@@ -34,3 +34,23 @@ $ ... --lang japanese（這條路徑沒改）
 
 $ ... en-filler.wav --locale en_US --lang traditionalChinese（這條路徑沒改）
 我認為我們應該先推出登入頁面，然後修復當機問題。
+
+# 2026-12-24 Q1143 重跑（翻譯改成單獨一步；原始輸出 docs/evidence/Q1143/raw/five-cases.txt）
+== translate
+raw:
+欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛
+translated 1 of 1 lines
+polished (on-device model, 2.03s, tone=general, lang=english):
+Should we first fix the homepage and then deal with payments? Because users see the homepage first.
+== japanese
+transcript (zh_TW, 0.19s):
+我覺得我們應該先把設定頁改好再來處理通知。
+translated 1 of 1 lines
+polished (on-device model, 2.15s, tone=general, lang=japanese):
+設定ページを先に改善して、通知を処理すべきだと思います。
+== en-filler to Chinese
+transcript (en_US, 0.25s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+translated 1 of 1 lines
+polished (on-device model, 1.11s, tone=general, lang=traditionalChinese):
+我覺得我們應該先推出登入頁面，然後再修復閃退。

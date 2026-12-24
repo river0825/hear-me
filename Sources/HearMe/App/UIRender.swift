@@ -44,6 +44,19 @@ enum UIRender {
         reports.append(("hud-replaced", replaced, "短一點的文字。"))
         var plain = long; plain.usedModel = false
         reports.append(("hud-prompt-notpolished", PasteReport(plain), plain.text(oneLine: true)))
+        let said = "我覺得我們應該先把設定頁改好，再來處理通知。"
+        let done = "I think we should fix the settings page first, then deal with notifications."
+        reports.append(("hud-translated", PasteReport(.init(text: done), to: .english), done))
+        reports.append(("hud-translated-chinese", PasteReport(.init(text: said), to: .traditionalChinese), said))
+        reports.append(("hud-nottranslated", PasteReport(.init(text: said, untranslated: [said]), to: .english), said))
+        var off = PasteReport(.init(text: said, untranslated: [said]), to: .english)
+        off.explain(("Apple Intelligence 沒有打開。", true))
+        reports.append(("hud-nottranslated-model-off", off, said))
+        for (name, tones, tone, polish) in [("verbatim", [AppToneRule(bundleId: "a.b", tone: .verbatim)], Tone.general, true), ("default-verbatim", [], .verbatim, true), ("cleanup-off", [], .general, false)] {
+            let s = Settings(defaults: UserDefaults(suiteName: "hearme-render-\(UUID().uuidString)")!)
+            (s.outputLanguage, s.appTones, s.defaultTone, s.polishEnabled) = (.english, tones, tone, polish)
+            reports.append(("hud-nottranslated-\(name)", Pipeline(settings: s).notTranslatedReport(said, bundleId: "a.b")!, said))
+        }
         for (name, report, text) in reports {
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report, mode: report.replaced ? .command : .dictate)
             written.append(try snapshot(NSHostingView(rootView: HUDView(pipeline: pipeline, settings: settings)), to: dir.appendingPathComponent("\(name).png")))

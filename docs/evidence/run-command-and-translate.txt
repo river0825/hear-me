@@ -28,3 +28,15 @@ intent: edit
 original kept: shown with 換掉原文
 result (0.74s):
 這次更新重做登入流程，速度快很多，也修了好幾個閃退。
+
+# 2026-12-24 Q1143 重跑（原始輸出 docs/evidence/Q1143/raw/five-cases.txt）
+== edit: translate
+intent: edit
+original kept: shown with 換掉原文
+result (0.81s):
+Our latest update has redesigned the login process for improved speed, and also fixed several crashes.
+== edit: shorten
+intent: edit
+original kept: shown with 換掉原文
+result (0.66s):
+這次更新重做登入流程，速度快且修復幾個閃退。

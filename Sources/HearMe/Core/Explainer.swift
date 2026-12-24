@@ -50,6 +50,23 @@ enum Explainer {
         return .answer
     }
 
+    static func namesLanguage(_ instruction: String) -> Bool {
+        instruction.range(of: "[英中日韓法德西俄泰越]文|[英中日韓法德西俄泰越]語|國語|華語|正體|繁體|簡體|(?i)english|chinese|japanese|korean|french|german|spanish|mandarin|\\bto \\w+", options: .regularExpression) != nil
+    }
+
+    /// The language a spoken "翻成英文" or plain "翻譯" asks for; nil when it asks for something else, or for a
+    /// language the app has no check for.
+    static func translationTarget(of instruction: String, selected: String) -> OutputLanguage? {
+        func has(_ p: String) -> Bool { instruction.range(of: p, options: .regularExpression) != nil }
+        guard has("翻譯|翻成|譯成|(?i)\\btranslate\\b") else { return nil }
+        if has("(?:翻譯?成?|譯成)\\s*(?:英文|英語)|(?i)\\b(?:to|into) english\\b") { return .english }
+        if has("(?:翻譯?成?|譯成)\\s*(?:日文|日語)|(?i)\\b(?:to|into) japanese\\b") { return .japanese }
+        if has("(?:翻譯?成?|譯成)\\s*(?:台灣)?(?:正體|繁體)?中文|(?i)\\b(?:to|into) (?:traditional )?chinese\\b") { return .traditionalChinese }
+        // The whole request is "translate this"; "翻譯得更口語" is about a translation that is there already.
+        guard !namesLanguage(instruction), has("^(?:請|幫我|麻煩|你|把|再|嗯|呃|\\s|，)*(?:這[段句個些]?|整段|全部|它|一下)*(?:文字|內容|話)?翻譯(?:一下|這[段句個些]?|整段|全部|文字|內容|話|出來)*[。.\\s]*$|^(?i)(?:please )?translate(?: (?:this|it|the text))?[.\\s]*$") else { return nil }
+        return PromptText.hasHan(selected) && !Translator.hasKana(selected) ? .english : .traditionalChinese
+    }
+
     /// English that comes back in Chinese although nobody asked for a translation, or for those words.
     static func changesLanguage(_ result: String, from selected: String, instruction: String) -> Bool {
         guard !PromptText.hasHan(selected), PromptText.hasHan(result),

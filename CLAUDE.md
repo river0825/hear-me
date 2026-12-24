@@ -13,6 +13,7 @@ POC：macOS 選單列語音輸入，對標 Typeless（按住快捷鍵說話、�
 - 台灣用語修正表在 `Core/TaiwanText.swift`：只收不會誤改的詞，每加一條都要補「不該改」的測試。
 - 事件記錄 `EventLog` 只收固定名稱與數字（`StaticString`），診斷匯出只含它與當機的函式名；口述內容、剪貼簿、字典、更正都不能放進去。
 - 改提示詞（`Core/Polisher.swift`）後重跑 `docs/evidence/` 的五個案例並更新 `run-*.txt`；改口、條列、字典、英文不翻譯、翻譯這五件事都要仍然對。
+- 翻譯是單獨一步（`Core/Translator.swift`）：不要把輸出語言寫回整理的提示詞，也不要在翻譯提示詞放範例，小模型會照抄（Q1143）。改了要重跑 `docs/evidence/Q1143/eval.sh` 與 `eval-commands.sh`，兩個方向各 12 次。
 - 「AI 提示」（`Core/PromptBuilder.swift`、`PromptText.swift`）：模型只提議斷句與分類，字一律從逐字稿切；不要改成讓模型自己寫四段（會捏造與漏句，見 `docs/evidence/Q1070/research.md`）。改了要重跑 `docs/evidence/run-prompt.txt` 的案例。裝置端模型同時只能跑一個，測試不要平行。
 - 使用者資料只在本機：記錄檔 `~/Library/Application Support/HearMe/history.jsonl`、更正記憶 `corrections.json`，不上傳、不收集。更正記憶的安全規則（中文 1 字、英文 2 字母以內不記）在 `Core/Corrections.swift`，不要放寬。
 - 遠端 repo 在 GitHub：https://github.com/river0825/hear-me（公開）。push 到 main 不會觸發部署，屬自主動作。

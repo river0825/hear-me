@@ -1,0 +1,36 @@
+zh1	1	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	2	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	3	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	4	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	5	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	6	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	7	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	8	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	9	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	10	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	11	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh1	12	I have a meeting with the client at three tomorrow afternoon. Please prepare the materials. 
+zh2	1	When can this feature go live? 
+zh2	2	When can this feature go live? 
+zh2	3	When can this feature go live? 
+zh2	4	When can this feature go live? 
+zh2	5	When can this feature go live? 
+zh2	6	When can this feature go live? 
+zh2	7	When can this feature go live? 
+zh2	8	When can this feature go live? 
+zh2	9	When can this feature go live? 
+zh2	10	When can this feature go live? 
+zh2	11	When can this feature go live? 
+zh2	12	When can this feature go live? 
+zh3	1	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	2	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	3	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	4	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	5	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	6	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	7	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	8	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	9	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	10	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	11	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 
+zh3	12	我們是不是應該先把設定頁改好，再來處理通知？因為使用者第一眼看到的是首頁。 

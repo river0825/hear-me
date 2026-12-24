@@ -31,6 +31,8 @@ struct HUDNotice: Equatable {
 struct PasteReport: Equatable {
     var rows: [String] = []
     var translated = false
+    /// Name of the language a translation went to.
+    var language = "英文"
     var untranslated: [String] = []
     enum Fallback: Equatable { case none, notPolished, notTranslated }
     var fallback = Fallback.none
@@ -40,6 +42,12 @@ struct PasteReport: Equatable {
     var replaced = false
     /// Why the model did not run, when it is not there at all.
     var modelProblem: String?
+    /// The note, when it has to say more than what went wrong: where to turn translation on.
+    var hint: String?
+    /// A switch in System Settings fixes it, so the button goes there.
+    var opensSystemSettings = false
+    /// Said once per reason; counted only when it was really shown.
+    var onceKey: String?
     /// Under the text of a translation: the small model does get things wrong.
     var caution: String? { translated ? "翻譯可能有錯，送出前看一下。" : nil }
 
@@ -47,20 +55,29 @@ struct PasteReport: Equatable {
         if replaced { return "已換掉選取的文字" }
         switch fallback {
         case .notPolished: return "已貼上，沒有整理"
-        case .notTranslated: return "已貼上，沒有翻成英文"
-        case .none: return !untranslated.isEmpty ? "已貼上，有 \(untranslated.count) 句沒翻成英文" : translated ? "已貼上（英文）" : "已貼上"
+        case .notTranslated: return "已貼上，沒有翻成\(language)"
+        case .none: return !untranslated.isEmpty ? "已貼上，有 \(untranslated.count) 句沒翻成\(language)" : translated ? "已貼上（\(language)）" : "已貼上"
         }
     }
 
     /// Replaces the pasted text on the HUD when something went wrong with it.
     var note: String? {
         if replaced { return "按 ⌘Z 可以復原。" }
+        if let hint { return hint }
         if let s = untranslated.first { return "保留原文：「\(s)」" }
         switch fallback {
         case .notPolished: return (modelProblem ?? "這次沒整理好，") + "貼的是你說的原話。"
-        case .notTranslated: return "這次沒翻好，貼的是中文。"
+        case .notTranslated: return (modelProblem ?? "這次沒翻好，") + "貼的是你說的原話。"
         case .none: return nil
         }
+    }
+
+    /// Why nothing could be translated.
+    mutating func explain(_ why: (text: String, canOpenSettings: Bool)?) {
+        modelProblem = why?.text
+        guard let why, why.canOpenSettings else { return }
+        opensSystemSettings = true
+        hint = why.text.trimmingCharacters(in: ["。"]) + "，所以不能翻譯。貼的是原話。"
     }
 
     init() {}
@@ -71,6 +88,13 @@ struct PasteReport: Equatable {
         translated = d.english && !allLeft
         fallback = allLeft ? .notTranslated : d.usedModel ? .none : .notPolished
         if allLeft { untranslated = [] }
+    }
+    /// An ordinary dictation: says something only when a translation was asked for.
+    init(_ t: Translator.Result, to language: OutputLanguage) {
+        self.language = language.name
+        fallback = t.failed ? .notTranslated : .none
+        translated = !t.failed
+        untranslated = t.failed ? [] : t.untranslated
     }
 }
 
@@ -114,6 +138,7 @@ final class Pipeline: ObservableObject {
     private(set) var report = PasteReport()
     var onQuestion: ((Question) -> Void)?
     private var toldModelMissing = false
+    private var told = Set<String>()
     private var hideAt = Date.distantPast
     private var shownAt = Date.distantPast
     private var hideTimer: Timer?
@@ -266,6 +291,7 @@ final class Pipeline: ObservableObject {
             let t1 = Date()
             var output: String
             var prompt: PromptDraft?
+            var translation: Translator.Result?
             if mode == .command, let selected = selectedText {
                 @MainActor func ask(rewritten: String? = nil) {
                     EventLog.record(rewritten == nil ? "question" : "rewrite-shown", chars: selected.count, app: bundleId)
@@ -298,11 +324,9 @@ final class Pipeline: ObservableObject {
                 if let prompt {
                     output = prompt.text(oneLine: Settings.isTerminal(bundleId))
                 } else {
-                    (output, _) = await Polisher.polish(request)
+                    let written = await Polisher.write(request)
+                    (output, translation) = (written.text, written.translation)
                     if tone == .aiPrompt, Settings.isTerminal(bundleId) { output = output.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression) }
-                }
-                if prompt == nil, settings.outputLanguage == .same || settings.outputLanguage == .traditionalChinese {
-                    output = TaiwanText.repair(output, localeId: spokenLocale)
                 }
             } else {
                 output = TextRules.basicCleanup(raw)
@@ -331,10 +355,12 @@ final class Pipeline: ObservableObject {
                 date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: tone.rawValue,
                 raw: raw, output: output, audioSeconds: audioSeconds,
                 transcribeSeconds: transcribeSeconds, polishSeconds: polishSeconds,
-                translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (settings.polishEnabled && settings.outputLanguage != .same && tone != .verbatim)
+                translated: prompt.map { $0.english && $0.untranslated.count < $0.lines.count } ?? (translation.map { !$0.failed } ?? false)
             ))
             guard session == mine else { return }
             if let prompt { report = makeReport(prompt) }
+            else if let translation { report = makeReport(PasteReport(translation, to: settings.outputLanguage)) }
+            else if mode == .dictate, tone == .verbatim || !settings.polishEnabled, let r = notTranslatedReport(output, bundleId: bundleId) { report = r }
             show(outcome, of: output)
         }
     }
@@ -374,14 +400,39 @@ final class Pipeline: ObservableObject {
         return outcome
     }
 
-    func makeReport(_ prompt: PromptDraft) -> PasteReport {
-        var r = PasteReport(prompt)
+    func makeReport(_ draft: PromptDraft) -> PasteReport { makeReport(PasteReport(draft)) }
+
+    /// A language is chosen, but this dictation did not go through the model.
+    /// Said once per reason, app and language: it is what the user set up.
+    func notTranslatedReport(_ output: String, bundleId: String?) -> PasteReport? {
+        let target = settings.outputLanguage
+        guard Translator.isNeeded(output, to: target) else { return nil }
+        let reason: String, hint: String
+        if !settings.polishEnabled {
+            (reason, hint) = ("off", "「用 AI 整理」關著。要翻譯，從選單列的 Hear Me 打開它。")
+        } else if ToneResolver.rule(forBundleId: bundleId, rules: settings.appTones) != nil {
+            (reason, hint) = ("app", "這個 App 的語氣是「照打」。要翻譯，到設定的「每個 App 的語氣」換一個。")
+        } else {
+            (reason, hint) = ("default", "「預設語氣」是「照打」。要翻譯，到設定換一個語氣。")
+        }
+        let key = "\(reason)|\(bundleId ?? "")|\(target.rawValue)"
+        guard !told.contains(key) else { return nil }
+        var r = PasteReport(Translator.Result(text: output, untranslated: [output]), to: target)
+        r.hint = hint
+        r.onceKey = key
+        return r
+    }
+
+    func makeReport(_ report: PasteReport) -> PasteReport {
+        var r = report
         if r.fallback == .notPolished, !Polisher.isAvailable {
             // The model is off: once is enough.
             if toldModelMissing { r.fallback = .none }
             toldModelMissing = true
             r.modelProblem = Polisher.whyUnavailable?.text
         }
+        // Said every time: the text that was pasted is in the wrong language.
+        if r.fallback == .notTranslated { r.explain(Polisher.whyUnavailable) }
         // Said once, so it waits for a paste that shows what changed: "git status" or a failure does not.
         r.isNews = !settings.promptNews.isEmpty && r.note == nil && !r.rows.isEmpty
         return r
@@ -391,7 +442,8 @@ final class Pipeline: ObservableObject {
         switch outcome {
         // A long sentence takes longer to check for wrong characters.
         case .pasted:
-            let least: Double = report.isNews ? 20 : !report.untranslated.isEmpty || report.fallback == .notTranslated ? 8 : 0
+            if let key = report.onceKey { told.insert(key) }
+            let least: Double = report.isNews ? 20 : report.opensSystemSettings ? 15 : !report.untranslated.isEmpty || report.fallback == .notTranslated ? 8 : 0
             finish(.done(output), after: max(least, min(12, 6 + Double(output.count) / 10)))
         case .notRead: finish(.notPasted(output, noPermission: false), after: 12)
         case .noPermission: finish(.notPasted(output, noPermission: true), after: 15)

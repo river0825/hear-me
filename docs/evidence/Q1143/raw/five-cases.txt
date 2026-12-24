@@ -1,0 +1,57 @@
+== correction
+transcript (zh_TW, 0.48s):
+問我明天餓明天下午 3:00不對 4:00要跟客戶開會 ，你幫我記一下。
+after rules:
+問我明天餓明天下午 3:00 不對 4:00 要跟客戶開會 ，你幫我記一下。
+polished (on-device model, 1.11s, tone=general, lang=same):
+我明天下午四點要跟客戶開會，你幫我記一下。
+== list
+transcript (zh_TW, 0.24s):
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 realeasenotes。
+after rules:
+這次發版要做三件事第一更新登入業第二修掉那個那個閃退的問題第三寫 release notes。
+polished (on-device model, 0.90s, tone=casual, lang=same):
+這次發版要做三件事：
+1. 更新登入頁
+2. 修掉閃退的問題
+3. 寫 release notes
+== dictionary
+transcript (zh_TW, 0.22s):
+請幫我把 Irannote的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+after rules:
+請幫我把 IronNote 的訓練記錄繪出 ，然後傳到拆招的測試伺服器。
+polished (on-device model, 1.31s, tone=formal, lang=same):
+請協助將 IronNote 的訓練紀錄繪出，並傳至拆招 的測試伺服器。
+== english stays english
+transcript (en_US, 0.18s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+polished (on-device model, 0.61s, tone=formal, lang=same):
+I think we should ship the login page first and then fix the crash.
+== translate
+raw:
+欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛
+translated 1 of 1 lines
+polished (on-device model, 2.03s, tone=general, lang=english):
+Should we first fix the homepage and then deal with payments? Because users see the homepage first.
+== edit: translate
+intent: edit
+original kept: shown with 換掉原文
+result (0.81s):
+Our latest update has redesigned the login process for improved speed, and also fixed several crashes.
+== edit: shorten
+intent: edit
+original kept: shown with 換掉原文
+result (0.66s):
+這次更新重做登入流程，速度快且修復幾個閃退。
+== japanese
+transcript (zh_TW, 0.19s):
+我覺得我們應該先把設定頁改好再來處理通知。
+translated 1 of 1 lines
+polished (on-device model, 2.15s, tone=general, lang=japanese):
+設定ページを先に改善して、通知を処理すべきだと思います。
+== en-filler to Chinese
+transcript (en_US, 0.25s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+translated 1 of 1 lines
+polished (on-device model, 1.11s, tone=general, lang=traditionalChinese):
+我覺得我們應該先推出登入頁面，然後再修復閃退。

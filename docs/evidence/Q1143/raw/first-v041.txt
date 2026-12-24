@@ -1,0 +1,70 @@
+## zh1 lang=english tone=general
+transcript (zh_TW, 0.29s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+polished (on-device model, 0.89s, tone=general, lang=english):
+I have a meeting with the client at four tomorrow afternoon. Please make a note of it.
+## zh2 lang=english tone=general
+transcript (zh_TW, 0.18s):
+這個功能什麼時候可以上線
+polished (on-device model, 0.80s, tone=general, lang=english):
+When can this feature go live?
+## zh3 lang=english tone=general
+transcript (zh_TW, 0.24s):
+我覺得我們應該先把設定頁改好再來處理通知。
+polished (on-device model, 0.88s, tone=general, lang=english):
+I think we should get the settings page done first, then deal with notifications.
+## en1 lang=english tone=general
+transcript (en_US, 0.35s):
+I have a meeting with the client at 3 tomorrow afternoon. Please prepare the documents.
+polished (on-device model, 0.87s, tone=general, lang=english):
+I have a meeting with the client at 3 tomorrow afternoon. Prepare the documents.
+## zh1 lang=english tone=aiPrompt
+transcript (zh_TW, 0.45s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+prompt (on-device model, 3.05s, lang=english, untranslated=0):
+Tomorrow afternoon at 3:00 I will have a meeting with the customer. Please prepare the data.
+## zh2 lang=english tone=aiPrompt
+transcript (zh_TW, 0.28s):
+這個功能什麼時候可以上線
+prompt (on-device model, 1.65s, lang=english, untranslated=0):
+When can this feature be online?
+## zh1 lang=english tone=verbatim
+transcript (zh_TW, 0.45s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+polished (rules, 0.00s, tone=verbatim, lang=english):
+明天下午 3:00 我要跟客戶開會，請你幫我準備資料。
+## en1 lang=traditionalChinese tone=general
+transcript (en_US, 0.56s):
+I have a meeting with the client at 3 tomorrow afternoon. Please prepare the documents.
+polished (on-device model, 1.07s, tone=general, lang=traditionalChinese):
+我明天下午三點有與客戶的會議。請準備文件。
+## en2 lang=traditionalChinese tone=general
+transcript (en_US, 0.44s):
+When can we ship this feature?
+polished (on-device model, 2.29s, tone=general, lang=traditionalChinese):
+當可以發布這個功能？
+## en3 lang=traditionalChinese tone=general
+transcript (en_US, 0.56s):
+I think we should fix the settings page 1st and then deal with notifications.
+polished (on-device model, 0.74s, tone=general, lang=traditionalChinese):
+I think we should fix the settings page first and then deal with notifications.
+## zh1 lang=traditionalChinese tone=general
+transcript (zh_TW, 0.49s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+polished (on-device model, 0.98s, tone=general, lang=traditionalChinese):
+我明天下午三點要跟客戶開會，請你幫我準備資料。
+## zh1 lang=japanese tone=general
+transcript (zh_TW, 0.35s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+polished (on-device model, 1.16s, tone=general, lang=japanese):
+明日の午後3時にお客様と打ち合わせがあります。資料の準備をお願いします。

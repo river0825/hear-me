@@ -51,6 +51,9 @@ struct SettingsView: View {
                 Picker("輸出語言", selection: $settings.outputLanguage) {
                     ForEach(OutputLanguage.allCases) { Text($0.label).tag($0) }
                 }
+                if settings.outputLanguage != .same {
+                    Text("翻譯可能有錯，送出前請看一下。語氣是「照打」的 App，或「用 AI 整理」關著時，不會翻譯。").font(.system(size: 12))
+                }
                 Toggle("AI 提示輸出英文", isOn: $settings.promptInEnglish).disabled(!settings.polishEnabled)
                 Text("「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。要換用哪些 App，看下面的「每個 App 的語氣」。翻成英文可能有錯，送出前請看一下。")
                     .font(.system(size: 12))

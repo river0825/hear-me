@@ -112,70 +112,19 @@ final class PolishGuardTests: XCTestCase {
     func testAnswerIsRejected() {
         XCTAssertTrue(Polisher.looksLikeAnswerNotCleanup(raw: "這首歌的背景是什麼", output: "這首歌的背景是關於一個人對自己過去的回憶，以及對未來的期望。"))
     }
+    func testExampleInTheResultIsRejected() {
+        let raw = "我覺得我們應該先把設定頁改好再來處理通知。"
+        XCTAssertTrue(Polisher.borrowsFromExample(raw: raw, output: "我們是不是應該先把設定頁改好，再來處理通知？"))
+        XCTAssertTrue(Polisher.borrowsFromExample(raw: raw, output: "我覺得我們應該先把設定頁改好，再來處理通知。因為使用者第一眼看到的是首頁。"))
+        XCTAssertFalse(Polisher.borrowsFromExample(raw: raw, output: "我覺得我們應該先把設定頁改好，再來處理通知。"))
+        XCTAssertFalse(Polisher.borrowsFromExample(raw: "嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下", output: "我明天下午四點要跟客戶開會，你幫我記一下。"))
+        XCTAssertFalse(Polisher.borrowsFromExample(raw: "我們是不是先把 首頁 弄好", output: "我們是不是先把首頁弄好？"))
+    }
     func testCleanupsAreAccepted() {
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "欸 這首歌的背景是什麼", output: "這首歌的背景是什麼？"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下", output: "我明天下午四點要跟客戶開會，你幫我記一下。"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "這次發版要做三件事第一更新登入頁第二修掉那個那個閃退的問題第三寫 release notes", output: "這次發版要做三件事：\n1. 更新登入頁\n2. 修掉閃退的問題\n3. 寫 release notes"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "um so I think we should, uh, ship the login page first and then, you know, fix the crash", output: "I think we should ship the login page first and then fix the crash."))
-    }
-}
-
-/// Q1091: "We should maybe先把 the homepage fixed" — what the second pass may and may not do.
-final class EnglishRepairTests: XCTestCase {
-    let raw = "欸 那個 我想說 我們 我們是不是應該先把 首頁改好 再 再來弄付款 因為 嗯 使用者第一眼看到的是首頁嘛"
-    let draft = "We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first."
-
-    func testTranslatedChineseIsAccepted() {
-        XCTAssertTrue(Polisher.acceptsEnglishRepair("We should maybe fix the homepage first, then work on the payment. Because the user sees the homepage first.", of: draft, raw: raw))
-    }
-    func testDeletingTheChineseIsRejected() {
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("We should maybe the homepage fixed, then work on the payment. Because the user sees the homepage first.", of: draft, raw: raw))
-    }
-    func testChineseLeftIsRejected() {
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("We should maybe先 fix the homepage, then work on the payment.", of: draft, raw: raw))
-    }
-    func testRewriteThatDropsEnglishIsRejected() {
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("Fix the homepage first, then everything else.", of: draft, raw: raw))
-    }
-    func testLabelIsRejected() {
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("Finished English text: We should maybe fix the homepage first, then work on the payment. Because the user sees the homepage first.", of: draft, raw: raw))
-    }
-    func testLostNameIsRejected() {
-        let raw = "那個 我們的 release notes 要先寫好 然後再把 GitHub 上的 issue 關掉"
-        let draft = "Our release notes need to be written first, then close the issue on GitHub關掉."
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("Our release notes need to be written first, then close the issue and shut it down.", of: draft, raw: raw))
-        XCTAssertTrue(Polisher.acceptsEnglishRepair("Our release notes need to be written first, then close the issue on GitHub and shut it.", of: draft, raw: raw))
-    }
-    func testListKeepsItsLines() {
-        let raw = "這次發版要做三件事第一更新登入頁第二修掉閃退的問題第三寫 release notes"
-        let draft = "This release has three things:\n1. Update the login page\n2. 修掉 the crash\n3. Write release notes"
-        XCTAssertTrue(Polisher.acceptsEnglishRepair("This release has three things:\n1. Update the login page\n2. Fix the crash issue\n3. Write release notes", of: draft, raw: raw))
-        XCTAssertFalse(Polisher.acceptsEnglishRepair("This release has three things: update the login page, fix the crash issue and write release notes.", of: draft, raw: raw))
-    }
-    func testFreshTranslationAccepted() {
-        XCTAssertTrue(Polisher.acceptsRetranslation("Should we fix the homepage first, then work on the payment? Because the user sees the homepage first.", of: draft, raw: raw))
-    }
-    func testFreshTranslationThatSaysLessIsRejected() {
-        XCTAssertFalse(Polisher.acceptsRetranslation("Fix the homepage first.", of: draft, raw: raw))
-        XCTAssertFalse(Polisher.acceptsRetranslation("Should we先 fix the homepage first, then work on the payment? Because the user sees the homepage first.", of: draft, raw: raw))
-        let listRaw = "這次發版要做三件事第一更新登入頁第二修掉閃退的問題第三寫 release notes"
-        let listDraft = "This release has three things:\n1. Update the login page\n2. 修掉 the crash\n3. Write release notes"
-        XCTAssertFalse(Polisher.acceptsRetranslation("This release has three things: update the login page, fix the crash and write release notes.", of: listDraft, raw: listRaw))
-        let ghRaw = "那個 我們的 release notes 要先寫好 然後再把 GitHub 上的 issue 關掉"
-        let ghDraft = "Our release notes need to be written first, then 再把 the issue on GitHub 關掉."
-        XCTAssertFalse(Polisher.acceptsRetranslation("Our release notes need to be written first, then close the issue over there.", of: ghDraft, raw: ghRaw))
-        XCTAssertTrue(Polisher.acceptsRetranslation("Our release notes need to be written first, then close the issue on GitHub.", of: ghDraft, raw: ghRaw))
-    }
-    func testChineseRunsAndReplacing() {
-        XCTAssertEqual(Polisher.chineseRuns("Then 再把 the issue on GitHub 關掉."), ["再把", "關掉"])
-        XCTAssertEqual(Polisher.replacing("先把", with: "first fix", in: draft), "We should maybe first fix the homepage fixed, then work on the payment. Because the user sees the homepage first.")
-        XCTAssertEqual(Polisher.replacing("關掉", with: "closed", in: "the issue on GitHub 關掉."), "the issue on GitHub closed.")
-    }
-    func testEnglishPromptHasNoChineseAnswers() {
-        let r = PolishRequest(raw: "x", tone: .general, outputLanguage: .english, dictionary: [], appName: nil, speechLocale: "zh_TW")
-        let answers = Polisher.instructions(for: r).components(separatedBy: "\n").filter { $0.hasPrefix("整理後：") }
-        XCTAssertFalse(answers.isEmpty)
-        for a in answers { XCTAssertFalse(PromptText.hasHan(String(a.dropFirst(4))), a) }
     }
 }
 
@@ -185,7 +134,6 @@ final class PolisherPromptTests: XCTestCase {
         let p = Polisher.instructions(for: r)
         XCTAssertTrue(p.contains("IronNote、拆招"))
         XCTAssertTrue(p.contains("正式"))
-        XCTAssertTrue(p.contains("English"))
         XCTAssertTrue(p.contains("「Mail」"))
     }
 }

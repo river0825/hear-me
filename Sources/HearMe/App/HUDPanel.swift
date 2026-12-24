@@ -7,6 +7,7 @@ struct HUDView: View {
     var onFix: () -> Void = {}
     var onOpenPermission: () -> Void = {}
     var onRevert: () -> Void = {}
+    var onOpenModelSettings: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var icon: (name: String, color: Color) {
@@ -103,6 +104,7 @@ struct HUDView: View {
             .fixedSize()
         case .revert: hudButton("改回原來的方式", action: onRevert).fixedSize()
         case .openPermission: hudButton("打開設定", action: onOpenPermission).fixedSize()
+        case .openModelSettings: hudButton("打開設定", action: onOpenModelSettings).fixedSize()
         case nil: EmptyView()
         }
     }
@@ -115,12 +117,13 @@ struct HUDView: View {
 
 /// The one thing a click on the HUD can do in the current state.
 enum HUDAction {
-    case fix, openPermission, revert
+    case fix, openPermission, openModelSettings, revert
 
     @MainActor
     static func of(_ pipeline: Pipeline) -> HUDAction? {
         switch pipeline.state {
         case .done where pipeline.report.isNews: return .revert
+        case .done where pipeline.report.opensSystemSettings: return .openModelSettings
         case .done: return pipeline.mode == .dictate ? .fix : nil    // a command rewrites, it does not mishear
         case .notPasted(_, let noPermission):
             if noPermission { return .openPermission }
@@ -154,9 +157,9 @@ final class HUDPanel {
     private let pipeline: Pipeline
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
 
-    init(pipeline: Pipeline, settings: Settings, onFix: @escaping () -> Void = {}, onOpenPermission: @escaping () -> Void = {}, onRevert: @escaping () -> Void = {}) {
+    init(pipeline: Pipeline, settings: Settings, onFix: @escaping () -> Void = {}, onOpenPermission: @escaping () -> Void = {}, onRevert: @escaping () -> Void = {}, onOpenModelSettings: @escaping () -> Void = {}) {
         self.pipeline = pipeline
-        hosting = ClickThroughHostingView(rootView: HUDView(pipeline: pipeline, settings: settings, onFix: onFix, onOpenPermission: onOpenPermission, onRevert: onRevert))
+        hosting = ClickThroughHostingView(rootView: HUDView(pipeline: pipeline, settings: settings, onFix: onFix, onOpenPermission: onOpenPermission, onRevert: onRevert, onOpenModelSettings: onOpenModelSettings))
         panel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: 380, height: 60),
             styleMask: [.borderless, .nonactivatingPanel],

@@ -1,0 +1,4 @@
+prompt (on-device model, lang=english, untranslated=1): Goal: 幫我看一下為什麼 CI 一直失敗。Is it a Node version issue? Constraints: Do not modify the code. 
+prompt (on-device model, lang=english, untranslated=1): Goal: 幫我看一下為什麼 CI 一直失敗。Is it a Node version issue? Constraints: Do not modify the code. 
+prompt (on-device model, lang=english, untranslated=1): Goal: 幫我看一下為什麼 CI 一直失敗。Is it a Node version issue? Constraints: Do not modify the code. 
+prompt (on-device model, lang=english, untranslated=1): Goal: 幫我看一下為什麼 CI 一直失敗。Is it a Node version issue? Constraints: Do not modify the code. 

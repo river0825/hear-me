@@ -143,7 +143,13 @@ enum PromptBuilder {
         }
         if translating {
             for i in draft.lines.indices {
-                if let t = await translated(draft.lines[i], until: deadline) { draft.lines[i].text = t } else { draft.lines[i].untranslated = true }
+                let line = draft.lines[i]
+                if let t = await translated(line, until: deadline) { draft.lines[i].text = t; continue }
+                // The step above can be refused for an ordinary sentence; the plain translator is not.
+                let left = deadline.timeIntervalSinceNow
+                let plain = left > 0.2 ? await withTimeout(left) { await Translator.translate(line.text, to: .english) } : nil
+                if let plain, !plain.failed, PromptText.acceptsTranslation(plain.text, of: line.text) { draft.lines[i].text = PromptText.finish(plain.text) }
+                else { draft.lines[i].untranslated = true }
             }
             if draft.lines.allSatisfy(\.untranslated) { draft.englishTitles = false }
         }

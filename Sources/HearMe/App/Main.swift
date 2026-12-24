@@ -91,10 +91,10 @@ enum CLI {
                 print(draft.text(oneLine: args.contains("--one-line")))
                 return
             }
-            var (out, used) = await Polisher.polish(request)
-            if lang == .same || lang == .traditionalChinese { out = TaiwanText.repair(out, localeId: locale) }
-            out = store.apply(out).0
-            print("polished (\(used ? "on-device model" : "rules"), \(String(format: "%.2f", Date().timeIntervalSince(t)))s, tone=\(tone.rawValue), lang=\(lang.rawValue)):")
+            let written = await Polisher.write(request)
+            let out = store.apply(written.text).0
+            if let t = written.translation { print("translated \(t.lines - t.untranslated.count) of \(t.lines) lines") }
+            print("polished (\(written.usedModel ? "on-device model" : "rules"), \(String(format: "%.2f", Date().timeIntervalSince(t)))s, tone=\(tone.rawValue), lang=\(lang.rawValue)):")
             print(out)
         }
 
@@ -197,9 +197,6 @@ enum CLI {
                     print(outcome?.text ?? t.currentText)
                     let fixed = applyCorrections(outcome?.text ?? t.currentText)
                     if args.contains("--polish") { await polishAndPrint(raw: fixed) }
-                } else if let draft = value("--finish-english", in: args), let raw = value("--raw", in: args) {
-                    // The second pass alone, on a translation that still has Chinese in it (Q1091).
-                    print(await Polisher.finishEnglish(draft, raw: raw))
                 } else if let raw = value("--polish-text", in: args) {
                     print("raw:")
                     print(raw)

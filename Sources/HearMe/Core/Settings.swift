@@ -65,12 +65,13 @@ enum OutputLanguage: String, CaseIterable, Codable, Identifiable {
         case .traditionalChinese: return "翻成台灣正體中文"
         }
     }
-    var promptDescription: String? {
+    /// The language by name, for "已貼上（英文）".
+    var name: String {
         switch self {
-        case .same: return nil
-        case .english: return "English, phrased the way a native speaker would write it."
-        case .japanese: return "自然な日本語。"
-        case .traditionalChinese: return "台灣正體中文，用台灣用語。"
+        case .same: return ""
+        case .english: return "英文"
+        case .japanese: return "日文"
+        case .traditionalChinese: return "中文"
         }
     }
 }
@@ -97,15 +98,20 @@ struct SpeechLocaleOption: Identifiable {
 /// Pure lookup so it can be unit-tested without UserDefaults.
 enum ToneResolver {
     static func tone(forBundleId bundleId: String?, rules: [AppToneRule], fallback: Tone) -> Tone {
-        guard let bundleId else { return fallback }
+        rule(forBundleId: bundleId, rules: rules)?.tone ?? fallback
+    }
+
+    /// nil when the default tone applies.
+    static func rule(forBundleId bundleId: String?, rules: [AppToneRule]) -> AppToneRule? {
+        guard let bundleId else { return nil }
         if let exact = rules.first(where: { $0.bundleId.caseInsensitiveCompare(bundleId) == .orderedSame }) {
-            return exact.tone
+            return exact
         }
         // Allow prefix rules like "com.microsoft." to cover a family of apps.
         if let prefix = rules.first(where: { $0.bundleId.hasSuffix(".") && bundleId.lowercased().hasPrefix($0.bundleId.lowercased()) }) {
-            return prefix.tone
+            return prefix
         }
-        return fallback
+        return nil
     }
 }
 

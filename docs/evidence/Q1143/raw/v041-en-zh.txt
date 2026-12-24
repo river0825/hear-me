@@ -1,0 +1,36 @@
+en1	1	我明天下午三點有與客戶的會議。請準備文件。 
+en1	2	我明天下午三點有與客戶的會議。請準備文件。 
+en1	3	我明天下午三點有與客戶的會議。請準備文件。 
+en1	4	我明天下午三點有與客戶的會議。請準備文件。 
+en1	5	我明天下午三點有跟客戶的會議。請準備文件。 
+en1	6	我明天下午三點有與客戶的會議。請準備文件。 
+en1	7	我明天下午三點有與客戶的會議。請準備文件。 
+en1	8	我明天下午三點有與客戶的會議。請準備文件。 
+en1	9	我明天下午三點有跟客戶的會議。請準備文件。 
+en1	10	我明天下午三點有跟客戶的會議，請準備文件。 
+en1	11	我明天下午三點有與客戶的會議。請準備文件。 
+en1	12	我明天下午三點有跟客戶的會議。請準備文件。 
+en2	1	當可以發布這個功能？ 
+en2	2	當可以發布這個功能？ 
+en2	3	當可以發布這個功能？ 
+en2	4	當可以發布這個功能？ 
+en2	5	當可以發布這個功能？ 
+en2	6	當可以發布這個功能？ 
+en2	7	當可以發布這個功能？ 
+en2	8	當可以發布這個功能？ 
+en2	9	當可以發布這個功能？ 
+en2	10	當可以發布這個功能？ 
+en2	11	當可以發布這個功能？ 
+en2	12	當可以發布這個功能？ 
+en3	1	I think we should fix the settings page first and then deal with notifications. 
+en3	2	I think we should fix the settings page first and then deal with notifications. 
+en3	3	I think we should fix the settings page first and then deal with notifications. 
+en3	4	I think we should fix the settings page first and then deal with notifications. 
+en3	5	I think we should fix the settings page first and then deal with notifications. 
+en3	6	I think we should fix the settings page first and then deal with notifications. 
+en3	7	I think we should fix the settings page first and then deal with notifications. 
+en3	8	我認為我們應該先修復設定頁面，然後處理通知。 
+en3	9	我認為我們應該先修復設定頁面，然後處理通知。 
+en3	10	I think we should fix the settings page first and then deal with notifications. 
+en3	11	我認為我們應該先修復設定頁面，然後處理通知。 
+en3	12	我認為我們應該先修復設定頁面，然後處理通知。 

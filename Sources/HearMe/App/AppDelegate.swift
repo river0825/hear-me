@@ -40,7 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hud = HUDPanel(pipeline: pipeline, settings: settings,
                        onFix: { [weak self] in self?.fixLast() },
                        onOpenPermission: { [weak self] in self?.openPermission() },
-                       onRevert: { [weak self] in self?.revertPrompts() })
+                       onRevert: { [weak self] in self?.revertPrompts() },
+                       onOpenModelSettings: { Permissions.openModelSettings() })
         pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
         answerPanel.onReplace = { [weak self] q in Task { await self?.pipeline.replaceSelection(q) } }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
@@ -395,7 +396,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
-            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "")
+                + (pipeline.report.opensSystemSettings ? "到系統設定的 Apple Intelligence 與 Siri 打開。" : "") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
         case .notPasted(_, let noPermission):
             announce("沒貼上。文字在剪貼簿，請按 Command V。"
                 + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))

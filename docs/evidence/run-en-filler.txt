@@ -9,3 +9,10 @@ transcript (en_US, 0.27s):
 Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
 polished (on-device model, 0.79s, tone=formal, lang=same):
 I think we should ship the login page first and then fix the crash.
+
+# 2026-12-24 Q1143 重跑（原始輸出 docs/evidence/Q1143/raw/five-cases.txt）
+== english stays english
+transcript (en_US, 0.18s):
+Um, so I think we should. Ah, ship the login page 1st and then, you know, fix the crash.
+polished (on-device model, 0.61s, tone=formal, lang=same):
+I think we should ship the login page first and then fix the crash.
