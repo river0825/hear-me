@@ -1,0 +1,31 @@
+{
+  "read_at": "2026-12-24T15:05:50+08:00",
+  "message_id": "1585554061594333294",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-24T07:05:46.454000+00:00",
+  "content_first_line": "✅ Hear Me 0.4.2 已發佈：翻譯修好了，中英互翻測試句各 12 次都對，沒翻成時會明說。請更新後用自己的聲音試一次。 🔗 https://claude.ai/artifact/PpDkUW51Kpq7WqCjKQMmFn",
+  "attachments": [],
+  "artifacts": [
+    "https://claude.ai/artifact/PpDkUW51Kpq7WqCjKQMmFn"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-24T15:05:46+08:00",
+    "project": "hearme",
+    "agent": "t3hn",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585554061594333294",
+    "kind": "done",
+    "cards": [
+      "Q1143"
+    ],
+    "files": [],
+    "artifacts": [
+      "https://claude.ai/artifact/PpDkUW51Kpq7WqCjKQMmFn"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
