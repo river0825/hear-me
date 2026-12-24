@@ -85,24 +85,25 @@ struct HUDView: View {
     // MARK: results
 
     private var card: some View {
-        let isStrip = content.form == .strip
-        return HStack(alignment: isStrip ? .center : .top, spacing: 10) {
+        HStack(alignment: isStrip ? .center : .top, spacing: 10) {
             icon(16).frame(width: 20, height: isStrip ? 24 : 18)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .top, spacing: 8) {
-                    Text(content.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(primary).lineLimit(2)
+                    Text(content.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(primary).lineLimit(isStrip ? 1 : 2)
                         .frame(maxWidth: .infinity, minHeight: isStrip ? 24 : 18, alignment: .leading)
                     if buttonInTitle { button.padding(.vertical, isStrip ? 0 : -3) }
+                    if isStrip, content.hasRedo { redoButton }
                 }
                 if !content.detail.isEmpty { small(content.detail, lines: content.detailLines) }
                 ForEach(Array(content.rows.enumerated()), id: \.offset) { small($0.element, lines: 1) }
                 if let extra = content.extra { small(extra, lines: 2).padding(.top, content.rows.isEmpty ? 0 : 3) }
                 if content.action != nil, !buttonInTitle { button.padding(.top, 6) }
+                if !isStrip, content.hasRedo { redoButton.padding(.top, 6) }
             }
             closeButton("關閉", height: 24).padding(.vertical, isStrip ? 0 : -3).padding(.trailing, -4)
         }
         .padding(.horizontal, 14).padding(.vertical, isStrip ? 8 : 12)
-        .frame(width: isStrip ? HUDPlacement.stripSize.width : HUDPlacement.cardWidth, alignment: .leading)
+        .frame(width: !isStrip ? HUDPlacement.cardWidth : content.hasRedo ? HUDPlacement.wideStrip.width : HUDPlacement.stripSize.width, alignment: .leading)
         .frame(maxHeight: HUDPlacement.maxCard)
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
@@ -111,24 +112,50 @@ struct HUDView: View {
     }
 
     /// 改這句 belongs to the text that was pasted; the others answer the message above them.
-    private var buttonInTitle: Bool { content.action == .fix && content.symbol == "checkmark.circle.fill" || content.action == .revert }
+    private var buttonInTitle: Bool { content.action == .fix && content.symbol == "checkmark.circle.fill" || content.action == .revert || content.action == .restore }
+    private var isStrip: Bool { if case .strip = content.form { return true } else { return false } }
 
     @ViewBuilder private var button: some View {
         if let action = content.action {
             HStack(spacing: 6) {
-                if buttonInTitle, let keys = content.fixKeys { Text(keys).font(.system(size: 11)).foregroundStyle(secondary) }
-                Button { onAction(action) } label: {
-                    Text(action.label).font(.system(size: 12, weight: .medium)).foregroundStyle(primary)
-                        .padding(.horizontal, 10).frame(height: 24)
-                        .background(primary.opacity(onNotch || scheme == .dark ? 0.18 : 0.09), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrame("action", $0) }
+                // Beside the other button there is no room for the keys; they are in the menu bar and in the tooltip.
+                if buttonInTitle, !(isStrip && content.hasRedo), let keys = content.fixKeys { Text(keys).font(.system(size: 11)).foregroundStyle(secondary) }
+                Button { onAction(action) } label: { face { Text(action.label) } }
+                    .buttonStyle(.plain)
+                    .help(action == .restore ? "還原成第一次貼上的文字" : action == .fix ? "改這句的字\(content.fixKeys.map { "（\($0)）" } ?? "")" : "")
+                    .accessibilityLabel(action == .restore ? "還原成第一次貼上的文字" : action.label)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrame("action", $0) }
             }
             .fixedSize()
+            .background(nearMiss)
         }
     }
+
+    private var redoButton: some View {
+        Button { onAction(.redo) } label: {
+            face {
+                HStack(spacing: 5) {
+                    Text(HUDAction.redo.label)
+                    if let keys = content.redoKeys { Text(keys).font(.system(size: 11)).foregroundStyle(secondary) }
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(secondary)
+                }
+            }
+        }
+        .buttonStyle(.plain).help("換成別的語言或語氣").accessibilityLabel("翻譯或換語氣").accessibilityHint("打開選單")
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrame("redo", $0) }
+        .fixedSize()
+        .background(nearMiss)
+    }
+
+    private func face(_ label: () -> some View) -> some View {
+        label().font(.system(size: 12, weight: .medium)).foregroundStyle(primary)
+            .padding(.horizontal, isStrip && content.hasRedo ? 8 : 10).frame(height: 24)
+            .background(primary.opacity(onNotch || scheme == .dark ? 0.18 : 0.09), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(Rectangle())
+    }
+
+    /// A click that just misses a button must not close the HUD.
+    private var nearMiss: some View { Color.clear.contentShape(Rectangle()).padding(-8).onTapGesture {} }
 
     private func small(_ s: String, lines: Int) -> some View {
         Text(s).font(.system(size: 12)).foregroundStyle(secondary).lineLimit(lines).fixedSize(horizontal: false, vertical: true)

@@ -38,7 +38,7 @@ struct MenuBarSpace: Equatable {
 /// Where the HUD goes: at the notch or under the menu bar, and never over the line being typed in.
 /// Pure arithmetic, so every case has a unit test (this Mac has no notch).
 struct HUDPlacement: Equatable {
-    enum Form: Equatable { case collapsed(lines: Int), strip, card(height: CGFloat) }
+    enum Form: Equatable { case collapsed(lines: Int), strip(wide: Bool), card(height: CGFloat) }
     enum Look { case notch, flat }
     enum Layout {
         case card
@@ -63,12 +63,14 @@ struct HUDPlacement: Equatable {
 
     static let side: CGFloat = 44, line: CGFloat = 28, secondLine: CGFloat = 16, gap: CGFloat = 6, margin: CGFloat = 8
     static let cardWidth: CGFloat = 380, stripSize = NSSize(width: 320, height: 40), maxCard: CGFloat = 240
+    /// With two buttons. The longest title here is "已換成 AI 提示": a translated text gets a card.
+    static let wideStrip = NSSize(width: 400, height: 40)
 
     static func make(_ form: Form, on s: ScreenMetrics, avoid: NSRect? = nil, menuBar: MenuBarSpace = .init()) -> HUDPlacement {
         var p: HUDPlacement
         switch form {
         case .collapsed(let lines): p = collapsed(lines, s, avoid, menuBar)
-        case .strip: p = expanded(stripSize, s, avoid)
+        case .strip(let wide): p = expanded(wide ? wideStrip : stripSize, s, avoid)
         case .card(let height): p = expanded(NSSize(width: cardWidth, height: min(maxCard, height)), s, avoid)
         }
         (p.notchWidth, p.safeTop, p.barHeight) = (s.notch?.width ?? 0, s.safeTop, s.barHeight)

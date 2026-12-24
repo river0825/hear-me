@@ -99,6 +99,9 @@ enum UITest {
             }
         }
 
+        // While working on it: one part takes seconds, all of them a minute.
+        if ProcessInfo.processInfo.environment["UI_TEST_ONLY"] == "redo" { return await redoScenario(app) }
+
         // No history yet.
         app.fixHotkey.onPress?()
         check("no history: HUD says so", await until { hud.panel.isVisible } && !fix.isOpen)
@@ -330,6 +333,7 @@ enum UITest {
         fix.close()
 
         await hudScenario(app)
+        await redoScenario(app)
         await promptScenario(app)
         await answerScenario(app, locked: locked)
 
@@ -451,6 +455,7 @@ enum UITest {
 
         // An edit while macOS downloads the model: said before the microphone opens; later: it is ready.
         Polisher.pretend = .unavailable(.modelNotReady)
+        ModelLanguages.pretend = ("zh-Hant-TW", "zh-TW")
         app.commandPressedForTest()
         check("edit while the model is downloaded: says so, no microphone", await until { pipeline.state == .error(.modelPreparing) || pipeline.state == .notice(.modelPreparing) } && !pipeline.isListening)
         check("and waits for it", app.modelWatch.isWaiting)
@@ -459,7 +464,264 @@ enum UITest {
         Polisher.pretend = .unavailable(.appleIntelligenceNotEnabled)
         app.modelWatch.check()
         check("switched off: stops waiting", !app.modelWatch.isWaiting)
-        Polisher.pretend = nil
+        (Polisher.pretend, ModelLanguages.pretend) = (nil, nil)
+    }
+
+    /// Q1156: another language or tone after the paste, on a real text field in this process. The model is a stand-in:
+    /// this shows that the text is exchanged, given back and never lost, not how good a translation is.
+    private final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var n = 0
+        func next() -> Int { lock.withLock { n += 1; return n } }
+    }
+
+    private static func redoScenario(_ app: AppDelegate) async {
+        let pipeline = app.pipeline!, hud = app.hud!
+        let raw = "明天下午三點開會。", before = "前面的字。", r = FixHotkey.Key.redo.rawValue
+        let field = NSTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 80))
+        let window = KeyPanel(contentRect: field.frame, styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = field
+        field.allowsUndo = true
+        var delay = 0.0, works = true, menus: [NSMenu] = []
+        let open = app.openRedoMenu
+        app.openRedoMenu = { menu, _ in menus.append(menu) }
+        pipeline.pastePid = getpid()
+        pipeline.redoProblem = { nil }
+        pipeline.makeRedo = {
+            Redo(clean: { q in try? await Task.sleep(nanoseconds: UInt64(delay * 1e9)); return works ? (q.tone == .casual ? q.raw : "\(q.tone.name)：\(q.raw)", true) : (q.raw, false) },
+                 translate: { text, _, _ in
+                     try? await Task.sleep(nanoseconds: UInt64(delay * 1e9))
+                     return works ? .init(text: "Meeting at 3 pm tomorrow.") : .init(text: text, untranslated: [text], lines: 1)
+                 })
+        }
+        func reset(app id: String = "com.apple.TextEdit") async {
+            field.string = before + raw
+            window.makeKeyAndOrderFront(nil); window.makeFirstResponder(field)
+            field.setSelectedRange(NSRange(location: (field.string as NSString).length, length: 0))
+            let e = entry(raw)
+            History.shared.append(e)
+            let v = Pasted.Version(tone: .general, base: raw, text: raw)
+            pipeline.debugSet(state: .done(raw), finalText: "", volatileText: "")
+            pipeline.pasted = Pasted(raw: raw, localeId: "zh_TW", bundleId: id, appName: nil, first: v, shown: v, historyId: e.id)
+            pipeline.watchInput(in: NSRunningApplication.current)
+            pipeline.showPasted()
+            _ = await until { hud.menuPlace != nil && hud.panel.alphaValue == 1 }
+            await wait(0.2)
+        }
+        func settled() async -> Bool { await until(5) { pipeline.state.isFinished && !pipeline.isPasting && pipeline.redoing == nil } }
+        func choose(_ title: String) async {
+            menus = []
+            app.fixHotkey.pressed(r)
+            guard await until(2, { !menus.isEmpty }), let menu = menus.first, let i = menu.items.firstIndex(where: { $0.title == title }) else { return check("the menu has \(title)", false) }
+            menu.performActionForItem(at: i)
+            await wait(0.05)
+        }
+        func says(_ title: String) -> Bool { HUDContent(pipeline, settings: Settings.shared).title == title }
+        let clip = { NSPasteboard.general.string(forType: .string) }
+
+        check("⌃⌥⌘R registered", !Settings.shared.redoHotkeyTaken)
+        await reset()
+        shot(hud.panel, "50-pasted")
+        check("the line has both buttons: \(hud.frames["action"] ?? .zero) \(hud.frames["redo"] ?? .zero)", hud.frames["action"] != nil && hud.panel.frame.height == 40)
+        await press(hud, "redo")
+        check("the button opens the menu", await until { menus.count == 1 })
+        print("note menu: " + (menus.first?.items.map { $0.isSeparatorItem ? "-" : ($0.state == .on ? "✓" : "") + $0.title }.joined(separator: " | ") ?? "none"))
+
+        // The real menu, with the keyboard.
+        app.openRedoMenu = open
+        let post: (CGKeyCode) -> Void = { code in
+            for down in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)?.postToPid(getpid()) }
+        }
+        DispatchQueue.global().async { usleep(600_000); post(125); usleep(150_000); post(36); usleep(1_500_000); post(53) }
+        app.fixHotkey.pressed(r)
+        let byKeys = await until(4) { pipeline.pasted?.shown.language == .english }
+        _ = await settled()
+        check("↓ and Enter in the menu translate: \(field.string)", byKeys && field.string == before + "Meeting at 3 pm tomorrow.")
+        check("Hear Me is still not the active app", !NSApp.isActive)
+        await wait(1.2)
+        app.openRedoMenu = { menu, _ in menus.append(menu) }
+
+        TextInjector.leaveOnClipboard("我的剪貼簿")
+        await reset()
+        await choose("翻成英文")
+        let done = await settled()
+        check("翻成英文 replaces the pasted text only: \(field.string)", done && field.string == before + "Meeting at 3 pm tomorrow." && says("已換成英文"))
+        await wait(0.3)
+        shot(hud.panel, "51-changed")
+        check("the clipboard comes back", await until { clip() == "我的剪貼簿" })
+        let line = History.shared.recent(1).first
+        check("the same line of the history has the new text", line?.id == pipeline.pasted?.historyId && line?.output == "Meeting at 3 pm tomorrow." && line?.translated == true)
+        await choose("正式")
+        _ = await settled()
+        check("a tone keeps the language", pipeline.pasted?.shown.tone == .formal && pipeline.pasted?.shown.language == .english)
+        pipeline.showPasted()
+        await wait(0.3)
+        await press(hud, "action")
+        _ = await settled()
+        check("還原 brings the first text back: \(field.string)", field.string == before + raw && says("已還原"))
+        await key(6, .maskCommand)
+        check("⌘Z still works after it", field.string != before + raw)
+
+        // The way most apps go: the field itself selects. While the screen is locked macOS shows no fields to anyone, so this
+        // asks the text view for what Accessibility would ask it. The call from one app to another is not tested here.
+        let access: @Sendable () -> PasteField?
+        do {
+            func onMain<T>(_ body: @MainActor () -> T) -> T { DispatchQueue.main.sync { MainActor.assumeIsolated(body) } }
+            let real = PasteField(
+                selection: { onMain { let r = field.accessibilitySelectedTextRange(); return CFRange(location: r.location, length: r.length) } },
+                text: { r in onMain { field.accessibilityString(for: NSRange(location: r.location, length: r.length)) } },
+                select: { r in onMain { field.setAccessibilitySelectedTextRange(NSRange(location: r.location, length: r.length)) }; return .done })
+            access = { real }
+            pipeline.pasteField = access
+            await reset()
+            let direct = await PasteField.select(raw, in: access)
+            check("the field selects the pasted text:\(field.selectedRange())", direct == .selected && field.selectedRange() == NSRange(location: (before as NSString).length, length: (raw as NSString).length))
+            for i in 1...12 {
+                await reset()
+                await choose("翻成英文")
+                _ = await settled()
+                let there = field.string == before + "Meeting at 3 pm tomorrow."
+                await choose("還原成第一次貼上的")
+                _ = await settled()
+                check("selected by the field, \(i) of 12: there and back", there && field.string == before + raw)
+            }
+            // Text of any length, and the caret elsewhere.
+            await reset()
+            let long = String(repeating: raw, count: 30)
+            field.string = before + long
+            field.setSelectedRange(NSRange(location: (field.string as NSString).length, length: 0))
+            pipeline.pasted?.shown.text = long
+            await choose("翻成英文")
+            _ = await settled()
+            check("more than 200 characters are no problem", field.string == before + "Meeting at 3 pm tomorrow.")
+            pipeline.pasteField = nil
+        }
+
+        // Nothing was touched, but the app does not tell where the text is.
+        pipeline.pasteField = { nil }
+        for (id, times) in [("com.microsoft.VSCode", 1), ("jp.naver.line.mac", 30)] {
+            await reset(app: id)
+            let text = String(repeating: raw, count: times)
+            field.string = before + text
+            field.setSelectedRange(NSRange(location: (field.string as NSString).length, length: 0))
+            pipeline.pasted?.shown.text = text
+            await choose("翻成英文")
+            _ = await settled()
+            await wait(0.3)
+            if times == 1 { shot(hud.panel, "59-unsure") }
+            let detail = HUDContent(pipeline, settings: Settings.shared).detail
+            check("\(id), untouched: says that it is not certain", field.string == before + text && field.selectedRange().length == 0 && says("沒換掉，英文版在剪貼簿") && detail.contains("不能確定") && !detail.contains("動過"))
+        }
+        pipeline.pasteField = nil
+
+        // Another app came to the front just after the text was selected: nothing stays selected in this one.
+        // The other app is a real process that gets the keys meant for the one in front.
+        let other = Process()
+        other.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        other.arguments = ["20"]
+        try? other.run()
+        let finds = Counter()
+        for (how, front, find, times) in [("by the field", other.processIdentifier, access, 1),
+                                          ("the field no longer answers", other.processIdentifier, { finds.next() == 1 ? access() : nil }, 1),
+                                          ("by keys", getpid(), { nil }, 2)] as [(String, pid_t, @Sendable () -> PasteField?, Int)] {
+            await reset()
+            var asked = 0
+            let outcome = await Replacer.replace(
+                raw, with: "Meeting", bundleId: "com.apple.TextEdit", target: getpid(), isUntouched: { true },
+                isInFront: { asked += 1; return asked <= times }, restoreClipboard: false, pid: front, field: find, onLateRead: {})
+            await wait(0.3)
+            check("another app in front, \(how): \(outcome), selected \(field.selectedRange())",
+                  outcome == .moved && field.selectedRange() == NSRange(location: ((before + raw) as NSString).length, length: 0) && field.string == before + raw)
+        }
+        other.terminate()
+
+        // A field that says yes and takes the selection back a moment later, and the user types on at once.
+        for delay in [0.05, 0.3] {
+            await reset()
+            let late: @Sendable () -> PasteField? = {
+                guard let real = access() else { return nil }
+                return PasteField(selection: real.selection, text: real.text, select: { r in
+                    if r.length > 0 { return real.select(r) }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + delay) { _ = real.select(r) }
+                    return .done
+                })
+            }
+            var asked = 0
+            _ = await Replacer.replace(
+                raw, with: "Meeting", bundleId: "com.apple.TextEdit", target: getpid(), isUntouched: { true },
+                isInFront: { asked += 1; return asked <= 1 }, restoreClipboard: false, pid: getpid(), field: late, onLateRead: {})
+            TextInjector.postKey(7, flags: [], pid: getpid())  // x
+            await wait(0.6)
+            check("typed right after a field that is \(delay) s late: nothing is lost", field.string == before + raw + "x")
+        }
+
+        // Something was typed after it: nothing is touched.
+        await reset()
+        await wait(0.5)
+        field.insertText("後來打的", replacementRange: field.selectedRange())
+        pipeline.userDidSomething(at: ProcessInfo.processInfo.systemUptime)
+        check("typing puts the line away", await until { pipeline.state == .idle } )
+        await choose("翻成英文")
+        _ = await settled()
+        await wait(0.3)
+        shot(hud.panel, "52-moved")
+        check("the caret moved: the text stays: \(field.string)", field.string == before + raw + "後來打的" && field.selectedRange().length == 0)
+        check("says that the new one is on the clipboard: \(HUDContent(pipeline, settings: Settings.shared).title)", says("沒換掉，英文版在剪貼簿"))
+        await key(9, .maskCommand)      // reading the clipboard here instead would count as this paste
+        check("⌘V by hand is noticed: \(field.string)", await until { says("已貼上英文版") } && pipeline.pasted?.canRestore == false && field.string.hasSuffix("Meeting at 3 pm tomorrow."))
+        await wait(0.3)
+        shot(hud.panel, "53-pasted-by-hand")
+
+        await reset(app: "com.apple.Terminal")
+        await choose("翻成英文")
+        _ = await settled()
+        await wait(0.3)
+        shot(hud.panel, "54-terminal")
+        check("a terminal: only the clipboard", field.string == before + raw && says("沒換掉，英文版在剪貼簿") && clip() == "Meeting at 3 pm tomorrow.")
+
+        await reset()
+        await choose("口語")
+        _ = await settled()
+        await wait(0.3)
+        shot(hud.panel, "55-same")
+        check("the same text: says so", field.string == before + raw && says("結果一樣，沒有換"))
+        works = false
+        await reset()
+        await choose("翻成英文")
+        _ = await settled()
+        await wait(0.3)
+        shot(hud.panel, "56-failed")
+        check("no translation: nothing changes", field.string == before + raw && says("這次沒翻成英文"))
+        (works, delay) = (true, 1)
+        await reset()
+        await choose("翻成英文")
+        await wait(0.4)
+        shot(hud.panel, "57-working")
+        check("says what it is doing: \(HUDContent(pipeline, settings: Settings.shared).title)", says("正在翻成英文…"))
+        pipeline.cancelByUser()
+        await wait(1.3)
+        check("Esc: nothing changes", field.string == before + raw && says("已取消，已貼上的沒有變"))
+        await reset()
+        await choose("翻成英文")
+        await wait(0.2)
+        app.hotkeyPressedForTest()
+        await wait(1.3)
+        check("a new dictation goes first", field.string == before + raw && pipeline.redoing == nil && pipeline.pasted == nil)
+        pipeline.cancel()
+        app.fixHotkey.pressed(r)
+        check("nothing pasted: says so", await until { says("沒有可以換的文字") })
+        await wait(0.3)
+        shot(hud.panel, "58-nothing")
+
+        // Put everything back for the next scenario.
+        pipeline.dismissResult()
+        app.openRedoMenu = open
+        pipeline.pastePid = nil
+        pipeline.redoProblem = { HUDNotice.cannotRedo }
+        pipeline.makeRedo = { Redo() }
+        window.orderOut(nil)
+        _ = await until { !hud.panel.isVisible }
     }
 
     private static func promptScenario(_ app: AppDelegate) async {

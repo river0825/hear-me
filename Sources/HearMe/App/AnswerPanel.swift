@@ -114,7 +114,7 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             self.set(next)
             switch next {
             case .answered: announce("回答好了，可能有錯")
-            default: announce(self.status.stringValue)
+            default: announce(ModelLanguages.spoken(self.status.stringValue))
             }
         }
     }
@@ -140,10 +140,11 @@ final class AnswerPanelController: NSObject, NSWindowDelegate {
             actionButton.isHidden = true
         case .failed(.unavailable):
             let why = whyUnavailable() ?? ("Apple Intelligence 現在不能用。", true)
-            status.stringValue = "這台 Mac 現在不能回答\n\(why.text)" + (why.text == Polisher.preparing ? "不用做什麼，好了會通知你。" : why.canOpenSettings ? "到「系統設定 → Apple Intelligence 與 Siri」打開它，再問一次。" : "")
+            let waiting = why.text == Polisher.preparing || Polisher.languageMismatch != nil ? Polisher.waiting ?? .unknown : nil
+            status.stringValue = "這台 Mac 現在不能回答\n" + (waiting?.advice ?? why.text + (why.canOpenSettings ? "到「系統設定 → Apple Intelligence 與 Siri」打開它，再問一次。" : ""))
             actionButton.title = "打開系統設定"
-            actionButton.isHidden = !why.canOpenSettings
-            if why.text == Polisher.preparing { actionButton.isHidden = true; onPreparing() }
+            actionButton.isHidden = !(waiting?.canOpenSettings ?? why.canOpenSettings)
+            if waiting?.canOpenSettings ?? false { onPreparing() }
         }
         let message = NSMutableAttributedString(string: status.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor])
         let firstLine = (status.stringValue as NSString).range(of: "\n").location

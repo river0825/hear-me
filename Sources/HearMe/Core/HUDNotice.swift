@@ -1,8 +1,8 @@
 import Foundation
 
-/// The one button a HUD can have.
+/// What a button on the HUD does. `.redo` opens the menu with languages and tones and stands beside another one.
 enum HUDAction: Equatable {
-    case fix, openPermission, openMicrophone, openModelSettings, revert, pasteAnyway
+    case fix, openPermission, openMicrophone, openModelSettings, revert, pasteAnyway, restore, redo
 }
 
 /// A message on the HUD: what happened, then what to do about it.
@@ -13,12 +13,17 @@ struct HUDNotice: Equatable {
     var detail: String
     var seconds: TimeInterval
     var action: HUDAction?
+    /// It is about the text that was pasted: another language or tone can be chosen from here.
+    var offersRedo = false
 
-    init(_ kind: Kind = .ok, title: String, detail: String = "", seconds: TimeInterval, action: HUDAction? = nil) {
-        (self.kind, self.title, self.detail, self.seconds, self.action) = (kind, title, detail, seconds, action)
+    init(_ kind: Kind = .ok, title: String, detail: String = "", seconds: TimeInterval, action: HUDAction? = nil, offersRedo: Bool = false) {
+        (self.kind, self.title, self.detail, self.seconds, self.action, self.offersRedo) = (kind, title, detail, seconds, action, offersRedo)
     }
 
-    var spoken: String { detail.isEmpty ? title : "\(title)，\(detail.replacingOccurrences(of: " → ", with: "改成"))" }
+    var spoken: String {
+        let how = ModelLanguages.spoken(detail).replacingOccurrences(of: " → ", with: "改成").replacingOccurrences(of: "⌘V", with: "Command V")
+        return (detail.isEmpty ? title : "\(title)，\(how)") + (action == .openModelSettings ? "可以從選單列的 Hear Me 打開設定。" : "")
+    }
 }
 
 /// Why a dictation could not start, beyond what the microphone and the recogniser report themselves.
@@ -31,11 +36,22 @@ extension HUDNotice {
     static let selectionTooLong = HUDNotice(.warning, title: "選取的文字太長", detail: "原文沒有變。只選要改的那一段，再說一次。", seconds: 8)
     static let editFailed = HUDNotice(.warning, title: "這次沒有改成", detail: "原文沒有變。換個說法再試一次。", seconds: 8)
     /// macOS downloads the model by itself and tells apps neither how far it is nor how long it takes.
-    static let modelPreparing = HUDNotice(.download, title: "現在還不能改選取的文字",
-                                          detail: "macOS 還在準備 Apple Intelligence，可能正在下載，看不到進度。不用做什麼，好了會通知你。語音聽寫照常能用。", seconds: 12)
+    static var modelPreparing: HUDNotice { waiting("現在還不能改選取的文字") }
     /// The same, found out only after the user said what to change.
-    static let modelPreparingAfterSpeaking = HUDNotice(.download, title: "現在還不能改選取的文字",
-                                                       detail: "原文沒有變。macOS 還在準備 Apple Intelligence，可能正在下載，看不到進度。不用做什麼，好了會通知你。", seconds: 12)
+    static var modelPreparingAfterSpeaking: HUDNotice { waiting("現在還不能改選取的文字", "原文沒有變。") }
+    private static func waiting(_ title: String, _ before: String = "") -> HUDNotice {
+        let why = Polisher.waiting ?? .same
+        return HUDNotice(why.isDownloading ? .download : .info, title: title, detail: before + why.advice, seconds: 15, action: why.canOpenSettings ? .openModelSettings : nil)
+    }
+
+    /// Another language or tone was asked for, and there is no model to make it. nil: there is.
+    static var cannotRedo: HUDNotice? {
+        if Polisher.waiting != nil { return waiting("現在還不能翻譯或換語氣", "已貼上的沒有變。") }
+        guard let why = Polisher.whyUnavailable else { return nil }
+        return why.canOpenSettings
+            ? HUDNotice(.info, title: why.text.trimmingCharacters(in: ["。"]), detail: "翻譯和換語氣要用到它。已貼上的沒有變。", seconds: 15, action: .openModelSettings)
+            : HUDNotice(.info, title: "這台 Mac 不能翻譯或換語氣", detail: "它不支援 Apple Intelligence。語音聽寫照常能用。", seconds: 8)
+    }
 
     static func modelReady(hotkey: String) -> HUDNotice {
         HUDNotice(title: "Apple Intelligence 可以用了", detail: "選取一段文字，按住 ⇧ 加 \(hotkey)，說要怎麼改。", seconds: 8)

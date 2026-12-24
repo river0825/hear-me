@@ -31,6 +31,8 @@ struct SettingsView: View {
                 if settings.fixHotkeyTaken {
                     Label("這組快捷鍵已被占用，請換一組。", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
                 }
+                Text(settings.redoHotkeyTaken ? "⌃⌥⌘R 已被別的 App 占用。翻譯或換語氣請從選單列的 Hear Me 選。"
+                     : "剛貼上的要翻譯或換語氣，按 ⌃⌥⌘R。上面選「關閉」時，這組也會關。").font(.system(size: 12))
             }
             Section("語音") {
                 Picker("辨識語言", selection: $settings.speechLocale) {
@@ -60,6 +62,10 @@ struct SettingsView: View {
                 Toggle("貼上後把剪貼簿還原", isOn: $settings.restoreClipboard)
                 Toggle("晶晶體：修英文技術詞拼字（內建開發用語＋字典），中英之間加空格", isOn: $settings.devVocabulary)
                 LabeledContent("裝置端模型") { Text(Polisher.availability).foregroundStyle(.secondary) }
+                if let languages = Polisher.languageMismatch {
+                    Text(languages.advice + "Siri 之後也會改用\(languages.mac)。").font(.system(size: 12))
+                    Button("打開系統設定") { Permissions.openModelSettings() }
+                }
             }
             Section("每個 App 的語氣") {
                 ForEach($settings.appTones) { $rule in

@@ -1,0 +1,8 @@
+# evidence-run Q1156
+$ swift build
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1156   git: a27e76aa3c791a00705a8499fb6b7fccf38a1b43 (q1156-impl, dirty)   start: 2026-12-24T17:41:17+08:00
+Building for debugging...
+Build complete! (0.16秒)
+
+# end: 2026-12-24T17:41:18+08:00  duration: 0.7s
+exit 0

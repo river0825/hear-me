@@ -1,0 +1,420 @@
+# evidence-run Q1156
+$ swift test
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1156   git: 916c3c97360a36c274a384dc7257d8abd74fadd4 (q1156-impl, clean)   start: 2026-12-24T17:14:50+08:00
+Building for debugging...
+[1 / 1]
+Build complete! (0.45秒)
+Test Suite 'All tests' started at 2026-12-24 17:14:53.126.
+Test Suite 'HearMeTests.xctest' started at 2026-12-24 17:14:53.127.
+Test Suite 'CodeTermsTests' started at 2026-12-24 17:14:53.127.
+Test Case '-[HearMeTests.CodeTermsTests testChineseWordsThatOnlySoundLikeSymbols]' started.
+Test Case '-[HearMeTests.CodeTermsTests testChineseWordsThatOnlySoundLikeSymbols]' passed (0.007 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testCodeIsLeftAlone]' started.
+Test Case '-[HearMeTests.CodeTermsTests testCodeIsLeftAlone]' passed (0.023 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testDictionaryIdentifiers]' started.
+Test Case '-[HearMeTests.CodeTermsTests testDictionaryIdentifiers]' passed (0.010 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testRealEnglishWordsAreNotTechnicalTerms]' started.
+Test Case '-[HearMeTests.CodeTermsTests testRealEnglishWordsAreNotTechnicalTerms]' passed (0.015 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testSoundAlikesOfDashboard]' started.
+Test Case '-[HearMeTests.CodeTermsTests testSoundAlikesOfDashboard]' passed (0.026 seconds).
+Test Case '-[HearMeTests.CodeTermsTests testSpokenSymbols]' started.
+Test Case '-[HearMeTests.CodeTermsTests testSpokenSymbols]' passed (0.005 seconds).
+Test Suite 'CodeTermsTests' passed at 2026-12-24 17:14:53.214.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.086 (0.087) seconds
+Test Suite 'CorrectionTests' started at 2026-12-24 17:14:53.214.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' started.
+Test Case '-[HearMeTests.CorrectionTests testApplyLongestFirstAndSafety]' passed (0.002 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffExtractsReplacementWithContext]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffIgnoresPureInsertOrDelete]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' started.
+Test Case '-[HearMeTests.CorrectionTests testDiffMultipleAndAscii]' passed (0.000 seconds).
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' started.
+Test Case '-[HearMeTests.CorrectionTests testStoreLearnMergesAndRejects]' passed (0.001 seconds).
+Test Suite 'CorrectionTests' passed at 2026-12-24 17:14:53.217.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'DevVocabularyTests' started at 2026-12-24 17:14:53.217.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testDictionaryTermsGetFuzzyRepairToo]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testKeepsInflectionsAndShortWords]' passed (0.010 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsCloudflare]' passed (0.004 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testRepairsMisspelledDevWords]' passed (0.013 seconds).
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' started.
+Test Case '-[HearMeTests.DevVocabularyTests testSpacing]' passed (0.000 seconds).
+Test Suite 'DevVocabularyTests' passed at 2026-12-24 17:14:53.249.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.031 (0.031) seconds
+Test Suite 'DiagnosticsTests' started at 2026-12-24 17:14:53.249.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testBrokenCrashReportIsNotACrash]' passed (0.001 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testCrashSummaryKeepsNamesOnly]' passed (0.001 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testEventsHoldOnlyFixedFields]' passed (0.001 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerIsQuietAfterANormalQuitOrARestart]' passed (0.001 seconds).
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' started.
+Test Case '-[HearMeTests.DiagnosticsTests testMarkerTellsWhatTheDeadRunWasDoing]' passed (0.001 seconds).
+Test Suite 'DiagnosticsTests' passed at 2026-12-24 17:14:53.254.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'EscapeTests' started at 2026-12-24 17:14:53.254.
+Test Case '-[HearMeTests.EscapeTests testCancelCanBeTakenBack]' started.
+Test Case '-[HearMeTests.EscapeTests testCancelCanBeTakenBack]' passed (0.004 seconds).
+Test Case '-[HearMeTests.EscapeTests testEscIsOursOnlyWhileItCanCancel]' started.
+Test Case '-[HearMeTests.EscapeTests testEscIsOursOnlyWhileItCanCancel]' passed (0.003 seconds).
+Test Case '-[HearMeTests.EscapeTests testOnlyTheEscThatCancelsIsTaken]' started.
+Test Case '-[HearMeTests.EscapeTests testOnlyTheEscThatCancelsIsTaken]' passed (0.000 seconds).
+Test Suite 'EscapeTests' passed at 2026-12-24 17:14:53.260.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'FixLastTests' started at 2026-12-24 17:14:53.260.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyNeverCutsAWord]' passed (0.002 seconds).
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' started.
+Test Case '-[HearMeTests.FixLastTests testApplyTwiceIsHarmless]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnedPairFixesItsOwnSentence]' passed (0.003 seconds).
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' started.
+Test Case '-[HearMeTests.FixLastTests testLearnsWholeWords]' passed (0.001 seconds).
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' started.
+Test Case '-[HearMeTests.FixLastTests testPlanCases]' passed (0.000 seconds).
+Test Case '-[HearMeTests.FixLastTests testSoundAlikeEverydayCharactersAreNotLearned]' started.
+Test Case '-[HearMeTests.FixLastTests testSoundAlikeEverydayCharactersAreNotLearned]' passed (0.003 seconds).
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' started.
+Test Case '-[HearMeTests.FixLastTests testTooManyChanges]' passed (0.000 seconds).
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' started.
+Test Case '-[HearMeTests.FixLastTests testUndoingAWrongLessonForgetsIt]' passed (0.001 seconds).
+Test Suite 'FixLastTests' passed at 2026-12-24 17:14:53.272.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'HUDPlacementTests' started at 2026-12-24 17:14:53.272.
+Test Case '-[HearMeTests.HUDPlacementTests testACardLeavesTheAddressBarFree]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testACardLeavesTheAddressBarFree]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testAScreenLeftOfAndBelowTheMainOne]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testAScreenLeftOfAndBelowTheMainOne]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testCocoaCoordinates]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testCocoaCoordinates]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testCrowdedMenuBar]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testCrowdedMenuBar]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testFullScreen]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testFullScreen]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testMenuBarProbe]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testMenuBarProbe]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testNotchFrames]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testNotchFrames]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testTheNotchNeedNotBeInTheMiddle]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testTheNotchNeedNotBeInTheMiddle]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testTheOtherWindowsStayAboveTheField]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testTheOtherWindowsStayAboveTheField]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testUnlikelyNotchesAreNone]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testUnlikelyNotchesAreNone]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testWhatIsKeptFree]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testWhatIsKeptFree]' passed (0.000 seconds).
+Test Case '-[HearMeTests.HUDPlacementTests testWithoutANotch]' started.
+Test Case '-[HearMeTests.HUDPlacementTests testWithoutANotch]' passed (0.000 seconds).
+Test Suite 'HUDPlacementTests' passed at 2026-12-24 17:14:53.273.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HistoryTests' started at 2026-12-24 17:14:53.273.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' started.
+Test Case '-[HearMeTests.HistoryTests testAppendAndRecent]' passed (0.001 seconds).
+Test Suite 'HistoryTests' passed at 2026-12-24 17:14:53.274.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LanguagePickTests' started at 2026-12-24 17:14:53.274.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' started.
+Test Case '-[HearMeTests.LanguagePickTests testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident]' passed (0.000 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' started.
+Test Case '-[HearMeTests.LanguagePickTests testEnglishSpeechUnderChinesePrimaryPicksEnglish]' passed (0.000 seconds).
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' started.
+Test Case '-[HearMeTests.LanguagePickTests testScriptMatch]' passed (0.000 seconds).
+Test Suite 'LanguagePickTests' passed at 2026-12-24 17:14:53.274.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ModelWatchTests' started at 2026-12-24 17:14:53.274.
+Test Case '-[HearMeTests.ModelWatchTests testLoudnessIsMeasured]' started.
+Test Case '-[HearMeTests.ModelWatchTests testLoudnessIsMeasured]' passed (0.001 seconds).
+Test Case '-[HearMeTests.ModelWatchTests testSaysOnceWhenTheModelIsReady]' started.
+Test Case '-[HearMeTests.ModelWatchTests testSaysOnceWhenTheModelIsReady]' passed (0.001 seconds).
+Test Case '-[HearMeTests.ModelWatchTests testWhatIsSaidWhileTheModelIsDownloaded]' started.
+Test Case '-[HearMeTests.ModelWatchTests testWhatIsSaidWhileTheModelIsDownloaded]' passed (0.004 seconds).
+Test Suite 'ModelWatchTests' passed at 2026-12-24 17:14:53.280.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'PipelineRedoTests' started at 2026-12-24 17:14:53.280.
+Test Case '-[HearMeTests.PipelineRedoTests testButtonsOnTheHUD]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testButtonsOnTheHUD]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testKeysTypedDuringTheChangeComeAfterItInOrder]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testKeysTypedDuringTheChangeComeAfterItInOrder]' passed (0.033 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testMenu]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testMenu]' passed (0.013 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testOnlyInputAfterThePasteCounts]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testOnlyInputAfterThePasteCounts]' passed (0.010 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testTheSameLineOfTheHistoryChanges]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testTheSameLineOfTheHistoryChanges]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testWhatIsSaidAboutTheLanguages]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testWhatIsSaidAboutTheLanguages]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testWhenTheChoicesAreOffered]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testWhenTheChoicesAreOffered]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testWhichShortcutWasPressed]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testWhichShortcutWasPressed]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testWithoutTheModelNothingStarts]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testWithoutTheModelNothingStarts]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PipelineRedoTests testWording]' started.
+Test Case '-[HearMeTests.PipelineRedoTests testWording]' passed (0.000 seconds).
+Test Suite 'PipelineRedoTests' passed at 2026-12-24 17:14:53.348.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.068 (0.068) seconds
+Test Suite 'PolishGuardTests' started at 2026-12-24 17:14:53.348.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' started.
+Test Case '-[HearMeTests.PolishGuardTests testAnswerIsRejected]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' started.
+Test Case '-[HearMeTests.PolishGuardTests testCleanupsAreAccepted]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PolishGuardTests testExampleInTheResultIsRejected]' started.
+Test Case '-[HearMeTests.PolishGuardTests testExampleInTheResultIsRejected]' passed (0.000 seconds).
+Test Suite 'PolishGuardTests' passed at 2026-12-24 17:14:53.349.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolisherPromptTests' started at 2026-12-24 17:14:53.349.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' started.
+Test Case '-[HearMeTests.PolisherPromptTests testPromptMentionsDictionaryAndTone]' passed (0.000 seconds).
+Test Suite 'PolisherPromptTests' passed at 2026-12-24 17:14:53.349.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PromptSettingsTests' started at 2026-12-24 17:14:53.349.
+Test Case '-[HearMeTests.PromptSettingsTests testAnEditKeepsTheLanguage]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testAnEditKeepsTheLanguage]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testAnExplanationIsNotAReplacementForCode]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testAnswersArePlainTaiwanText]' passed (0.005 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testClearRequestsToChangeTheText]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testDefaultsForCodingApps]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testEverydayQuestionsNeverReplaceTheSelection]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyTheButtonReplaces]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyTheButtonReplaces]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testOnlyUntouchedDefaultsMoveAndOnlyOnce]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionOrEdit]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testQuestionsAboutAChangeNeverReplaceTheSelection]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testReport]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testReview3Wording]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testReview3Wording]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testSomeoneWhoNeverOpenedSettingsIsToldToo]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' started.
+Test Case '-[HearMeTests.PromptSettingsTests testTitlesAndTranslationsTeachNothing]' passed (0.000 seconds).
+Test Suite 'PromptSettingsTests' passed at 2026-12-24 17:14:53.375.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'PromptTextTests' started at 2026-12-24 17:14:53.375.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testABadCutIsNoticed]' passed (0.003 seconds).
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' started.
+Test Case '-[HearMeTests.PromptTextTests testABugReportIsNotACorrection]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges]' started.
+Test Case '-[HearMeTests.PromptTextTests testAChangedLineKeepsItsEdges]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext]' started.
+Test Case '-[HearMeTests.PromptTextTests testACheckAtTheEndIsNotContext]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' started.
+Test Case '-[HearMeTests.PromptTextTests testARequestCutAwayFromTheRestrictionAfterIt]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionLeftAloneAfterALongStretchIsADoubtfulCut]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' started.
+Test Case '-[HearMeTests.PromptTextTests testARestrictionWithNoObjectStaysWithItsSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatCouldNotBeCutNeverClaimsToBeTidied]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' started.
+Test Case '-[HearMeTests.PromptTextTests testAStretchThatWasNotCutIsNoticed]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' started.
+Test Case '-[HearMeTests.PromptTextTests testAWordOnItsOwnIsABadCut]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' started.
+Test Case '-[HearMeTests.PromptTextTests testClausesThatAreRequestsOfTheirOwn]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testCorrectionsWithoutTheModel]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLayout]' started.
+Test Case '-[HearMeTests.PromptTextTests testLayout]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' started.
+Test Case '-[HearMeTests.PromptTextTests testLongTextIsCutAtPunctuation]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' started.
+Test Case '-[HearMeTests.PromptTextTests testNothingIsLostWhateverTheModelSays]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testNumberedItemsStayTogetherAndGuessesNeedTheWords]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' started.
+Test Case '-[HearMeTests.PromptTextTests testOnlyPunctuationIsTakenFromTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' started.
+Test Case '-[HearMeTests.PromptTextTests testPunctuationWithoutTheWords]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' started.
+Test Case '-[HearMeTests.PromptTextTests testSectionsFromWording]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' started.
+Test Case '-[HearMeTests.PromptTextTests testSelfCorrections]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testSentencesTheModelDroppedOrChangedStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' started.
+Test Case '-[HearMeTests.PromptTextTests testShortCommandsStayCommands]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' started.
+Test Case '-[HearMeTests.PromptTextTests testTheHUDSaysWhatHappened]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' started.
+Test Case '-[HearMeTests.PromptTextTests testTranslationsHaveToKeepNamesAndNumbers]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatIsSaidWhenNothingWorkedIsUntouched]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustChangeTooIsNotWhatMustStay]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' started.
+Test Case '-[HearMeTests.PromptTextTests testWhatMustNotChangeIsNotGluedToTheWork]' passed (0.001 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' started.
+Test Case '-[HearMeTests.PromptTextTests testWithoutSectionsTheWordsAreStillTheSpeakers]' passed (0.002 seconds).
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' started.
+Test Case '-[HearMeTests.PromptTextTests testWorkIsNotARestriction]' passed (0.000 seconds).
+Test Suite 'PromptTextTests' passed at 2026-12-24 17:14:53.396.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+Test Suite 'PushToTalkTests' started at 2026-12-24 17:14:53.396.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' started.
+Test Case '-[HearMeTests.PushToTalkTests testHoldToTalk]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' started.
+Test Case '-[HearMeTests.PushToTalkTests testPressWhileRecordingIsIgnored]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' started.
+Test Case '-[HearMeTests.PushToTalkTests testResetClearsLatch]' passed (0.000 seconds).
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' started.
+Test Case '-[HearMeTests.PushToTalkTests testTapLatchesUntilNextTap]' passed (0.000 seconds).
+Test Suite 'PushToTalkTests' passed at 2026-12-24 17:14:53.396.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RedoTests' started at 2026-12-24 17:14:53.396.
+Test Case '-[HearMeTests.RedoTests testBackToTheSpokenLanguageNeedsNoModel]' started.
+Test Case '-[HearMeTests.RedoTests testBackToTheSpokenLanguageNeedsNoModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testChinesePromptFromEnglishSpeechIsTranslatedAfterwards]' started.
+Test Case '-[HearMeTests.RedoTests testChinesePromptFromEnglishSpeechIsTranslatedAfterwards]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testCorrectionsAreAppliedToTheNewVersion]' started.
+Test Case '-[HearMeTests.RedoTests testCorrectionsAreAppliedToTheNewVersion]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testEnglishPromptIsBuiltInOneGo]' started.
+Test Case '-[HearMeTests.RedoTests testEnglishPromptIsBuiltInOneGo]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testFailuresPasteNothing]' started.
+Test Case '-[HearMeTests.RedoTests testFailuresPasteNothing]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testLanguagesOffered]' started.
+Test Case '-[HearMeTests.RedoTests testLanguagesOffered]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testPromptInATerminalIsOneLine]' started.
+Test Case '-[HearMeTests.RedoTests testPromptInATerminalIsOneLine]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testRestoreIsTheFirstPaste]' started.
+Test Case '-[HearMeTests.RedoTests testRestoreIsTheFirstPaste]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testToneKeepsTheTranslation]' started.
+Test Case '-[HearMeTests.RedoTests testToneKeepsTheTranslation]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testToneStartsFromTheTranscriptNotFromTheLastVersion]' started.
+Test Case '-[HearMeTests.RedoTests testToneStartsFromTheTranscriptNotFromTheLastVersion]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testVerbatimWorksWithoutTheModel]' started.
+Test Case '-[HearMeTests.RedoTests testVerbatimWorksWithoutTheModel]' passed (0.000 seconds).
+Test Case '-[HearMeTests.RedoTests testVeryShortTextIsTheSameAndNotAFailure]' started.
+Test Case '-[HearMeTests.RedoTests testVeryShortTextIsTheSameAndNotAFailure]' passed (0.000 seconds).
+Test Suite 'RedoTests' passed at 2026-12-24 17:14:53.399.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'TaiwanTextTests' started at 2026-12-24 17:14:53.399.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testIdempotent]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testLegitimateTextIsUntouched]' passed (0.003 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testMainlandWording]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testOnlyTaiwanMandarin]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testRecognizerOutputIsRepaired]' passed (0.002 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testReportedWordsInOneSentence]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' started.
+Test Case '-[HearMeTests.TaiwanTextTests testWatchDialKeepsWatchCharacter]' passed (0.000 seconds).
+Test Suite 'TaiwanTextTests' passed at 2026-12-24 17:14:53.406.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'TextRulesTests' started at 2026-12-24 17:14:53.406.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillerInsideWordIsKept]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testChineseFillersRemoved]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testEnglishFillersRemoved]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' started.
+Test Case '-[HearMeTests.TextRulesTests testJoiner]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessDropsEchoedInstructions]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' started.
+Test Case '-[HearMeTests.TextRulesTests testPostProcessStripsQuotesAndLabels]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' started.
+Test Case '-[HearMeTests.TextRulesTests testSpaceBeforeFullWidthPunctuationRemoved]' passed (0.001 seconds).
+Test Suite 'TextRulesTests' passed at 2026-12-24 17:14:53.408.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ToneResolverTests' started at 2026-12-24 17:14:53.408.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' started.
+Test Case '-[HearMeTests.ToneResolverTests testExactMatchCaseInsensitive]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' started.
+Test Case '-[HearMeTests.ToneResolverTests testFallback]' passed (0.000 seconds).
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' started.
+Test Case '-[HearMeTests.ToneResolverTests testPrefixRule]' passed (0.000 seconds).
+Test Suite 'ToneResolverTests' passed at 2026-12-24 17:14:53.408.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TranslationModelTests' started at 2026-12-24 17:14:53.408.
+Test Case '-[HearMeTests.TranslationModelTests testChineseSpeechIsNotReplacedByAnExample]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1156/Tests/HearMeTests/TranslationModelTests.swift:7: -[HearMeTests.TranslationModelTests testChineseSpeechIsNotReplacedByAnExample] : Test skipped - no on-device model
+Test Case '-[HearMeTests.TranslationModelTests testChineseSpeechIsNotReplacedByAnExample]' skipped (0.001 seconds).
+Test Case '-[HearMeTests.TranslationModelTests testEnglishSpeechBecomesChinese]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1156/Tests/HearMeTests/TranslationModelTests.swift:7: -[HearMeTests.TranslationModelTests testEnglishSpeechBecomesChinese] : Test skipped - no on-device model
+Test Case '-[HearMeTests.TranslationModelTests testEnglishSpeechBecomesChinese]' skipped (0.000 seconds).
+Test Case '-[HearMeTests.TranslationModelTests testOrdinarySentenceIsNotRefused]' started.
+/Users/riverlin/Documents/side-projects/hearme-wt-q1156/Tests/HearMeTests/TranslationModelTests.swift:30: -[HearMeTests.TranslationModelTests testOrdinarySentenceIsNotRefused] : Test skipped
+Test Case '-[HearMeTests.TranslationModelTests testOrdinarySentenceIsNotRefused]' skipped (0.000 seconds).
+Test Suite 'TranslationModelTests' passed at 2026-12-24 17:14:53.410.
+	 Executed 3 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TranslatorTests' started at 2026-12-24 17:14:53.410.
+Test Case '-[HearMeTests.TranslatorTests testChineseLeftInEnglishIsAskedAgain]' started.
+Test Case '-[HearMeTests.TranslatorTests testChineseLeftInEnglishIsAskedAgain]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TranslatorTests testGlossaryOnlyWhenTheTextHasTheWord]' started.
+Test Case '-[HearMeTests.TranslatorTests testGlossaryOnlyWhenTheTextHasTheWord]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testIsNeeded]' started.
+Test Case '-[HearMeTests.TranslatorTests testIsNeeded]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testLabelsAndLengthAreRejected]' started.
+Test Case '-[HearMeTests.TranslatorTests testLabelsAndLengthAreRejected]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testListKeepsLinesAndMarkers]' started.
+Test Case '-[HearMeTests.TranslatorTests testListKeepsLinesAndMarkers]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testModelSwitchedOffOpensSystemSettings]' started.
+Test Case '-[HearMeTests.TranslatorTests testModelSwitchedOffOpensSystemSettings]' passed (0.002 seconds).
+Test Case '-[HearMeTests.TranslatorTests testNeverTranslatedKeepsTheWordsAndSaysSo]' started.
+Test Case '-[HearMeTests.TranslatorTests testNeverTranslatedKeepsTheWordsAndSaysSo]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TranslatorTests testNotTranslatedIsSaidOncePerAppAndOnlyWhenShown]' started.
+Test Case '-[HearMeTests.TranslatorTests testNotTranslatedIsSaidOncePerAppAndOnlyWhenShown]' passed (0.003 seconds).
+Test Case '-[HearMeTests.TranslatorTests testNotTranslatedSaysWhereToChangeIt]' started.
+Test Case '-[HearMeTests.TranslatorTests testNotTranslatedSaysWhereToChangeIt]' passed (0.008 seconds).
+Test Case '-[HearMeTests.TranslatorTests testNumbers]' started.
+Test Case '-[HearMeTests.TranslatorTests testNumbers]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testPartlyTranslated]' started.
+Test Case '-[HearMeTests.TranslatorTests testPartlyTranslated]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testPromptsAreSeparate]' started.
+Test Case '-[HearMeTests.TranslatorTests testPromptsAreSeparate]' passed (0.000 seconds).
+Test Case '-[HearMeTests.TranslatorTests testSourceGivenBackIsNotATranslation]' started.
+Test Case '-[HearMeTests.TranslatorTests testSourceGivenBackIsNotATranslation]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TranslatorTests testSpokenTranslationTarget]' started.
+Test Case '-[HearMeTests.TranslatorTests testSpokenTranslationTarget]' passed (0.001 seconds).
+Test Case '-[HearMeTests.TranslatorTests testWrongNumberIsAskedAgain]' started.
+Test Case '-[HearMeTests.TranslatorTests testWrongNumberIsAskedAgain]' passed (0.000 seconds).
+Test Suite 'TranslatorTests' passed at 2026-12-24 17:14:53.429.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+Test Suite 'UpdaterSignatureTests' started at 2026-12-24 17:14:53.429.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' started.
+Test Case '-[HearMeTests.UpdaterSignatureTests testDeveloperIdRequirementParses]' passed (0.002 seconds).
+Test Suite 'UpdaterSignatureTests' passed at 2026-12-24 17:14:53.432.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'UpdaterTests' started at 2026-12-24 17:14:53.432.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' started.
+Test Case '-[HearMeTests.UpdaterTests testParseLatestRelease]' passed (0.000 seconds).
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' started.
+Test Case '-[HearMeTests.UpdaterTests testSha256Parsing]' passed (0.000 seconds).
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' started.
+Test Case '-[HearMeTests.UpdaterTests testVersionParseAndCompare]' passed (0.000 seconds).
+Test Suite 'UpdaterTests' passed at 2026-12-24 17:14:53.432.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'HearMeTests.xctest' passed at 2026-12-24 17:14:53.432.
+	 Executed 163 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.298 (0.305) seconds
+Test Suite 'All tests' passed at 2026-12-24 17:14:53.432.
+	 Executed 163 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.298 (0.306) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+
+# end: 2026-12-24T17:14:53+08:00  duration: 2.8s
+exit 0

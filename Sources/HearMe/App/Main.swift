@@ -150,7 +150,7 @@ enum CLI {
                     print("macOS:", ProcessInfo.processInfo.operatingSystemVersionString)
                     print("accessibility:", Permissions.accessibilityTrusted(prompt: false))
                     print("microphone:", Permissions.microphoneStatus, "input device:", AudioCapture.hasInputDevice())
-                    print("on-device model:", Polisher.availability)
+                    print("on-device model:", Polisher.availabilityCode)
                     print("speech locales installed:", await SpeechLocaleProbe.installed())
                     print("history:", History.shared.url.path)
                     print("log:", Log.fileURL.path)

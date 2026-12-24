@@ -1,0 +1,5 @@
+2026-12-24 09:58:42 successful purged cleanup | path:/System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels/purpose_auto/com_apple_MobileAsset_UAF_FM_GenerativeModels.xml.purged | depth:0
+2026-12-24 10:15:09 reclaim | /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels | cache delete not performed | assetCount:0 | collectionTypeCount:0
+2026-12-24 10:15:09 reclaim | /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels/purpose_auto | targetingPurgeBytes:819MB 523KB 204 bytes | RECLAIMED:0 bytes
+2026-12-24 10:15:25 reclaim | /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels | cache delete not performed | assetCount:0 | collectionTypeCount:0
+2026-12-24 10:15:25 reclaim | /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels/purpose_auto | targetingPurgeBytes:819MB 523KB 204 bytes | RECLAIMED:0 bytes

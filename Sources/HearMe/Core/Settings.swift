@@ -145,7 +145,14 @@ final class Settings: ObservableObject {
     private static let terminals: Set<String> = [
         "com.apple.terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "dev.herdr.app",
         "dev.warp.warp-stable", "net.kovidgoyal.kitty", "org.alacritty",
+        "com.github.wez.wezterm", "co.zeit.hyper", "org.tabby", "com.raphaelamorim.rio",
     ]
+    /// These have a terminal inside. Unless the field can be read, no key may be sent: it could be a command line.
+    static func hasTerminalInside(_ bundleId: String?) -> Bool {
+        guard let id = bundleId?.lowercased() else { return true }
+        return ["com.microsoft.vscode", "com.todesktop.230313mzl4w4u92", "com.vscodium", "com.exafunction.windsurf", "dev.zed.", "com.jetbrains.", "com.google.android.studio", "com.apple.dt.xcode"]
+            .contains { id.hasPrefix($0) }
+    }
     static func isTerminal(_ bundleId: String?) -> Bool { bundleId.map { terminals.contains($0.lowercased()) } ?? false }
 
     /// Coding apps that were 照打 by default before the prompt tone. The others had no rule and used the default tone.
@@ -177,6 +184,15 @@ final class Settings: ObservableObject {
     @Published var fixHotkey: FixHotkeyChoice { didSet { save() } }
     /// Not saved: another app already owns the chosen shortcut.
     @Published var fixHotkeyTaken = false
+    /// The same for ⌃⌥⌘R. It has no setting of its own: 改上一句 off means both are off.
+    @Published var redoHotkeyTaken = false
+    var redoKeys: String? { fixHotkey == .off || redoHotkeyTaken ? nil : "⌃⌥⌘R" }
+    /// VoiceOver says the shortcuts in full the first few times only.
+    func shouldSpellOutKeys() -> Bool {
+        let n = defaults.integer(forKey: "keysSpoken")
+        if n < 3 { defaults.set(n + 1, forKey: "keysSpoken") }
+        return n < 3
+    }
     @Published var speechLocale: String { didSet { save() } }
     /// Second language transcribed in parallel; "" = off.
     @Published var secondaryLocale: String { didSet { save() } }

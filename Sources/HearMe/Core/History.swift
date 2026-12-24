@@ -45,6 +45,26 @@ final class History {
         }
     }
 
+    /// The dictation was changed after it was pasted: the same line, not another one. Only among the newest.
+    func update(_ id: UUID, _ change: (inout HistoryEntry) -> Void) {
+        guard var e = recent(20).first(where: { $0.id == id }), let h = try? FileHandle(forUpdating: url) else { return }
+        defer { try? h.close() }
+        let size = (try? h.seekToEnd()) ?? 0, tail: UInt64 = 256 * 1024, from = size > tail ? size - tail : 0
+        try? h.seek(toOffset: from)
+        guard let data = try? h.readToEnd(), let at = data.range(of: Data("\"\(id.uuidString)\"".utf8)) else { return }
+        let start = data[..<at.lowerBound].lastIndex(of: 0x0A).map { $0 + 1 } ?? data.startIndex
+        guard let end = data[at.upperBound...].firstIndex(of: 0x0A) else { return }
+        change(&e)
+        let enc = JSONEncoder()
+        enc.dateEncodingStrategy = .iso8601
+        guard let line = try? enc.encode(e) else { return }
+        // In one write, and only then shorter: a crash in between must not lose what comes after.
+        let rest = line + data[end...]
+        try? h.seek(toOffset: from + UInt64(start - data.startIndex))
+        try? h.write(contentsOf: rest)
+        if let now = try? h.offset(), now < size { try? h.truncate(atOffset: now) }
+    }
+
     func recent(_ n: Int) -> [HistoryEntry] {
         // The menu is rebuilt on every state change; read the tail, not months of dictation.
         guard let h = try? FileHandle(forReadingFrom: url) else { return [] }

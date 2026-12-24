@@ -14,7 +14,7 @@ final class HUDPlacementTests: XCTestCase {
         let sides = HUDPlacement.make(.collapsed(lines: 1), on: notch, avoid: topCaret)
         XCTAssertEqual(sides.frame, rect(619.5, 950, 273, 32))
         XCTAssertEqual(sides.layout, .besideNotch)
-        XCTAssertEqual(HUDPlacement.make(.strip, on: notch).frame, rect(596, 909, 320, 40))
+        XCTAssertEqual(HUDPlacement.make(.strip(wide: false), on: notch).frame, rect(596, 909, 320, 40))
         let card = HUDPlacement.make(.card(height: 100), on: notch, avoid: rect(400, 100, 700, 120))
         XCTAssertEqual(card.frame, rect(566, 849, 380, 100))
         XCTAssertEqual(card.neck, rect(663.5, 949, 185, 33))
@@ -45,7 +45,7 @@ final class HUDPlacementTests: XCTestCase {
             var s = notch
             change(&s)
             XCTAssertNil(s.notch)
-            XCTAssertEqual(HUDPlacement.make(.strip, on: s).look, .flat)
+            XCTAssertEqual(HUDPlacement.make(.strip(wide: false), on: s).look, .flat)
         }
     }
 
@@ -65,7 +65,7 @@ final class HUDPlacementTests: XCTestCase {
         XCTAssertEqual(HUDPlacement.make(.collapsed(lines: 1), on: flat, menuBar: items).frame, rect(810, 1018, 300, 26))
         XCTAssertEqual(HUDPlacement.make(.collapsed(lines: 1), on: flat, avoid: rect(700, 1010, 500, 30), menuBar: items).frame.minY, 1052)
         XCTAssertEqual(HUDPlacement.make(.collapsed(lines: 1), on: flat, menuBar: MenuBarSpace(menusEnd: 802, itemsStart: 1118)).frame.minY, 1052, "8 points are enough")
-        XCTAssertEqual(HUDPlacement.make(.strip, on: flat, menuBar: items).frame, HUDPlacement.make(.strip, on: flat).frame, "a card never covers the menu bar")
+        XCTAssertEqual(HUDPlacement.make(.strip(wide: false), on: flat, menuBar: items).frame, HUDPlacement.make(.strip(wide: false), on: flat).frame, "a card never covers the menu bar")
     }
 
     func testFullScreen() {
@@ -207,14 +207,15 @@ final class ModelWatchTests: XCTestCase {
     }
 
     @MainActor func testWhatIsSaidWhileTheModelIsDownloaded() {
-        defer { Polisher.pretend = nil }
+        defer { (Polisher.pretend, ModelLanguages.pretend) = (nil, nil) }
+        ModelLanguages.pretend = ("zh-Hant-TW", "zh-TW")
         Polisher.pretend = .unavailable(.modelNotReady)
         XCTAssertEqual(Polisher.editFailure(DictationError.startTimeout), .modelPreparingAfterSpeaking)
         XCTAssertEqual(Polisher.editFailure(Explainer.Failure.tooLong), .selectionTooLong)
         let p = Pipeline(settings: Settings(defaults: UserDefaults(suiteName: "hearme-test-\(UUID().uuidString)")!))
         var waits = 0
         p.onModelPreparing = { waits += 1 }
-        XCTAssertEqual(p.makeReport(.notPolished).note, "Apple Intelligence 還在準備，貼的是你說的原話。好了會通知你。")
+        XCTAssertEqual(p.makeReport(.notPolished).note, "貼的是你說的原話。" + ModelLanguages.Status.same.advice)
         XCTAssertEqual(p.makeReport(.notPolished), PasteReport(), "once is enough")
         XCTAssertEqual(waits, 1)
         Polisher.pretend = .unavailable(.appleIntelligenceNotEnabled)

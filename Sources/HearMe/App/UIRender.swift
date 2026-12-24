@@ -70,6 +70,46 @@ enum UIRender {
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report, mode: report.replaced ? .command : .dictate)
             written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("\(name).png")))
         }
+        // Q1156: another version of the pasted text.
+        pipeline.redoProblem = { nil }
+        let first = Pasted.Version(tone: .general, base: said, text: said)
+        let changed = Pasted.Version(tone: .formal, language: .english, base: said, text: done)
+        func redone(_ what: String, _ left: [String] = [], byHand: Bool = false) -> PasteReport {
+            var r = PasteReport()
+            (r.changed, r.untranslated, r.pastedByHand) = (what, left, byHand)
+            if byHand { r.hint = "如果原本那段還在，記得刪掉。" }
+            return r
+        }
+        let formal = Pasted.Version(tone: .formal, base: said, text: said + "謝謝您。")
+        for (name, report, version) in [("pasted", PasteReport(), first), ("changed", redone("已換成正式（英文）"), changed), ("changed-prompt", redone("已換成 AI 提示"), formal),
+                                        ("partly", redone("已換成英文", ["我們先把設定頁改好。"]), changed),
+                                        ("restored", redone("已還原"), first), ("by-hand", redone("已貼上英文版", byHand: true), changed)] {
+            pipeline.pasted = Pasted(raw: said, localeId: "zh_TW", bundleId: "a.b", appName: nil, first: first, shown: version, pastedByHand: report.pastedByHand)
+            var report = report
+            report.translated = version.language != .same     // as Pipeline does
+            pipeline.debugSet(state: .done(version.text), finalText: "", volatileText: "", report: report)
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("hud-redo-\(name).png")))
+        }
+        let toEnglish = RedoChoice.language(.english)
+        for (name, notice) in [("moved", HUDNotice.redoOnClipboard(toEnglish, name: "英文", .moved)), ("unsure", .redoOnClipboard(toEnglish, name: "英文", .unsure)),("terminal", .redoOnClipboard(toEnglish, name: "英文", .terminal)),
+                               ("not-read", .redoOnClipboard(toEnglish, name: "英文", .notRead)), ("no-permission", .redoOnClipboard(toEnglish, name: "英文", .noPermission)),
+                               ("not-restored", .redoOnClipboard(.restore, name: "", .moved)), ("failed", .redoFailed(toEnglish)), ("same", .redoSame(.tone(.formal))),
+                               ("cancelled", .redoCancelled), ("nothing", .nothingToRedo(hotkey: HotkeyChoice.fn.label)), ("not-pasted", .notPastedYet(noPermission: false))] {
+            pipeline.debugSet(state: .notice(notice), finalText: "", volatileText: "")
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("hud-redo-\(name).png")))
+        }
+        for (name, choice) in [("english", toEnglish), ("formal", .tone(.formal))] {
+            pipeline.redoing = choice
+            pipeline.debugSet(state: .polishing, finalText: "", volatileText: "")
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("hud-redo-working-\(name).png")))
+        }
+        (pipeline.redoing, pipeline.pasted) = (nil, nil)
+        for (name, why) in [("differ", ModelLanguages.Status.differ(.init(mac: "繁體中文", siri: "英文"))), ("unknown", .unknown), ("same", .same), ("unsupported", .unsupported("泰文"))] {
+            var r = PasteReport.notPolished
+            r.explain(why)
+            pipeline.debugSet(state: .done(said), finalText: "", volatileText: "", report: r)
+            written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("hud-model-\(name).png")))
+        }
         if notch { return written }     // the windows below have nothing to do with the notch
         let answer = "這個錯誤表示程式對 undefined 呼叫了 map。最可能的原因是 OrderList.tsx 第 24 行的資料還沒載入就先畫出來。先檢查那一行用的變數有沒有初始值。"
         for (name, phase) in [("answer-loading", .loading), ("answer-done", .answered(answer)), ("answer-long", .answered(Array(repeating: answer, count: 8).joined(separator: "\n"))),

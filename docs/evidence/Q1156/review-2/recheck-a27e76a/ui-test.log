@@ -1,0 +1,49 @@
+2026-12-24 17:44:07.960 HearMe[97056:285056884] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit
+2026-12-24 17:44:18.411 HearMe[97056:285056894] NSPasteboard: synchronous promise fulfillment requested from a background thread! This is likely to cause problems.
+[hearme] start failed: 這台電腦沒有麥克風輸入裝置
+[hearme] fail: 這台 Mac 沒有麥克風
+ok   ⌃⌥⌘R registered
+ok   the line has both buttons: (150.0, 8.0, 52.0, 24.0) (210.0, 8.0, 146.0, 24.0)
+ok   the button opens the menu
+note menu: 「明天下午三點開會。」 | - | 翻成英文 | - | 語氣 | ✓一般 | 正式 | 口語 | AI 提示 | 照打
+ok   ↓ and Enter in the menu translate: 前面的字。Meeting at 3 pm tomorrow.
+ok   Hear Me is still not the active app
+ok   翻成英文 replaces the pasted text only: 前面的字。Meeting at 3 pm tomorrow.
+ok   the clipboard comes back
+ok   the same line of the history has the new text
+ok   a tone keeps the language
+ok   還原 brings the first text back: 前面的字。明天下午三點開會。
+ok   ⌘Z still works after it
+ok   the field selects the pasted text:{5, 9}
+ok   selected by the field, 1 of 12: there and back
+ok   selected by the field, 2 of 12: there and back
+ok   selected by the field, 3 of 12: there and back
+ok   selected by the field, 4 of 12: there and back
+ok   selected by the field, 5 of 12: there and back
+ok   selected by the field, 6 of 12: there and back
+ok   selected by the field, 7 of 12: there and back
+ok   selected by the field, 8 of 12: there and back
+ok   selected by the field, 9 of 12: there and back
+ok   selected by the field, 10 of 12: there and back
+ok   selected by the field, 11 of 12: there and back
+ok   selected by the field, 12 of 12: there and back
+ok   more than 200 characters are no problem
+ok   com.microsoft.VSCode, untouched: says that it is not certain
+ok   jp.naver.line.mac, untouched: says that it is not certain
+ok   another app in front, by the field: moved, selected {14, 0}
+ok   another app in front, the field no longer answers: moved, selected {14, 0}
+ok   another app in front, by keys: moved, selected {14, 0}
+ok   typed right after a field that is 0.05 s late: nothing is lost
+ok   typed right after a field that is 0.3 s late: nothing is lost
+ok   typing puts the line away
+ok   the caret moved: the text stays: 前面的字。明天下午三點開會。後來打的
+ok   says that the new one is on the clipboard: 沒換掉，英文版在剪貼簿
+ok   ⌘V by hand is noticed: 前面的字。明天下午三點開會。後來打的Meeting at 3 pm tomorrow.
+ok   a terminal: only the clipboard
+ok   the same text: says so
+ok   no translation: nothing changes
+ok   says what it is doing: 正在翻成英文…
+ok   Esc: nothing changes
+ok   a new dictation goes first
+ok   nothing pasted: says so
+ui-test: all passed

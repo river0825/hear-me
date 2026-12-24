@@ -17,8 +17,27 @@ enum Polisher {
     static var availability: String {
         switch modelAvailability {
         case .available: return "可用"
-        case .unavailable(let reason): return "不可用：\(reason)"
+        case .unavailable where languageMismatch != nil: return "不能用：Siri 語言和 Mac 不一樣"
+        case .unavailable(.modelNotReady): return "還在準備"
+        case .unavailable(.appleIntelligenceNotEnabled): return "沒有打開"
+        case .unavailable(.deviceNotEligible): return "這台 Mac 不支援"
+        @unknown default: return "現在不能用"
         }
+    }
+
+    /// For diagnostics and the log: the system's own word, and whether the languages differ but not which they are.
+    static var availabilityCode: String {
+        let (mac, siri) = ModelLanguages.read()
+        let differ = ModelLanguages.differ(mac, siri).map { $0 ? "是" : "否" } ?? "讀不到"
+        guard case .unavailable(let reason) = modelAvailability else { return "可用，語言不一致：\(differ)" }
+        return "不可用：\(reason)，語言不一致：\(differ)"
+    }
+
+    /// Set when the Siri language is why the model cannot be used. A Mac that is not supported stays so in any language.
+    static var languageMismatch: ModelLanguages.Mismatch? {
+        guard modelAvailability == .unavailable(.modelNotReady) || modelAvailability == .unavailable(.appleIntelligenceNotEnabled) else { return nil }
+        let (mac, siri) = ModelLanguages.read()
+        return ModelLanguages.mismatch(mac, siri)
     }
 
     /// Tests only: pretend the model is in this state.
@@ -31,9 +50,16 @@ enum Polisher {
     }
 
     static let preparing = "Apple Intelligence 還在準備。"
-    /// macOS is still downloading the model. It does that by itself; there is nothing for the user to switch on.
+    /// macOS is still downloading the model, or waits for the languages to match (`languageMismatch`).
     static var isPreparing: Bool { modelAvailability == .unavailable(.modelNotReady) }
-    static var watchStatus: ModelWatch.Status { isAvailable ? .ready : isPreparing ? .preparing : .unavailable }
+    static var watchStatus: ModelWatch.Status { isAvailable ? .ready : waiting.map(\.canOpenSettings) ?? false ? .preparing : .unavailable }
+    /// What the model waits for; nil when it is there, switched off or not possible on this Mac.
+    static var waiting: ModelLanguages.Status? {
+        if let m = languageMismatch { return .differ(m) }
+        guard isPreparing else { return nil }
+        let (mac, siri) = ModelLanguages.read()
+        return ModelLanguages.status(mac, siri)
+    }
 
     /// Why the model cannot be used, in words for the user; `canOpenSettings` when a switch there fixes it.
     static var whyUnavailable: (text: String, canOpenSettings: Bool)? {
@@ -50,7 +76,7 @@ enum Polisher {
     static func editFailure(_ error: Error) -> HUDNotice {
         if case Explainer.Failure.tooLong = error { return .selectionTooLong }
         if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return .selectionTooLong }
-        if isPreparing { return .modelPreparingAfterSpeaking }
+        if waiting != nil { return .modelPreparingAfterSpeaking }
         if let why = whyUnavailable {
             return HUDNotice(.warning, title: why.text.trimmingCharacters(in: ["。"]), detail: "原文沒有變。", seconds: 8, action: why.canOpenSettings ? .openModelSettings : nil)
         }
@@ -204,6 +230,8 @@ enum Polisher {
         var usedModel: Bool
         /// nil when nothing had to be translated.
         var translation: Translator.Result?
+        /// Before the translation.
+        var base = ""
     }
 
     /// The whole ordinary path: clean up in the language that was spoken, then translate that if asked to.
@@ -211,11 +239,11 @@ enum Polisher {
         let (cleaned, used) = await clean(r)
         let text = TaiwanText.repair(cleaned, localeId: r.speechLocale)
         // 照打 promises not to use the model.
-        guard r.tone != .verbatim, Translator.isNeeded(text, to: r.outputLanguage) else { return Written(text: text, usedModel: used) }
-        guard isAvailable else { return Written(text: text, usedModel: used, translation: .init(text: text, untranslated: [text])) }
+        guard r.tone != .verbatim, Translator.isNeeded(text, to: r.outputLanguage) else { return Written(text: text, usedModel: used, base: text) }
+        guard isAvailable else { return Written(text: text, usedModel: used, translation: .init(text: text, untranslated: [text]), base: text) }
         let t = await Translator.translate(text, to: r.outputLanguage, tone: r.tone)
         if !t.untranslated.isEmpty { Log.warn("\(t.untranslated.count) of \(t.lines) lines not translated") }
-        return Written(text: t.text, usedModel: used, translation: t)
+        return Written(text: t.text, usedModel: used, translation: t, base: text)
     }
 
     /// Clean up without changing the language. Returns (text, usedModel).

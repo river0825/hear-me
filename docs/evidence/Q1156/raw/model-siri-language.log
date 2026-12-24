@@ -1,0 +1,20 @@
+# Q1156：唯讀查系統記錄與語言設定，2026-12-24。來源：/usr/bin/log show 15:45:30–15:45:50、defaults read
+2026-12-24 15:45:33.016 Df generativeexperiencesd[81577:10cd79b5] [com.apple.GenerativeModels:general] LanguagePreferences received kAFPreferencesDidChangeDarwinNotification, fetched: <private>
+2026-12-24 15:45:33.016 Df generativeexperiencesd[81577:10cd79b5] [com.apple.GenerativeModels:general] LanguagePreferences language change detected: <private>
+2026-12-24 15:45:33.810 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.PerProviderAvailability.current(for:) - for useCaseIdentifier=com.apple.Settings.AppleIntelligence.Partner.ChatGPT: .otherRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, s
+2026-12-24 15:45:33.834 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.PerProviderAvailability.current(for:) - for useCaseIdentifier=com.apple.Settings.AppleIntelligence.Partner.ChatGPT: .otherRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, s
+2026-12-24 15:45:33.865 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.GMAvailability.current() - .usageRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, selectedLanguageDoesNotMatchSelectedSiriLanguageInfo(system: zh-TW, siri: en)
+2026-12-24 15:45:33.865 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.GMAvailability.current() - .usageRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, selectedLanguageDoesNotMatchSelectedSiriLanguageInfo(system: zh-TW, siri: en)
+2026-12-24 15:45:34.292 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.PerProviderAvailability.current(for:) - for useCaseIdentifier=com.apple.Settings.AppleIntelligence.Partner.ChatGPT: .otherRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, s
+2026-12-24 15:45:34.292 Df generativeexperiencesd[81577:10c8c8d9] [com.apple.generativepartnerservice:AvailabilityStore] AvailabilityStore.GMAvailability.current() - .usageRestricted, info: selectedLanguageDoesNotMatchSelectedSiriLanguage, selectedLanguageDoesNotMatchSelectedSiriLanguageInfo(system: zh-TW, siri: en)
+2026-12-24 15:45:47.304 Df mobileassetd[56451:10d275c5] [com.apple.mobileassetd:Secure-Control-Graft] {handleSetClientEndAtomicLocksForClientRequest:secureCheckUngraftAll:ungraftAll} ungraft|unmount SUCCESS | setDescriptor:[SD_DOWNLOADED[com.apple.MobileAsset.UAF.FM.GenerativeModels](domain:com.apple.UnifiedAssetFramework|setID:
+2026-12-24 15:45:47.511 Df mobileassetd[56451:10d275c5] [com.apple.mobileassetd:Secure-Control-Graft] {handleSetClientEndAtomicLocksForClientRequest:removeSetDescriptorDownloaded:secureCheckUngraftAll:ungraftAll} ungraft|unmount SUCCESS | setDescriptor:[SD_DOWNLOADED[com.apple.MobileAsset.UAF.FM.GenerativeModels](domain:com.appl
+2026-12-24 15:45:47.517 Df mobileassetd[56451:10d275c5] [com.apple.mobileassetd:AutoControl] [PERSISTED][SET_DOWNLOADED_DESCRIPTORS][ENTRY_REMOVE]
+$ defaults read com.apple.assistant.backedup "Session Language"
+en-US
+$ defaults read -g AppleLanguages
+(
+    "zh-Hant-TW",
+    "en-TW"
+)
+2026年12月24日 星期四 16時48分35秒 CST

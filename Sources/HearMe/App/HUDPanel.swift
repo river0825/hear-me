@@ -186,10 +186,17 @@ final class HUDPanel {
     }
 
     private func draw(_ content: HUDContent, _ place: HUDPlacement) {
+        if !content.hasRedo { frames["redo"] = nil }     // it belongs to an older message
         hosting.rootView = HUDView(content: content, place: place, closeShown: closeShown,
                                    onAction: { [weak self] in self?.act($0) },
                                    onClose: { [weak self] in self?.close() },
                                    onFrame: { [weak self] in self?.frames[$0] = $1 })
+    }
+
+    /// Under the button 翻譯／換語氣. nil while the button is not on the screen.
+    var menuPlace: (view: NSView, point: NSPoint)? {
+        guard panel.isVisible, panel.alphaValue > 0, content.hasRedo, let f = frames["redo"] else { return nil }
+        return (hosting, NSPoint(x: f.minX, y: hosting.isFlipped ? f.maxY + 4 : hosting.bounds.height - f.maxY - 4))
     }
 
     private func act(_ action: HUDAction) {

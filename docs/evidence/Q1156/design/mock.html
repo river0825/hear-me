@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<title>Hear Me HUD Q1154 mock</title>
+<!-- Views: #notch-dark #notch-light #flat-dark #flat-light #context #avoid #geometry #more
+     1 CSS px = 1 pt. Notch numbers are simulated: 1512x982 screen, notch 185x32, menu bar 33. -->
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.4 -apple-system,"PingFang TC",sans-serif;background:#d9dadd;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+body.dark{background:#141416;color:#f2f2f4}
+#root{padding:28px;width:1580px}
+h1{font-size:20px;margin-bottom:4px}
+.sub{font-size:13px;opacity:.75;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:752px 752px;gap:22px 20px}
+.cell>b{display:block;font-size:13px;margin-bottom:6px}
+.scr{position:relative;width:752px;height:210px;border-radius:8px;overflow:hidden;background:#8fa3bd}
+.dark .scr{background:#2a3346}
+.bar{position:absolute;top:0;left:0;right:0;background:rgba(255,255,255,.62);display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:13px;color:#111}
+.dark .bar{background:rgba(20,22,30,.62);color:#eee}
+.bar span{margin-right:15px}.bar span:first-child{font-weight:700}
+.bar .r span{margin:0 0 0 14px;font-weight:400}
+.win{position:absolute;left:20px;right:20px;bottom:0;background:#fff;border-radius:10px 10px 0 0;border:1px solid #0002;color:#444}
+.dark .win{background:#1e1e20;border-color:#fff2;color:#bbb}
+.tb{height:38px;border-bottom:1px solid #8883;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px}
+.tb i{width:12px;height:12px;border-radius:6px;background:#ff5f57}.tb i+i{background:#febc2e}.tb i+i+i{background:#28c840}
+.ln{height:8px;border-radius:4px;background:#8883;margin:14px 18px 0}
+/* physical notch */
+.hw{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#000;border-radius:0 0 10px 10px;z-index:1}
+/* HUD */
+.h{position:absolute;z-index:2;left:50%;transform:translateX(-50%);font-size:12px}
+.on-black{color:#fff;--sec:rgba(255,255,255,.78);--red:#ff453a;--or:#ff9f0a;--gr:#32d74b;--btn:rgba(255,255,255,.2);--gy:#c7c7cc}
+.flat{--sec:#3c3c43;--red:#d70015;--or:#b25000;--gr:#1a7f37;--btn:#00000014;--gy:#5b5b60;color:#1d1d1f;background:#f7f7f8;border:1px solid #0000002e;box-shadow:0 6px 20px #0003}
+.dark .flat{--sec:#d2d2d7;--red:#ff453a;--or:#ff9f0a;--gr:#32d74b;--btn:#ffffff26;--gy:#c7c7cc;color:#fff;background:#2b2b2e;border-color:#ffffff38}
+.svgbg{position:absolute;left:0;top:0;z-index:-1;overflow:visible}
+.ear{position:absolute;top:0;width:44px;display:flex;align-items:center;justify-content:center}
+.cap{position:absolute;left:14px;right:14px;height:28px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cap .t{flex:1;overflow:hidden;direction:rtl;text-align:left;text-overflow:ellipsis}
+.cap .t bdi{direction:ltr}
+.key{color:var(--sec);font-size:11px;flex:none}
+.row{display:flex;align-items:center;gap:8px}
+.body{padding:11px 10px 12px 14px;display:flex;gap:10px;align-items:flex-start}
+.ico{width:18px;height:18px;flex:none;margin-top:1px}
+.tx{flex:1;min-width:0}
+.ti{font-size:13px;font-weight:600;line-height:19px}
+.de{color:var(--sec);line-height:17px;margin-top:2px}
+.li{color:var(--sec);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;background:var(--btn);font-size:12px;font-weight:500;flex:none}
+.acts{display:flex;gap:8px;margin-top:9px;align-items:center}
+.x{width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:12px;margin:-2px 0 0}
+.x svg{width:11px;height:11px}
+.strip{height:40px;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px}
+.strip .ti{flex:1}.strip .ico,.strip .x{margin:0}
+.dim{position:absolute;color:#c4007a;font-size:12px;font-weight:600;white-space:nowrap}
+.dl{position:absolute;background:#c4007a}
+</style>
+<body><div id="root"></div>
+<script>
+const N=185, SAFE=32, B=33, EAR=44, FB=30;
+const I={
+ mic:c=>`<svg class="ico" viewBox="0 0 18 18"><rect x="6" y="1.5" width="6" height="9.5" rx="3" fill="${c}"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
+ spark:c=>`<svg class="ico" viewBox="0 0 18 18"><path d="M8 3l1.6 4.4L14 9l-4.4 1.6L8 15l-1.6-4.4L2 9l4.4-1.6zM14.2 1.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="${c}"/></svg>`,
+ ok:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="${c}"/><path d="M5.6 9.3l2.3 2.3 4.5-4.8" stroke="var(--tick,#000)" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ warn:c=>`<svg class="ico" viewBox="0 0 18 18"><path d="M9 2l7.4 13H1.6z" fill="${c}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 6.8v4M9 13v.2" stroke="var(--tick,#000)" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+ down:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M9 5v7M6 9.3l3 3 3-3" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ info:c=>`<svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M9 8v4.4M9 5.4v.2" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+ lock:c=>`<svg class="ico" viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="8" rx="2" fill="${c}"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8" stroke="${c}" stroke-width="1.6" fill="none"/></svg>`,
+ x:`<span class="x"><svg viewBox="0 0 11 11"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>`,
+ bars:`<svg width="20" height="16" viewBox="0 0 20 16"><g fill="var(--red)"><rect x="1" y="5" width="3" height="6" rx="1.5"/><rect x="6" y="1" width="3" height="14" rx="1.5"/><rect x="11" y="3" width="3" height="10" rx="1.5"/><rect x="16" y="6" width="3" height="4" rx="1.5"/></g></svg>`,
+ spin:`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".28" stroke-width="2" fill="none"/><path d="M8 2a6 6 0 0 1 6 6" stroke="var(--or)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+};
+const V={red:'var(--red)',or:'var(--or)',gr:'var(--gr)',gy:'var(--gy)'};
+document.title='Hear Me HUD Q1156 mock';
+document.head.insertAdjacentHTML('beforeend',`<style>
+.btn{padding:0 8px}
+.strip{gap:8px;padding:0 10px 0 14px}
+.kb{display:flex;align-items:center;gap:6px;flex:none}
+.car{width:8px;height:5px;margin-left:5px}
+.body{padding:12px 10px 12px 14px}
+.x{margin:-3px 0 0}
+.menu{position:absolute;z-index:4;width:292px;padding:5px;border-radius:12px;background:#f4f4f6;color:#1d1d1f;border:1px solid #0003;box-shadow:0 10px 28px #0005;font-size:13px;--s:#55555b}
+.dark .menu,.menu.dk{background:#323236;color:#fff;border-color:#fff4;--s:#c9c9ce}
+.mi{padding:3px 10px 4px 26px;border-radius:7px;position:relative;line-height:17px}
+.mi small{display:block;font-size:11px;line-height:14px;color:var(--s)}
+.mi.on{background:#0a64d8;color:#fff}.mi.on small{color:#fff}
+.mi.off{opacity:.62}
+.mi.ck:before{content:"✓";position:absolute;left:9px}
+.mh{padding:4px 10px 3px 10px;font-size:11px;font-weight:600;color:var(--s);line-height:15px}
+.ms{height:1px;background:#8885;margin:5px 10px}
+</style>`);
+const KE='⌃⌥⌘E', KR='⌃⌥⌘R';
+const caret='<svg class="car" viewBox="0 0 8 5"><path d="M1 1l3 3 3-3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
+const btn=(t,k)=>`<span class="kb">${k?`<span class="key">${k}</span>`:''}<span class="btn">${t}</span></span>`;
+const FIX=btn('改這句',KE), BACK=btn('還原'), PICK=btn('翻譯／換語氣'+caret,KR);
+const PICKROW=`<span class="btn">翻譯／換語氣${caret}</span><span class="key">${KR}</span>`;
+const live={
+ tr:{ico:I.spark(V.or),r:I.spin,t:'正在翻成英文…',k:'Esc 取消'},
+ tone:{ico:I.spark(V.or),r:I.spin,t:'正在換成正式…',k:'Esc 取消'}
+};
+const card={
+ done:{strip:1,ico:I.ok(V.gr),t:'已貼上',b:btn('改這句')+PICK},
+ formal:{strip:1,ico:I.ok(V.gr),t:'已換成正式',b:BACK+PICK},
+ restored:{strip:1,ico:I.ok(V.gr),t:'已還原',b:btn('改這句')+PICK},
+ english:{ico:I.ok(V.gr),t:'已換成英文',b:BACK,d:'翻譯可能有錯，送出前看一下。',p:1},
+ both:{ico:I.ok(V.gr),t:'已換成正式（英文）',b:BACK,d:'翻譯可能有錯，送出前看一下。',p:1},
+ clip:{ico:I.warn(V.or),t:'沒換掉，英文版在剪貼簿',d:'找不到剛貼上的那段，所以沒有動它。先選取那段，再按 ⌘V。',p:1},
+ term:{ico:I.info(V.gy),t:'沒換掉，英文版在剪貼簿',d:'終端機裡不能直接換。先刪掉剛貼上的，再按 ⌘V。',p:1},
+ fail:{ico:I.warn(V.or),t:'這次沒翻成英文',d:'已貼上的沒有變。可以再試一次。',p:1},
+ same:{ico:I.info(V.gy),t:'結果一樣，沒有換',d:'換成「正式」後，和現在的文字相同。',p:1},
+ cancel:{strip:1,narrow:1,ico:I.info(V.gy),t:'已取消，已貼上的沒有變',b:''},
+ prompt:{ico:I.ok(V.gr),t:'已貼上',b:FIX,rows:['目標：我想要加一個 cache，十分鐘內不要重複抓。','背景：我現在在做訂單的 dashboard，目前圖表是每次打開都重新抓','限制：orderService.ts 裡面的 fetchOrders 函式不要改名字。','驗收：跑一下 npm run build。'],p:1},
+ trans:{ico:I.ok(V.gr),t:'已貼上（英文）',b:FIX,d:'翻譯可能有錯，送出前看一下。',p:1},
+ nottrans:{ico:I.ok(V.gr),t:'已貼上，沒有翻成英文',b:FIX,d:'這次沒翻好，貼的是你說的原話。',p:1},
+ model:{ico:I.down(V.gy),t:'現在還不能翻譯或換語氣',d:'已貼上的沒有變。macOS 還在準備 Apple Intelligence，可能正在下載，看不到進度。好了會通知你。'},
+ modeloff:{ico:I.info(V.gy),t:'Apple Intelligence 沒有打開',d:'翻譯和換語氣要用到它。已貼上的沒有變。',o:'打開設定'},
+ lang:{ico:I.info(V.gy),t:'現在還不能翻譯或換語氣',d:'Mac 是繁體中文，Siri 是英文，兩個要一樣才能用 Apple Intelligence。到「系統設定 → Apple Intelligence 與 Siri → 語言」改成繁體中文。改完可能要等模型重新下載，好了會通知你。',o:'打開設定'},
+ langpaste:{ico:I.ok(V.gr),t:'已貼上，沒有翻成英文',d:'貼的是原話。Mac 是繁體中文，Siri 是英文，兩個要一樣才能翻譯。到「系統設定 → Apple Intelligence 與 Siri → 語言」改成繁體中文。改完可能要等模型重新下載。',o:'打開設定'},
+ none:{ico:I.info(V.gy),t:'沒有可以換的文字',d:'先按住 fn 說一段、貼上之後，再翻譯或換語氣。'}
+};
+function cardBody(c){
+ if(c.strip) return `<div class="strip">${c.ico}<span class="ti">${c.t}</span>${c.b}${I.x}</div>`;
+ return `<div class="body">${c.ico}<div class="tx"><div class="row" style="height:18px"><div class="ti" style="flex:1">${c.t}</div>${c.b||''}</div>${c.d?`<div class="de" style="margin-top:3px">${c.d}</div>`:''}${(c.rows||[]).map(r=>`<div class="li">${r}</div>`).join('')}${c.p?`<div class="acts" style="margin-top:8px">${PICKROW}</div>`:''}${c.o?`<div class="acts"><span class="btn">${c.o}</span></div>`:''}</div>${I.x}</div>`;
+}
+const wOf=c=>c.narrow?320:380;
+function tShape(w,h,r=18){
+ const l=(w-N)/2, R=l+N, f=8, t=12;
+ const e=`M${R} ${B-f}Q${R} ${B} ${R+f} ${B}H${w-t}Q${w} ${B} ${w} ${B+t}V${h-r}Q${w} ${h} ${w-r} ${h}H${r}Q0 ${h} 0 ${h-r}V${B+t}Q0 ${B} ${t} ${B}H${l-f}Q${l} ${B} ${l} ${B-f}`;
+ return `<svg class="svgbg" width="${w}" height="${h}"><path d="${e}V0H${R}Z" fill="#000"/><path d="${e}" fill="none" stroke="#fff" stroke-opacity=".22"/></svg>`;
+}
+const notchCard=c=>`<div class="h on-black tcard" style="top:0;width:${wOf(c)}px;padding-top:${B}px">${cardBody(c)}</div>`;
+const flatCard=c=>`<div class="h flat" style="top:${FB+6}px;width:${wOf(c)}px;border-radius:14px">${cardBody(c)}</div>`;
+function notchLive(c){
+ const w=N+EAR*2,h=B+28;
+ return `<div class="h on-black" style="top:0;width:${w}px;height:${h}px;background:#000;border-radius:0 0 14px 14px"><div class="ear" style="left:0;height:${SAFE}px">${c.ico}</div><div class="ear" style="right:0;height:${SAFE}px">${c.r}</div><div class="cap" style="top:${B-2}px"><span class="t"><bdi>${c.t}</bdi></span><span class="key">${c.k}</span></div></div>`;
+}
+const flatLive=c=>`<div class="h flat" style="top:2px;width:300px;height:26px;border-radius:13px;box-shadow:none"><div class="cap" style="left:9px;right:9px;height:24px;top:0">${c.ico.replace('class="ico"','class="ico" style="width:15px;height:15px;margin:0"')}<span class="t"><bdi>${c.t}</bdi></span><span class="key">${c.k}</span>${c.r}</div></div>`;
+// menu
+const mi=(t,s,c='')=>`<div class="mi ${c}">${t}${s?`<small>${s}</small>`:''}</div>`;
+const TONES=[['一般','清楚自然，平常用'],['正式','給客戶或主管，用「您」'],['口語','像傳訊息給朋友'],['AI 提示','交代 AI 做事，分成目標、背景、限制、驗收'],['照打','只拿掉「嗯、呃」這類字，不改寫']];
+function menuItems(o){
+ return `<div class="mh">${o.head}</div>${o.note?`<div class="mh" style="font-weight:400;margin-top:-3px">${o.note}</div>`:''}${mi(o.lang,'','on')}<div class="ms"></div><div class="mh">語氣</div>${TONES.map(([t,s])=>mi(t,s,t===o.now?'ck off':'')).join('')}${o.back?`<div class="ms"></div>${mi('還原成第一次貼上的','')}`:''}`;
+}
+const menu=(o,style,k='')=>`<div class="menu ${k}" style="${style}">${menuItems(o)}</div>`;
+const MA={head:'「明天下午三點開會，麻煩先把報告寄…」',lang:'翻成英文',now:'一般'};
+const MB={head:'「Dear Sir or Madam, our meeting is…」',lang:'翻成中文',now:'正式',back:1};
+const MT={...MA,head:'「目標：我想要加一個 cache，十分鐘…」',note:'終端機裡不能直接換，新的會放到剪貼簿',now:'AI 提示'};
+function screen(kind,hud,label,h){
+ const b=kind==='notch'?B:FB;
+ return `<div class="cell"><b>${label}</b><div class="scr" style="${h?`height:${h}px`:''}"><div class="bar" style="height:${b}px"><div><span>備忘錄</span><span>檔案</span><span>編輯</span><span>格式</span></div><div class="r"><span>⌘</span><span>週四 14:20</span></div></div>
+ <div class="win" style="top:${b+6}px"><div class="tb"><i></i><i></i><i></i><span style="margin-left:14px">會議筆記</span></div><div class="ln" style="width:52%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:61%"></div></div>
+ ${kind==='notch'?`<div class="hw" style="width:${N}px;height:${SAFE}px"></div>`:''}${hud}</div></div>`;
+}
+const view=location.hash.slice(1)||'notch-dark', root=document.getElementById('root'), dark=/dark/.test(view);
+const kind=/notch/.test(view)?'notch':'flat', cd=k=>(kind==='notch'?notchCard:flatCard)(card[k]), lv=k=>(kind==='notch'?notchLive:flatLive)(live[k]);
+const my=(kind==='notch'?B:FB+6)+36, mk=kind==='notch'?'dk':'';
+const names=(kind==='notch'?'瀏海機（模擬，未在真瀏海上驗過）':'沒有瀏海的螢幕')+(dark?'　深色':'　淺色');
+if(/^more/.test(view)) root.innerHTML=`<h1>其他狀態　${names}</h1><div class="sub">高度最高的是 AI 提示加動作列，仍低於上限 240。</div><div class="grid">`+
+ screen(kind,cd('prompt'),'9 已貼上：AI 提示')+screen(kind,cd('trans'),'10 已貼上：翻譯')+
+ screen(kind,cd('nottrans'),'11 已貼上，沒有翻成英文：可以直接再試')+screen(kind,cd('both'),'12 語氣和語言都換過')+
+ screen(kind,cd('restored'),'13 已還原')+screen(kind,cd('cancel'),'14 按 Esc 取消')+
+ screen(kind,cd('same'),'15 結果一樣')+screen(kind,cd('none'),'16 沒有可以換的文字（按了快捷鍵）')+
+ screen(kind,cd('model'),'17 模型還沒準備好（按了快捷鍵或選單列）')+screen(kind,cd('modeloff'),'18 Apple Intelligence 沒有打開')+
+ screen(kind,cd('lang'),'21 Siri 語言和 Mac 不一樣（按了快捷鍵或選單列）')+screen(kind,cd('langpaste'),'22 Siri 語言和 Mac 不一樣：一般聽寫要翻譯')+
+ `</div><div style="height:22px"></div><div class="grid"><div class="cell"><b>19 在終端機：選之前就說會放剪貼簿</b><div class="scr" style="height:352px">${menu(MT,'left:20px;top:14px',mk)}</div></div><div class="cell"><b>20 選單列選單的入口（提示收掉後也在）</b><div class="scr" style="height:352px"><div class="menu ${mk}" style="left:20px;top:14px;width:250px">${mi('最近（點一下複製）　　　　　▸')}${mi('翻譯／換語氣（⌃⌥⌘R）　　▸','','on')}${mi('改上一句…　　　　　　⌃⌥⌘E')}${mi('已記住的更正…')}</div>${menu(MA,'left:274px;top:38px',mk)}</div></div></div>`;
+else root.innerHTML=`<h1>${names}</h1><div class="sub">${kind==='notch'?'模擬尺寸：瀏海 185×32、選單列高 33。':'選單列高 30。'}圖示與選單是手畫的近似，實作用 SF Symbols 與系統 NSMenu。</div><div class="grid">`+
+ screen(kind,cd('done'),'1 已貼上：還是一行，多一個「翻譯／換語氣」')+screen(kind,lv('tr'),'2 進行中')+
+ screen(kind,cd('done')+menu(MA,`left:434px;top:${my}px`,mk),'3 按按鈕或 ⌃⌥⌘R：選單',400)+screen(kind,cd('both')+menu(MB,`left:230px;top:${my+45}px`,mk),'4 換過之後再打開：翻回中文、還原',470)+
+ screen(kind,cd('english'),'5 已換成英文')+screen(kind,cd('formal'),'6 已換成正式')+
+ screen(kind,cd('clip'),'7 不能確定位置：不動原文，放剪貼簿')+screen(kind,cd('fail'),'8 沒翻成')+`</div>`;
+document.body.classList.toggle('dark',dark);
+document.querySelectorAll('.tcard').forEach(e=>e.insertAdjacentHTML('afterbegin',tShape(e.offsetWidth,e.offsetHeight)));
+if(!dark) document.querySelectorAll('.flat').forEach(e=>e.style.setProperty('--tick','#fff'));
+// overflow and height check, read by render.sh --check
+const report=[...document.querySelectorAll('.h')].map(e=>{const s=e.querySelector('.strip,.body');if(!s)return '';const p=e.classList.contains('tcard')?B:0;const t=e.querySelector('.ti');return `${t.textContent}: ${e.offsetWidth}x${Math.round(e.offsetHeight-p)} title ${t.scrollWidth>t.clientWidth||t.offsetHeight>24?'OVERFLOW':'ok'} spare ${s.classList.contains('strip')?Math.round(t.clientWidth-(()=>{const r=document.createRange();r.selectNodeContents(t);return r.getBoundingClientRect().width})()):'-'}`}).filter(Boolean).join('\n');
+document.body.insertAdjacentHTML('beforeend',`<script type="text/plain" id="sizes">\n${report}\n<\/script>`);
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# flat
+已貼上: 380x42 title ok spare 44
+已貼上: 380x42 title ok spare 44
+已換成正式（英文）: 380x96 title ok spare -
+已換成英文: 380x96 title ok spare -
+已換成正式: 380x42 title ok spare 30
+沒換掉，英文版在剪貼簿: 380x113 title ok spare -
+這次沒翻成英文: 380x96 title ok spare -
+已貼上: 380x148 title ok spare -
+已貼上（英文）: 380x96 title ok spare -
+已貼上，沒有翻成英文: 380x96 title ok spare -
+已換成正式（英文）: 380x96 title ok spare -
+已還原: 380x42 title ok spare 44
+已取消，已貼上的沒有變: 320x42 title ok spare 93
+結果一樣，沒有換: 380x96 title ok spare -
+沒有可以換的文字: 380x64 title ok spare -
+現在還不能翻譯或換語氣: 380x98 title ok spare -
+Apple Intelligence 沒有打開: 380x97 title ok spare -
+現在還不能翻譯或換語氣: 380x148 title ok spare -
+已貼上，沒有翻成英文: 380x148 title ok spare -
+# notch
+已貼上: 380x40 title ok spare 46
+已貼上: 380x40 title ok spare 46
+已換成正式（英文）: 380x94 title ok spare -
+已換成英文: 380x94 title ok spare -
+已換成正式: 380x40 title ok spare 32
+沒換掉，英文版在剪貼簿: 380x111 title ok spare -
+這次沒翻成英文: 380x94 title ok spare -
+已貼上: 380x146 title ok spare -
+已貼上（英文）: 380x94 title ok spare -
+已貼上，沒有翻成英文: 380x94 title ok spare -
+已換成正式（英文）: 380x94 title ok spare -
+已還原: 380x40 title ok spare 46
+已取消，已貼上的沒有變: 320x40 title ok spare 95
+結果一樣，沒有換: 380x94 title ok spare -
+沒有可以換的文字: 380x62 title ok spare -
+現在還不能翻譯或換語氣: 380x96 title ok spare -
+Apple Intelligence 沒有打開: 380x95 title ok spare -
+現在還不能翻譯或換語氣: 380x146 title ok spare -
+已貼上，沒有翻成英文: 380x146 title ok spare -

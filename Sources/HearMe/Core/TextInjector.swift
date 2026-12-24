@@ -59,6 +59,17 @@ enum TextInjector {
     @MainActor private static var waiting: (provider: LazyText, changeCount: Int)?
     @MainActor private static var pendingRestore: (snapshot: ClipboardSnapshot, changeCount: Int, work: DispatchWorkItem)?
 
+    /// On every key Hear Me sends, so that it is not taken for the user's.
+    static let ownKeys: Int64 = 0x4845_4152
+
+    /// Leave `text` for the user's own ⌘V and tell when it was pasted.
+    @MainActor
+    static func offerOnClipboard(_ text: String, onRead: @escaping () -> Void) {
+        pendingRestore?.work.cancel()
+        pendingRestore = nil
+        wait(offer(text), onRead)
+    }
+
     static var canPostKeys: Bool { CGPreflightPostEventAccess() || AXIsProcessTrusted() }
 
     /// Paste with ⌘V and report whether the app in front took the text. When it did not, the text stays on
@@ -170,6 +181,7 @@ enum TextInjector {
 
     static func postKey(_ key: CGKeyCode, flags: CGEventFlags, pid: pid_t? = nil) {
         guard let source = CGEventSource(stateID: .combinedSessionState) else { return }
+        source.userData = ownKeys
         let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true)
         let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
         down?.flags = flags

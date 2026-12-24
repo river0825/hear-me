@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let escape = EscapeKey()
     private(set) var modelWatch: ModelWatch!
     private var endedBadly = false
+    private var isRedoMenuOpen = false
+    /// Tests: look at the menu instead of opening it.
+    var openRedoMenu: (NSMenu, (view: NSView, point: NSPoint)) -> Void = { RedoMenu.open($0, at: $1) }
     private var availableUpdate: ReleaseInfo?
     private var updateStatus: String?   // non-nil while an install is running
     private var updateTimer: Timer?
@@ -53,15 +56,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pipeline.onQuestion = { [weak self] in self?.answerPanel.open($0, takeKeyboard: Self.isIdle(since: $0.asked)) }
         answerPanel.onReplace = { [weak self] q in Task { await self?.pipeline.replaceSelection(q) } }
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
+        pipeline.isMenuOpen = { [weak self] in self?.isRedoMenuOpen ?? false }
+        pipeline.inputWatch.isOurs = { [weak self] in self?.statusItem.button?.window?.frame.contains($0) ?? false }
         fixPanel = FixPanelController(store: .shared)
         fixPanel.onDone = { [weak self] in self?.fixed($0, $1) }
         setupStatusItem()
         bindPipeline()
         setupHotkey()
         fixHotkey.onPress = { [weak self] in self?.fixLast() }
+        fixHotkey.onRedo = { [weak self] in self?.redoLast() }
         modelWatch.resume()
         warmUp()
-        Log.info("launched \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") on \(ProcessInfo.processInfo.operatingSystemVersionString); ax=\(Permissions.accessibilityTrusted(prompt: false)) mic=\(Permissions.microphoneStatus) model=\(Polisher.availability)")
+        Log.info("launched \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") on \(ProcessInfo.processInfo.operatingSystemVersionString); ax=\(Permissions.accessibilityTrusted(prompt: false)) mic=\(Permissions.microphoneStatus) model=\(Polisher.availabilityCode)")
         scheduleUpdateChecks()
         if ProcessInfo.processInfo.environment["HEARME_UPDATE_NOW"] == "1" {
             // Headless end-to-end test of the updater (check → download → verify → swap → relaunch).
@@ -159,7 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if modelWatch.isWaiting {
             menu.addItem(.separator())
-            let item = NSMenuItem(title: "Apple Intelligence 還在準備", action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: Polisher.languageMismatch == nil ? "Apple Intelligence 還在準備" : "Siri 語言和 Mac 不一樣，AI 還不能用", action: nil, keyEquivalent: "")
             item.isEnabled = false
             menu.addItem(item)
             menu.addItem(NSMenuItem(title: "打開 Apple Intelligence 設定…", action: #selector(openModelSettings), keyEquivalent: ""))
@@ -208,7 +214,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(recentItem)
         }
 
-        let fix = NSMenuItem(title: "改上一句…", action: #selector(fixLast), keyEquivalent: "")
+        if let pasted = pipeline.pasted, pasted.isPasted {
+            let title = "翻譯／換語氣", keys = settings.redoKeys.map { "（\($0)）" } ?? ""
+            let problem = pipeline.redoProblem()
+            if problem != nil, !pasted.canRestore {
+                menu.addItem(NSMenuItem(title: "\(title)…", action: #selector(redoLast), keyEquivalent: ""))
+            } else {
+                // A submenu cannot show a shortcut of its own.
+                let item = NSMenuItem(title: title + keys, action: nil, keyEquivalent: "")
+                item.submenu = RedoMenu.make(pasted, restoreOnly: problem != nil) { [weak self] in self?.redo($0) }
+                menu.addItem(item)
+            }
+        }
+        let fix = NSMenuItem(title: "改上一句…",action: #selector(fixLast), keyEquivalent: "")
         if settings.fixHotkey != .off, !settings.fixHotkeyTaken {
             fix.keyEquivalent = "e"
             fix.keyEquivalentModifierMask = settings.fixHotkey == .controlCommandE ? [.control, .command] : [.control, .option, .command]
@@ -233,7 +251,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .idle: return "Hear Me：待命"
         case .listening: return "Hear Me：聽寫中"
-        case .polishing: return "Hear Me：整理中"
+        case .polishing: return "Hear Me：" + (pipeline.redoing.map { "正在\($0.verb)" } ?? "整理中")
         case .done: return "Hear Me：已貼上"
         case .notPasted: return "Hear Me：沒貼上，文字在剪貼簿"
         case .error(let n): return "Hear Me：\(n.title)"
@@ -256,6 +274,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.ptt.reset()
             case .listening, .polishing:
                 self.hud.show()
+                // The microphone is closed, so this is not heard as dictation.
+                if let choice = self.pipeline.redoing { announce("正在\(choice.verb)。") }
             case .done, .notPasted, .notice:
                 self.hud.show()
                 self.announceState()
@@ -266,6 +286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }.store(in: &cancellables)
         pipeline.$undo.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.rebuildMenu() }.store(in: &cancellables)
+        pipeline.$pasted.removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.rebuildMenu() }.store(in: &cancellables)
         pipeline.$isRecording.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.hud.relayout() }.store(in: &cancellables)
         pipeline.$isPasting.receive(on: DispatchQueue.main).sink { [weak self] _ in
             self?.useEscape()
@@ -281,7 +302,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.$fixHotkey.receive(on: DispatchQueue.main).sink { [weak self] choice in
             guard let self else { return }
             let ok = self.fixHotkey.register(choice)
-            if self.settings.fixHotkeyTaken == ok { self.settings.fixHotkeyTaken = !ok }
+            if self.settings.fixHotkeyTaken == ok.fix { self.settings.fixHotkeyTaken = !ok.fix }
+            if self.settings.redoHotkeyTaken == ok.redo { self.settings.redoHotkeyTaken = !ok.redo }
         }.store(in: &cancellables)
         settings.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildMenu() }
@@ -339,12 +361,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             fixPanel.refuseDictation()
             return
         }
-        if mode == .command, Polisher.isPreparing, pipeline.state == .idle || pipeline.state.isFinished {
+        if mode == .command, Polisher.waiting != nil, pipeline.state == .idle || pipeline.state.isFinished {
             // Said before the microphone opens: nobody should speak a request that cannot be done.
             ptt.reset()
             fixPanel.close()
             pipeline.notify(.modelPreparing)
-            modelWatch.wait()
+            if Polisher.watchStatus == .preparing { modelWatch.wait() }
             return
         }
         fixPanel.close()
@@ -373,7 +395,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .openModelSettings: openModelSettings()
         case .revert: revertPrompts()
         case .pasteAnyway: pasteAnyway()
+        case .restore: redo(.restore)
+        case .redo: redoLast()
         }
+    }
+
+    // MARK: 翻譯／換語氣
+
+    /// The button, ⌃⌥⌘R, or the menu bar while there is no model.
+    @objc private func redoLast() {
+        guard !isRedoMenuOpen, closePanelsForRedo() else { return }
+        switch pipeline.redoBlock {
+        case .busy: return
+        case .nothing: pipeline.notify(.nothingToRedo(hotkey: settings.hotkey.label))
+        case .notPasted: pipeline.notify(.notPastedYet(noPermission: !TextInjector.canPostKeys))
+        case .model(let problem):
+            pipeline.notify(problem)
+            if Polisher.watchStatus == .preparing { modelWatch.wait() }
+        case nil:
+            // Always from the button, also when the HUD is gone or says something else.
+            if hud.menuPlace == nil { pipeline.showPasted() }
+            isRedoMenuOpen = true
+            Task {
+                defer { isRedoMenuOpen = false }
+                let end = Date().addingTimeInterval(1)
+                while hud.menuPlace == nil, Date() < end { try? await Task.sleep(nanoseconds: 20_000_000) }
+                guard let place = hud.menuPlace, let pasted = pipeline.pasted, pipeline.redoBlock == nil else { return }
+                EventLog.record("redo-menu")
+                openRedoMenu(RedoMenu.make(pasted, restoreOnly: pipeline.redoProblem() != nil) { [weak self] in self?.redo($0) }, place)
+            }
+        }
+    }
+
+    private func redo(_ choice: RedoChoice) {
+        guard closePanelsForRedo() else { return }
+        pipeline.redo(choice)
+    }
+
+    /// ⌘V must not land in our own windows. False when there is an unsaved fix.
+    private func closePanelsForRedo() -> Bool {
+        if fixPanel.isOpen, fixPanel.hasEdits { fixPanel.refuseDictation(then: "再翻譯或換語氣"); return false }
+        fixPanel.close()
+        answerPanel.close()
+        return true
     }
     @objc private func togglePolish() { settings.polishEnabled.toggle() }
     @objc private func pickTone(_ sender: NSMenuItem) {
@@ -436,6 +500,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if case .remembered(_, copied: false) = result {} else {
             pipeline.unpastedText = nil     // the clipboard holds the fixed sentence from here on
             pipeline.fixedCopy = sentence
+            pipeline.forgetPasted()         // which text is in the document now, nobody knows
         }
         switch result {
         case .copied:
@@ -457,14 +522,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
-            announce(pipeline.report.title + "。" + (pipeline.report.note ?? "")
-                + (pipeline.report.opensSystemSettings && !Polisher.isPreparing ? "到系統設定的 Apple Intelligence 與 Siri 打開。" : "") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + (canFix ? "要改字按 \(settings.fixHotkey.spoken)。" : ""))
+            announce(pipeline.report.title + "。" + ModelLanguages.spoken(pipeline.report.note ?? "")
+                + (!pipeline.report.opensSystemSettings ? "" : Polisher.waiting != nil ? "可以從選單列的 Hear Me 打開設定。" : "到系統設定的 Apple Intelligence 與 Siri 打開。") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + spokenKeys(canFix: canFix))
         case .notPasted(_, let noPermission):
             announce("沒貼上。文字在剪貼簿，請按 Command V。"
                 + (noPermission ? "允許輔助使用後會自動貼上，可從選單列的 Hear Me 打開設定。" : ""))
         case .notice(let n): announce(n.spoken + (n.action == .pasteAnyway ? "還是要貼上，可以從選單列的 Hear Me 選。" : ""))
         default: break
         }
+    }
+
+    /// After a paste. In full the first few times, then only what happened.
+    private func spokenKeys(canFix: Bool) -> String {
+        // The count of the first few times is for people who hear it.
+        guard pipeline.mode == .dictate, NSWorkspace.shared.isVoiceOverEnabled else { return "" }
+        if pipeline.report.changed != nil {
+            guard pipeline.pasted?.canRestore == true else { return "" }
+            return settings.redoKeys == nil ? "要還原，可以從選單列的 Hear Me 選。" : "要還原，按 Control Option Command R，選最後一項。"
+        }
+        guard settings.shouldSpellOutKeys() else { return "" }
+        let canRedo = HUDAction.canRedo(pipeline)
+        guard canFix || settings.redoKeys != nil else { return canRedo ? "翻譯或換語氣，可以從選單列的 Hear Me 選。" : "" }
+        return [canFix ? "改字按 \(settings.fixHotkey.spoken)" : nil,
+                canRedo && settings.redoKeys != nil ? "翻譯或換語氣按 Control Option Command R" : nil].compactMap { $0 }.joined(separator: "，") + "。"
     }
 
     // MARK: diagnostics
@@ -492,7 +572,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
          "macOS：\(ProcessInfo.processInfo.operatingSystemVersionString)",
          "輔助使用：\(Permissions.accessibilityTrusted(prompt: false) ? "已允許" : "未允許")",
          "麥克風：\(Permissions.microphoneStatus)，輸入裝置：\(AudioCapture.hasInputDevice() ? "有" : "沒有")",
-         "整理模型：\(Polisher.availability)",
+         "整理模型：\(Polisher.availabilityCode)",
          "辨識語言：\(settings.speechLocale)＋\(settings.secondaryLocale.isEmpty ? "無" : settings.secondaryLocale)",
          "快捷鍵：\(settings.hotkey.label)，改上一句：\(settings.fixHotkey.label)\(settings.fixHotkeyTaken ? "（被占用）" : "")"]
     }
