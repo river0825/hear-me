@@ -1,0 +1,7 @@
+# evidence-run Q1154
+$ /Users/riverlin/Library/Caches/hearme-dd-Q1154-tsan/debug/HearMe --stress-hud 300
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1154   git: 0440caee6e3f5b5b1c6376167c6e6f75e2c8486b (q1154-impl, dirty)   start: 2026-12-24T16:41:28+08:00
+hud rounds 300 ok
+
+# end: 2026-12-24T16:41:32+08:00  duration: 4.0s
+exit 0

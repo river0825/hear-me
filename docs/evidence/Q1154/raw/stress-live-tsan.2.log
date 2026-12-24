@@ -1,0 +1,13 @@
+# evidence-run Q1154
+$ /Users/riverlin/Library/Caches/hearme-dd-Q1154-tsan/debug/HearMe --stress-live /private/tmp/claude-501/s/105733707913/scratchpad/audio/zh-correction.wav --rounds 5
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1154   git: 0440caee6e3f5b5b1c6376167c6e6f75e2c8486b (q1154-impl, dirty)   start: 2026-12-24T16:41:32+08:00
+round 1 ok
+round 2 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 3 ok
+[hearme] [zh_TW] results stream ended: CancellationError()
+round 4 ok
+round 5 ok
+
+# end: 2026-12-24T16:41:35+08:00  duration: 2.7s
+exit 0
