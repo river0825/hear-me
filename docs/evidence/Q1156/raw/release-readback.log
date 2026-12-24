@@ -1,0 +1,26 @@
+# evidence-run Q1156
+$ bash /private/tmp/claude-501/s/998844279845/scratchpad/readback.sh 0.6.0 /private/tmp/claude-501/s/998844279845/scratchpad
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1156   git: c58eac84cf65ca7bdaf888314a50cc6267404a95 (q1156-main, clean)   start: 2026-12-24T17:46:01+08:00
+v0.6.0
+false
+2026-12-24T09:45:57Z
+c58eac84cf65ca7bdaf888314a50cc6267404a95
+HearMe.zip: OK
+0.6.0
+202612241745
+codesign ok
+CodeDirectory v=20500 size=7934 flags=0x10000(runtime) hashes=237+7 location=embedded
+Authority=Developer ID Application: HungHao lin (437258HXBJ)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=437258HXBJ
+/private/tmp/claude-501/s/998844279845/scratchpad/dl.bNWZ/app/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+Processing: /private/tmp/claude-501/s/998844279845/scratchpad/dl.bNWZ/app/HearMe.app
+The validate action worked!
+ui-test: all passed
+ui-test: all passed
+
+# end: 2026-12-24T17:47:31+08:00  duration: 89.8s
+exit 0

@@ -1,6 +1,6 @@
 # Q1156 貼上之後再翻譯或換語氣：交付報告
 
-2026-12-24，t3k3（第三位接手；設計與實作由前兩位完成）。分支 `q1156-impl`，最後的程式 commit `a27e76a`。預定發佈 **0.6.0**。
+2026-12-24，t3k3（第三位接手；設計與實作由前兩位完成）。分支 `q1156-impl`，最後的程式 commit `a27e76a`。已發佈 **0.6.0**（公證版）。
 
 ## 做了什麼
 
@@ -33,7 +33,7 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 | 可還原 | ✅ 同上，來回 12 次 | `ui-test-release.log` |
 | 鍵盤可操作 | ✅ 送模擬按鍵；實體鍵盤未測 | `review-2/recheck/extra.log` |
 | 用 say 音檔測各動作 12 次 | **未驗**，一次都沒跑。模型不能用（R-CEO 裁決列未驗先發） | `raw/model-siri-language.log` |
-| 公證發佈並讀回 | 見〈發佈〉 | |
+| 公證發佈並讀回 | ✅ | `raw/release-0.6.0.log`、`raw/release-readback.log` |
 | 請 Lin 試的步驟 | ✅ | 下面 |
 
 ## 審查
@@ -55,7 +55,7 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 
 - 替換與還原的測試都用**假模型**的回答，只證明換字的路徑，不證明譯文品質。
 - 來回 12 次是直接問測試視窗的文字框，不是一個 App 問另一個 App。
-- `swift-test.log`、`ui-test.log`、`ui-test.2.log` 是較早的程式 `916c3c9`。`ui-test.log` 有 15 項失敗，原因是重用了測試資料夾；換成全新資料夾後 `ui-test.2.log` 全過。
+- `r1/` 裡的三份是較早的程式 `916c3c9`。`ui-test.log` 有 15 項失敗，原因是重用了測試資料夾；換成全新資料夾後 `ui-test.2.log` 全過。
 
 ## 未測
 
@@ -104,8 +104,16 @@ S3、S4 的新測試配上改之前的程式都會失敗（在暫存副本驗過
 
 ## 發佈
 
-（待補）
+- **0.6.0**，2026-12-24 17:45 公開：https://github.com/river0825/hear-me/releases/tag/v0.6.0 。main `c58eac8`，內容和審查通過的 `a27e76a` 程式相同（分支壓成一個 commit）。
+- 發版：Developer ID 簽章、公證 Accepted、已 staple，exit 0（`raw/release-0.6.0.log`）。
+- 讀回線上下載的那份：是最新版、sha256 相符、版本 0.6.0、公證與 staple 有效，`--ui-test` 的完整情境與本卡情境都全過，exit 0（`raw/release-readback.log`）。
 
 ## Discord 交付
 
-（待補）
+threads.json key `hearme`，任務 Q1156，message `1585594939717460069`，給 Lin 的頁面 https://claude.ai/artifact/Qy4xSFHmq1Rc8BPXFNSfGC，無附件。讀回 `match: true`：`discord-readback-1585594939717460069.json`。
+
+## 沒解決、要交給別人的
+
+- 較早的分支 `origin/q1156-impl` 已在公開的 GitHub 上，歷史裡有 `raw/model-siri-who.log`（這台 Mac 的鎖屏時間、Siri 的 iCloud 活動、系統程序編號；沒有密鑰、姓名或口述內容）。main 裡沒有。建議 R-CEO 刪掉那個遠端分支；分支不是我推的，我沒有動它。
+- 清理：刪了 3 項 0.60G；df 剩餘 502.10G → 502.70G；留著 0 項
+- GitHub CI：main 這次的執行發佈時還在排隊。前一次（Q1154）失敗是 GitHub 沒派到 macOS 機器，不是程式問題。
