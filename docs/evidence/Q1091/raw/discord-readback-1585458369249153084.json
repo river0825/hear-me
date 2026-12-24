@@ -1,0 +1,31 @@
+{
+  "read_at": "2026-12-24T08:45:37+08:00",
+  "message_id": "1585458369249153084",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-24T00:45:31.621000+00:00",
+  "content_first_line": "✅ Hear Me 0.4.1 已發佈：說中文、輸出英文時不再夾中文（同 8 句各 12 次，夾中文 9/96 → 0/96）。 🔗 https://claude.ai/artifact/Lw5ngxLpGPS2gEtDzzfuFS",
+  "attachments": [],
+  "artifacts": [
+    "https://claude.ai/artifact/Lw5ngxLpGPS2gEtDzzfuFS"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-24T08:45:31+08:00",
+    "project": "hearme",
+    "agent": "t3f2",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585458369249153084",
+    "kind": "done",
+    "cards": [
+      "Q1091"
+    ],
+    "files": [],
+    "artifacts": [
+      "https://claude.ai/artifact/Lw5ngxLpGPS2gEtDzzfuFS"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
