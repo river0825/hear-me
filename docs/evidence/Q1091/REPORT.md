@@ -44,9 +44,9 @@ c1 改前 12 次：8 次「We should maybe先把 the homepage fixed, then work o
 
 | 檢查 | 指令 | exit | 原始輸出 |
 |---|---|---|---|
-| 編譯 | `swift build -j 8` | 0 | `raw/swift-build.log` |
+| 編譯（以下三項都在 798dad3 上跑，程式跟發版的 8590a1f 相同） | `swift build -j 8` | 0 | `raw/swift-build.log` |
 | 單元測試 | `swift test -j 8`：115 個全過（原本 104＋新增 11 個 `EnglishRepairTests`） | 0 | `raw/swift-test.log` |
-| 五個案例＋兩個選取改寫 | `docs/evidence/Q1091/five-cases.sh .build-new/debug/HearMe`（音檔由 `scripts/make-test-audio.sh` 用 say Meijia zh_TW／Samantha en_US 產） | 0 | `raw/five-cases.log` |
+| 五個案例＋兩個選取改寫 | `docs/evidence/Q1091/five-cases.sh`（在最後的 commit 798dad3 上重跑；第一次跑的在 `raw/r1/`；音檔由 `scripts/make-test-audio.sh` 用 say Meijia zh_TW／Samantha en_US 產） | 0 | `raw/five-cases.log` |
 
 五個案例：改口（四點）、條列、英文不翻譯、翻譯都對；字典案例的「繪出」沒改成「匯出」，跟 0.4.0 的輸出（Q1070 `r5-five-cases.txt`）逐字相同，是同語言路徑的既有狀況，這次沒動那條路徑。日文與英→中翻譯路徑沒改，重跑結果寫進 `docs/evidence/run-translate.txt`。
 
@@ -60,8 +60,8 @@ c1 改前 12 次：8 次「We should maybe先把 the homepage fixed, then work o
 
 ## 限制
 
-- 評測句是我寫的 8 句加 Q1070 那句，不是真實使用者語料；真人錄音沒驗（這台沒麥克風）。
-- 第二關會多一到兩次模型呼叫（約 1–3 秒），只在結果還有漢字時發生。
+- 評測 8 句裡 1 句是 Q1070 那句，另 7 句是我寫的，不是真實使用者語料；真人錄音沒驗（這台沒麥克風）。
+- 第二關會多一到兩次模型呼叫（約 1–3 秒），只在結果還有漢字時發生。翻譯那句平常 1.1–2.2 秒，開或關第二關（`HEARME_NO_ENGLISH_REPAIR=1`）都一樣，各量 3 次；`raw/five-cases.log` 裡 9–13 秒的幾筆，在沒改的同語言路徑上也出現，是當時機器上的其他工作（模擬器、Python、MeetingNotes）占住 CPU。
 - 第二關兩條路都不過時，輸出仍會夾中文（刻意：不漏字優先）。
 
 ## 安全
