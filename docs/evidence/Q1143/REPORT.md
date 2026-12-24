@@ -77,4 +77,6 @@
 
 ## 發版
 
-（見下方，發版後補）
+- main `37f7d6d`（推之前 fetch，origin/main 沒有別人的新 commit）；`scripts/release-local.sh 0.4.2` exit 0（`raw/release-local.log`）。https://github.com/river0825/hear-me/releases/tag/v0.4.2 ，`HearMe.zip` 2,105,447 bytes，sha256 `26f120cf…03ad4c`。
+- 讀回（`raw/release-readback.log`）：`releases/latest` 是 v0.4.2、指向 37f7d6d；zip sha256 一致；`spctl` accepted、Notarized Developer ID；Info.plist 0.4.2。用**下載回來的正式版**跑 zh1→英、en3→中，都翻對。
+- 復原：把 v0.4.1 設回最新版；已更新的人要手動裝回。

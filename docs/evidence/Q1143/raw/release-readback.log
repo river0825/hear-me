@@ -1,0 +1,29 @@
+# evidence-run Q1143
+$ gh api repos/river0825/hear-me/releases/latest --jq '.tag_name + " " + .target_commitish' && shasum -a 256 /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.zip && cat /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.zip.sha256 && spctl -a -vv /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.app 2>&1 && defaults read /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.app/Contents/Info CFBundleShortVersionString && /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.app/Contents/MacOS/HearMe --transcribe /private/tmp/claude-501/s/487786783727/scratchpad/audio/zh1.wav --locale zh_TW --locale2 en_US --polish --lang english && /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.app/Contents/MacOS/HearMe --transcribe /private/tmp/claude-501/s/487786783727/scratchpad/audio/en3.wav --locale zh_TW --locale2 en_US --polish --lang traditionalChinese
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1143   git: 37f7d6dc92bebe39186074ebb033592d8212abc6 (q1143-impl, clean)   start: 2026-12-24T15:05:09+08:00
+v0.4.2 37f7d6dc92bebe39186074ebb033592d8212abc6
+26f120cf374dc3de01bd5e96312dda519184bef4e2009a9a0d783a98ec03ad4c  /private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.zip
+26f120cf374dc3de01bd5e96312dda519184bef4e2009a9a0d783a98ec03ad4c  HearMe.zip
+/private/tmp/claude-501/s/487786783727/scratchpad/dl/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+0.4.2
+  [zh_TW] confidence 0.94: 明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+  [en_US] confidence 0.17: Ning Tian shao wu, San Diego, wo yao gen ku hui, Ching ni, bang, wo.
+transcript (zh_TW, 0.52s):
+明天下午 3:00我要跟客戶開會 ，請你幫我準備資料。
+after rules:
+明天下午 3:00 我要跟客戶開會 ，請你幫我準備資料。
+translated 1 of 1 lines
+polished (on-device model, 1.81s, tone=general, lang=english):
+I have a meeting with the client tomorrow afternoon at 3 p.m., please help me prepare the materials.
+  [zh_TW] confidence 0.79: I think we soudixt th seting pageirst and andea with notifications。
+  [en_US] confidence 0.94: I think we should fix the settings page 1st and then deal with notifications.
+transcript (en_US, 0.36s):
+I think we should fix the settings page 1st and then deal with notifications.
+translated 1 of 1 lines
+polished (on-device model, 1.38s, tone=general, lang=traditionalChinese):
+我覺得我們應該先修復設定頁面，然後再處理通知。
+
+# end: 2026-12-24T15:05:14+08:00  duration: 4.8s
+exit 0
