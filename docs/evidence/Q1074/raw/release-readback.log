@@ -1,0 +1,32 @@
+# evidence-run Q1074
+$ bash /private/tmp/claude-501/s/285748849825/scratchpad/readback.sh 0.6.1 /private/tmp/claude-501/s/285748849825/scratchpad
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1074   git: a539c8913c769540ad02f4fa95dcc8e06dbd24fb (q1074-main, clean)   start: 2026-12-24T18:17:14+08:00
+v0.6.1
+false
+2026-12-24T10:17:06Z
+a539c8913c769540ad02f4fa95dcc8e06dbd24fb
+HearMe.zip: OK
+0.6.1
+202612241815
+codesign ok
+CodeDirectory v=20500 size=8094 flags=0x10000(runtime) hashes=242+7 location=embedded
+Authority=Developer ID Application: HungHao lin (437258HXBJ)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=437258HXBJ
+/private/tmp/claude-501/s/285748849825/scratchpad/dl.cQwS/app/HearMe.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: HungHao lin (437258HXBJ)
+Processing: /private/tmp/claude-501/s/285748849825/scratchpad/dl.cQwS/app/HearMe.app
+The validate action worked!
+ok   reopened after 記住: the fix is in the sentence
+ok   reopened after 記住: 複製整句 is offered
+ok   reopened after 記住: Esc copies nothing
+ok   reopened after 記住: a click copies the fixed sentence
+ok   reopened after 記住: Tab and Enter copies the fixed sentence
+ok   reopened after 記住: ⌘Enter copies the fixed sentence
+ok   reopened after 記住: Enter copies the fixed sentence
+ui-test: all passed
+
+# end: 2026-12-24T18:18:31+08:00  duration: 76.8s
+exit 0

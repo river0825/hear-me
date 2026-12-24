@@ -1,0 +1,31 @@
+{
+  "read_at": "2026-12-24T18:18:51+08:00",
+  "message_id": "1585602635984281761",
+  "thread_id": "1567016851353899149",
+  "project": "hearme",
+  "threads_json_key": "hearme",
+  "timestamp": "2026-12-24T10:18:47.491000+00:00",
+  "content_first_line": "✅ Hear Me 0.6.1 已發佈：在「改上一句」按過「記住」的句子，再打開就能複製改好的整句。請照頁面的 5 步在 MacBook Pro 試一次。 🔗 https://claude.ai/artifact/MTPKFYvvn9p8qcHovbpMU1",
+  "attachments": [],
+  "artifacts": [
+    "https://claude.ai/artifact/MTPKFYvvn9p8qcHovbpMU1"
+  ],
+  "sent_jsonl": {
+    "at": "2026-12-24T18:18:47+08:00",
+    "project": "hearme",
+    "agent": "t3kq",
+    "ok": true,
+    "thread_id": "1567016851353899149",
+    "message_id": "1585602635984281761",
+    "kind": "done",
+    "cards": [
+      "Q1074"
+    ],
+    "files": [],
+    "artifacts": [
+      "https://claude.ai/artifact/MTPKFYvvn9p8qcHovbpMU1"
+    ]
+  },
+  "match": true,
+  "problems": []
+}
