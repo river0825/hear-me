@@ -1,0 +1,86 @@
+# evidence-run Q1091
+$ swift build -j 8
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1091   git: dbc3713d0fdb6942d6425acfeade6181554eda6f (q1091-impl, dirty)   start: 2026-12-24T08:40:32+08:00
+Building for debugging...
+[1 / 1]
+[2 / 6] HearMe-product
+[5 / 9] HearMe-product
+[12 / 16] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/Core/Explainer.swift:141:118: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m139 |[0;0m             do {
+[0;36m140 |[0;0m                 let r = try await LanguageModelSession(instructions: instructions)
+[0;36m141 |[0;0m                     .respond(to: "選取的文字：\n<<<\n\(selected)\n>>>\n\n使用者問：\(question)", options: GenerationOptions(sampling: .greedy))
+    [0;36m|[0;0m                                                                                                |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                                                                                `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+[0;36m142 |[0;0m                 return .success(r.content)
+[0;36m143 |[0;0m             } catch LanguageModelSession.GenerationError.exceededContextWindowSize { return .failure(Failure.tooLong) }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[13 / 16] HearMe-product
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/Core/PromptBuilder.swift:22:33: [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m20 |[0;0m     @Generable struct English { var english: String }
+ [0;36m21 |[0;0m 
+ [0;36m22 |[0;0m     private static let greedy = GenerationOptions(sampling: .greedy)
+    [0;36m|[0;0m                                 |- [1;33mwarning: [1;39m'init(sampling:temperature:maximumResponseTokens:)' is deprecated: replaced by 'init(samplingMode:temperature:maximumResponseTokens:)'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+    [0;36m|[0;0m                                 `- [1;39mnote: [1;39muse 'init(samplingMode:temperature:maximumResponseTokens:)' instead[0;0m
+ [0;36m23 |[0;0m 
+ [0;36m24 |[0;0m     private static let splitZh = """
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/App/AppDelegate.swift:474:73: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m470 |[0;0m         updateStatus = "準備中…"
+[0;36m471 |[0;0m         rebuildMenu()
+[0;36m472 |[0;0m         Task {
+    [0;36m|[0;0m              |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m              `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m473 |[0;0m             do {
+[0;36m474 |[0;0m                 let target = try await Updater.install(release) { [weak self] s in
+    [0;36m|[0;0m                                                                         |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                                                         `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m475 |[0;0m                     DispatchQueue.main.async { self?.updateStatus = s; self?.rebuildMenu() }
+[0;36m476 |[0;0m                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/Core/Pipeline.swift:182:38: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m167 |[0;0m         EventLog.record("dictation-start", app: targetApp?.bundleIdentifier, detail: mode == .command ? "command" : "dictate")
+[0;36m168 |[0;0m         Log.info("start mode=\(mode.rawValue) app=\(targetApp?.bundleIdentifier ?? "-")")
+[0;36m169 |[0;0m         startTask = Task {
+    [0;36m|[0;0m                          |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m                          `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m170 |[0;0m             defer { if session == mine { startFinished = true } }
+[0;36m171 |[0;0m             do {
+    [0;36m:[0;0m
+[0;36m180 |[0;0m                 let t = Transcriber()
+[0;36m181 |[0;0m                 let locale = settings.speechLocale, second = settings.secondaryLocale
+[0;36m182 |[0;0m                 t.onUpdate = { [weak self] f, v in
+    [0;36m|[0;0m                                      |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                                      `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m183 |[0;0m                     guard let self, self.session == mine else { return }
+[0;36m184 |[0;0m                     self.finalText = TaiwanText.repair(f, localeId: locale)
+
+/Users/riverlin/Documents/side-projects/hearme-wt-q1091/Sources/HearMe/Core/Pipeline.swift:232:21: [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+[0;36m230 |[0;0m             // If start-up has not finished yet, give it a moment, then give up on it.
+[0;36m231 |[0;0m             if !startFinished {
+[0;36m232 |[0;0m                 let done = await withTimeout(3) { [startTask] in await startTask?.value }
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mconstant 'done' inferred to have type 'Void??', which may be unexpected[0;0m
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39madd an explicit type annotation to silence this warning[0;0m
+[0;36m233 |[0;0m                 if done == nil { Log.warn("start-up still pending after stop; cancelling") }
+[0;36m234 |[0;0m             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[14 / 16] HearMe-product
+[15 / 16] HearMe-product
+Build complete! (3.07秒)
+
+# end: 2026-12-24T08:40:37+08:00  duration: 5.2s
+exit 0

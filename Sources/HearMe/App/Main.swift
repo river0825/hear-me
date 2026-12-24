@@ -197,6 +197,9 @@ enum CLI {
                     print(outcome?.text ?? t.currentText)
                     let fixed = applyCorrections(outcome?.text ?? t.currentText)
                     if args.contains("--polish") { await polishAndPrint(raw: fixed) }
+                } else if let draft = value("--finish-english", in: args), let raw = value("--raw", in: args) {
+                    // The second pass alone, on a translation that still has Chinese in it (Q1091).
+                    print(await Polisher.finishEnglish(draft, raw: raw))
                 } else if let raw = value("--polish-text", in: args) {
                     print("raw:")
                     print(raw)

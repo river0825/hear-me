@@ -1,0 +1,54 @@
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d1	0	Should we get the homepage fixed first, then work on the payment? Because the user sees the homepage first.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d2	0	Our release notes need to be written first, then close the issue on GitHub.
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d3	0	This release has three things to do:|1. Update the login page|2. Fix the crash issue|3. Write the release notes
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take a leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take a leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+d4	0	I need to take leave next Wednesday, so can the meeting be moved to Thursday?
+== summary (runs still with a Chinese character, out of 12 each)
+d1: 0/12
+d2: 0/12
+d3: 0/12
+d4: 0/12
+total: 0/48

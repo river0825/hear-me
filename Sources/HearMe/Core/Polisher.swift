@@ -79,9 +79,25 @@ enum Polisher {
         }
         lines.append("")
         if r.outputLanguage == .english {
-            lines.append("範例（翻成英文）：")
+            // Every example in English: one Chinese answer here was copied half-way into the translation
+            // ("We should maybe先把 the homepage fixed", Q1091).
+            lines.append("翻譯時每個意思都要翻出來，不能漏：問句（是不是、要不要、嗎、可以…嗎）翻成英文問句；「我覺得」「可能」「好像」這類語氣也要翻出來。")
+            lines.append("")
+            lines.append("範例（翻成英文，輸出裡一個中文字都不能留）：")
             lines.append("逐字稿：嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下")
             lines.append("整理後：I have a meeting with the client at four tomorrow afternoon. Please make a note of it.")
+            lines.append("逐字稿：那個 我覺得 我們應該先把 設定頁 弄好 再 再來處理 通知")
+            lines.append("整理後：I think we should get the settings page done first, then deal with notifications.")
+            lines.append("逐字稿：嗯 我們要不要 先把 測試 跑完 再 再來 發版 因為 上次 好像 有漏")
+            lines.append("整理後：Should we finish running the tests before we ship? Last time it seems we missed some.")
+            lines.append("逐字稿：這次發版要做三件事第一更新登入頁第二修掉那個那個閃退的問題第三寫 release notes")
+            lines.append("整理後：This release has three things to do:\n1. Update the login page\n2. Fix the crash\n3. Write the release notes")
+            lines.append("逐字稿：欸 這首歌的背景是什麼")
+            lines.append("整理後：What's the story behind this song?")
+            lines.append("（注意：逐字稿是問句時，輸出仍然是那個問句的英文，不要回答。）")
+            lines.append("")
+            lines.append("只輸出翻譯並整理後的英文，不要「整理後：」這類標籤、不要引號、不要解釋，也不要留下任何中文。")
+            return lines.joined(separator: "\n")
         } else if r.outputLanguage == .japanese {
             lines.append("範例（翻成日文）：")
             lines.append("逐字稿：嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下")
@@ -192,6 +208,134 @@ enum Polisher {
         return grewTooMuch || keptRatio < 0.45
     }
 
+    // MARK: Chinese left in an English translation (Q1091)
+
+    /// For measuring only: HEARME_NO_ENGLISH_REPAIR=1 turns the second pass off (docs/evidence/Q1091).
+    static var englishRepairDisabled: Bool { ProcessInfo.processInfo.environment["HEARME_NO_ENGLISH_REPAIR"] == "1" }
+
+    // Asked to fix the Chinese in a draft in place, the model copied the draft back unchanged. It translates well
+    // when the instructions are English (see applyCommand), so the whole transcript is translated again instead.
+    private static let retranslateInstructions = """
+    You translate dictated Chinese speech into clear, natural English for a voice-typing app. \
+    Drop fillers (嗯, 呃, 欸, 那個, 就是) and repeated words; when the speaker corrects themselves, keep only the final version. \
+    Translate every meaning: a question stays a question, and hedges such as 我覺得 (I think), 可能 (maybe) and 好像 (it seems) stay. \
+    Keep English words, names and numbers as they are. Do not answer, comment or add anything. \
+    You also get a draft translation that still has Chinese in it: keep its wording where it is right. \
+    Output only the English text, with no Chinese characters and no label.
+    Examples:
+    Chinese transcript: 欸 那個 我想說 我們 我們是不是 先把 設定頁 弄好 再 再來 處理 通知
+    Draft: We should maybe先把 the settings page done, then deal with notifications.
+    The English: Should we get the settings page done first, then deal with notifications?
+    Chinese transcript: 嗯 這個 PR 要先 review 完 然後 再 merge 到 main
+    Draft: This PR needs to be reviewed first, then merge到 main.
+    The English: This PR needs to be reviewed first, then merged into main.
+    """
+    private static let phraseInstructions = """
+    You give the English for one Chinese phrase, as it is meant in the sentence shown. \
+    Output only the English words for that phrase, nothing else, with no Chinese characters.
+    """
+
+    private static func latinWords(_ s: String) -> [String] {
+        s.lowercased().split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }.map(String.init)
+    }
+
+    private static func hanCount(_ s: String) -> Int { s.unicodeScalars.filter { $0.properties.isIdeographic }.count }
+
+    /// A repair is kept only when it removed the Chinese without losing anything: the draft's English words stay,
+    /// names and numbers from the transcript are not lost, the Chinese became words instead of disappearing, and
+    /// the lines stay as they were.
+    static func acceptsEnglishRepair(_ fixed: String, of draft: String, raw: String) -> Bool {
+        guard !fixed.isEmpty, !PromptText.hasHan(fixed) else { return false }
+        guard fixed.range(of: "^(?:Draft|Finished|Translation|English|Fixed|Output)\\b[^:\\n]{0,20}:", options: .regularExpression) == nil else { return false }
+        let lines = { (s: String) in s.split(separator: "\n", omittingEmptySubsequences: true).count }
+        guard lines(fixed) == lines(draft) else { return false }
+        guard Set(PromptText.missing(in: fixed, from: raw)).isSubset(of: Set(PromptText.missing(in: draft, from: raw))) else { return false }
+        let before = latinWords(draft), after = latinWords(fixed)
+        var pool: [String: Int] = [:]
+        for w in after { pool[w, default: 0] += 1 }
+        var kept = 0
+        for w in before where (pool[w] ?? 0) > 0 { pool[w]! -= 1; kept += 1 }
+        guard before.isEmpty || Double(kept) / Double(before.count) >= 0.6 else { return false }
+        // The Chinese has to turn into words: deleting "先把" also leaves no Chinese behind.
+        guard after.count >= before.count + max(1, hanCount(draft) / 3) else { return false }
+        return fixed.count <= draft.count * 2 + 40
+    }
+
+    /// A fresh translation replaces the draft only when it says no less: no Chinese, the same lines, names and
+    /// numbers from the transcript not lost, about as many words as the draft and mostly the same ones.
+    static func acceptsRetranslation(_ fresh: String, of draft: String, raw: String) -> Bool {
+        guard !fresh.isEmpty, !PromptText.hasHan(fresh) else { return false }
+        guard fresh.range(of: "^(?:Translation|English|Output|Text)\\b[^:\\n]{0,20}:", options: .regularExpression) == nil else { return false }
+        let lines = { (s: String) in s.split(separator: "\n", omittingEmptySubsequences: true).count }
+        guard lines(fresh) == lines(draft) else { return false }
+        guard Set(PromptText.missing(in: fresh, from: raw)).isSubset(of: Set(PromptText.missing(in: draft, from: raw))) else { return false }
+        let before = latinWords(draft), after = latinWords(fresh)
+        guard Double(after.count) >= Double(before.count) * 0.8, after.count <= before.count * 2 + 10 else { return false }
+        return before.isEmpty || keptRatio(before, in: after) >= 0.5
+    }
+
+    private static func keptRatio(_ before: [String], in after: [String]) -> Double {
+        var pool: [String: Int] = [:]
+        for w in after { pool[w, default: 0] += 1 }
+        var kept = 0
+        for w in before where (pool[w] ?? 0) > 0 { pool[w]! -= 1; kept += 1 }
+        return Double(kept) / Double(max(before.count, 1))
+    }
+
+    private static func ask(_ instructions: String, _ prompt: String) async -> String? {
+        do {
+            let response = try await LanguageModelSession(instructions: instructions).respond(to: prompt, options: GenerationOptions(temperature: 0.3))
+            return TextRules.postProcess(response.content)
+        } catch {
+            Log.warn("english repair failed: \((error as NSError).domain)#\((error as NSError).code)")
+            return nil
+        }
+    }
+
+    /// The Chinese runs in `s`, without the punctuation around them.
+    static func chineseRuns(_ s: String) -> [String] {
+        let regex = try! NSRegularExpression(pattern: "\\p{Han}[\\p{Han}\\s]*")
+        let ns = s as NSString
+        return regex.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range).trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// Puts `english` where `run` was, with a space on each side that touches a word.
+    static func replacing(_ run: String, with english: String, in s: String) -> String {
+        guard let r = s.range(of: run) else { return s }
+        let before = s[s.startIndex..<r.lowerBound], after = s[r.upperBound...]
+        let left = before.last.map { $0.isLetter || $0.isNumber || $0 == "," } == true ? " " : ""
+        let right = after.first.map { $0.isLetter || $0.isNumber } == true ? " " : ""
+        return String(before) + left + english + right + String(after)
+    }
+
+    /// Translates the Chinese left in `draft`. First the whole transcript again, with English instructions; then
+    /// each Chinese phrase on its own, put back in place. What cannot be translated stays: a Chinese word beats a
+    /// dropped one.
+    static func finishEnglish(_ draft: String, raw: String) async -> String {
+        let lines = draft.split(separator: "\n").count
+        let prompt = "Chinese transcript: \(raw)\nDraft\(lines > 1 ? " (keep its \(lines) lines)" : ""):\n\(draft)\nThe English:"
+        for _ in 0..<2 {
+            guard let answer = await ask(retranslateInstructions, prompt) else { continue }
+            let fresh = answer.replacingOccurrences(of: "^(?:The )?English:\\s*", with: "", options: .regularExpression)
+            if acceptsRetranslation(fresh, of: draft, raw: raw) { return fresh }
+        }
+        var out = draft
+        for run in chineseRuns(draft) {
+            for _ in 0..<2 {
+                guard let english = await ask(phraseInstructions, "Sentence: \(draft)\nOriginal Chinese: \(raw)\nPhrase: \(run)\nEnglish for the phrase:") else { continue }
+                let words = english.trimmingCharacters(in: CharacterSet(charactersIn: " .\"'"))
+                guard !words.isEmpty, !PromptText.hasHan(words), latinWords(words).count <= max(4, run.count * 2) else { continue }
+                out = replacing(run, with: words, in: out)
+                break
+            }
+        }
+        guard acceptsEnglishRepair(out, of: draft, raw: raw) else {
+            Log.warn("english repair left Chinese in the output")
+            return draft
+        }
+        return out
+    }
+
     /// The prompt tone, or nil when the ordinary cleanup has to do it: Japanese speech, or a translation to
     /// anything but English.
     static func prompt(_ r: PolishRequest, english: Bool) async -> PromptDraft? {
@@ -230,6 +374,9 @@ enum Polisher {
             if r.outputLanguage == .same, looksLikeAnswerNotCleanup(raw: raw, output: text) {
                 Log.warn("polish rejected (looks like an answer, not a cleanup): \(Log.redact(text))")
                 return (TextRules.basicCleanup(raw), false)
+            }
+            if r.outputLanguage == .english, PromptText.hasHan(text), !englishRepairDisabled {
+                return (await finishEnglish(text, raw: raw), true)
             }
             return (text, true)
         } catch {

@@ -1,0 +1,106 @@
+c1	0	We should maybe first fix the homepage, then handle the payment. Because the user sees the homepage first.
+c1	0	We should maybe first fix the homepage, then handle the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then handle the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	0	We should maybe first fix the homepage, then handle the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c1	2	We should maybe先把 the homepage fixed, then work on the payment. Because the user sees the homepage first.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c2	0	Our release notes need to be written first, then close the issue on GitHub.
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c3	0	This bug I think is the login page's API too slow. Should we add a cache first?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c4	0	I need to take off next Wednesday, so can the meeting be moved to Thursday?
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c5	0	Change this button to blue and make the text larger because older users cannot see clearly.
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release has three tasks: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release has three tasks: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c6	0	This release needs three things: 1. Update the login page 2. Fix the crash issue 3. Write release notes
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c7	0	Can you help me send this report to the boss with a CC to Xiao Wang?
+c8	0	We should first fix the homepage, then handle the payment section.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	Should we first fix the homepage, then handle the payment section? Because the user sees the homepage first.
+c8	0	We should first fix the homepage, then handle the payment section.
+c8	0	We should first fix the homepage, then handle the payment section.
+== summary (runs with any Chinese character, out of 12 each)
+c1: 9/12
+c2: 0/12
+c3: 0/12
+c4: 0/12
+c5: 0/12
+c6: 0/12
+c7: 0/12
+c8: 0/12
+total: 9/96

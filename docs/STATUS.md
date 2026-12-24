@@ -2,7 +2,7 @@
 
 原名〈說寫〉（shuoxie），CEO 10-23 15:5x 指示改名 Hear Me 並放上 GitHub：https://github.com/river0825/hear-me（CEO 10-23 17:4x 指示改公開）。
 
-最後更新：2026-12-23（第十三輪：AI 提示語氣、對選取文字提問）
+最後更新：2026-12-24（第十四輪：輸出英文不再夾中文）
 
 ## 是什麼
 CEO 10-23 直接交辦：「參考 Typeless 的功能，寫一個可以語音輸入的軟體」。
@@ -166,6 +166,12 @@ CEO 看過三張候選選 B，`make-icon.sh` 預設改成 B，tag v0.1.6（Relea
 - 從 GitHub 下載最新 Release v0.2.0、加 Safari 隔離標記後驗：`spctl` → accepted、`source=Notarized Developer ID`，`stapler validate` 通過，zip sha256 與 Release 附檔一致。對照 v0.1.7：`rejected`、`origin=HearMe Dev`、沒 ticket。證據 `docs/evidence/run-gatekeeper-2026-11-03.txt`。
 - 結論：最新版沒問題，不用補公證；使用者很可能裝到 v0.1.7 以前的自簽版。README 安裝第 4 點與 KB 改成先確認版本（取得資訊／`spctl -a -vv`）、刪舊版重抓 releases/latest、最新版仍跳警告再回報。S-5 不變。
 - 回覆使用者由 PM／客服處理（建議內容見任務檔「## 結果」）。
+
+## 12-24 第十四輪：輸出英文不再夾中文（Q1091，v0.4.1）
+
+- 原因：中文語音翻英文的提示詞裡，範例答案多數是中文，模型把範例的中文抄進翻譯（「We should maybe先把 the homepage fixed」）。範例答案全改英文，加問句例與「每個意思都要翻出來」。
+- 結果還有漢字時跑第二關：英文指令重翻整段（名稱、數字、行數、字數都要對得上才換），不過就逐個中文片語補翻；都不過保留原文，不漏字。`--finish-english <草稿> --raw <逐字稿>` 單跑第二關；`HEARME_NO_ENGLISH_REPAIR=1` 只為量測關掉。
+- 8 句 × 12 次：夾中文 9/96 → 0/96；第二關在真實夾中文草稿上 0/48 殘留。證據 `docs/evidence/Q1091/REPORT.md`。
 
 ## 12-23 第十三輪：AI 提示、對選取文字提問、技術詞保護（Q1070，v0.4.0）
 
