@@ -36,7 +36,9 @@ struct HUDContent: Equatable {
             if mode == .command { detail = "也可以問，例如「這是什麼意思」" }
             let heard = String((p.finalText + p.volatileText).suffix(60))
             if !heard.isEmpty { (title, hint) = (heard, heard.count <= 8 ? esc : nil) }     // short: there is room
-            else if !p.isRecording { (title, symbol, tint, trailing, hint) = ("準備中…", "mic", .gray, .busy, esc) }
+            else if !p.isRecording { (title, symbol, tint, trailing, hint) = ("準備中…", "mic", .gray, .busy, esc)
+                if mode == .command { detail = "好了就說要怎麼改，或直接問" }
+            }
             else if mode == .command { title = "說要怎麼改，例如「改短一點」" }
             else { (title, hint) = ("聽寫中", esc) }
         case .polishing:

@@ -1,0 +1,8 @@
+# evidence-run Q1154
+$ /private/tmp/claude-501/s/105733707913/scratchpad/avail
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1154   git: a86a873e46fd36ee5055184c69de3539b19e7a69 (q1154-impl, clean)   start: 2026-12-24T16:36:26+08:00
+2026-12-24 08:36:26 +0000 unavailable(FoundationModels.SystemLanguageModel.Availability.UnavailableReason.modelNotReady)
+ERR The model is not available. Try again later.
+
+# end: 2026-12-24T16:36:26+08:00  duration: 0.1s
+exit 0

@@ -13,6 +13,7 @@ enum UITest {
         Task {
             await scenario(app)
             print(failures == 0 ? "ui-test: all passed" : "ui-test: \(failures) FAILED")
+            if failures > 0 { exit(1) }     // terminate always reports success
             NSApp.terminate(nil)
         }
     }

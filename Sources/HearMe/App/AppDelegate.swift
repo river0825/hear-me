@@ -358,7 +358,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func cancelByUser() { if pipeline.canCancel { cancelDictation() } }
     @objc private func pasteAnyway() {
         // ⌘V must not land in our own windows.
-        if fixPanel.isOpen, fixPanel.hasEdits { return fixPanel.refuseDictation() }
+        if fixPanel.isOpen, fixPanel.hasEdits { return fixPanel.refuseDictation(then: "再從選單列選「還是要貼上」") }
         fixPanel.close()
         answerPanel.close()
         pipeline.pasteAnyway()

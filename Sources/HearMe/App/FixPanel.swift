@@ -73,12 +73,12 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     }
 
     /// The dictation key was pressed while editing: ⌘V would land in this panel.
-    func refuseDictation() {
+    func refuseDictation(then next: String = "再聽寫") {
         panel.makeKeyAndOrderFront(nil)
-        if textView.hasMarkedText() { showHint("先選好字，再按 Enter 記住或按 Esc 關閉，然後聽寫。"); return }
+        if textView.hasMarkedText() { showHint("先選好字，再按 Enter 記住或按 Esc 關閉，\(next)。"); return }
         refresh()
-        if !plan.canSubmit { showHint("先改好或按 Esc 關閉，再聽寫。") }      // the text was emptied
-        else { showHint("先按 Enter \(chosen.isEmpty ? "複製" : "記住")或按 Esc 關閉，再聽寫。") }
+        if !plan.canSubmit { showHint("先改好或按 Esc 關閉，\(next)。") }      // the text was emptied
+        else { showHint("先按 Enter \(chosen.isEmpty ? "複製" : "記住")或按 Esc 關閉，\(next)。") }
     }
 
     func close() {

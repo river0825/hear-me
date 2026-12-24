@@ -1,0 +1,12 @@
+flat: same frame all along true (810.0, 998.0, 300.0, 46.0) (810.0, 998.0, 300.0, 46.0) (810.0, 998.0, 300.0, 46.0) (810.0, 998.0, 300.0, 46.0) (810.0, 998.0, 300.0, 46.0)
+notch: same frame all along true (619.0, 905.0, 273.0, 77.0) (619.0, 905.0, 273.0, 77.0) (619.0, 905.0, 273.0, 77.0) (619.0, 905.0, 273.0, 77.0) (619.0, 905.0, 273.0, 77.0)
+before: fix true answer true undo true
+untouched: fix false answer false undo false
+untouched: finished true
+edited: fix true text 上一句畫 undo true state idle true hint: 改上一句
+先按 Enter 記住或按 Esc 關閉，再聽寫。
+Esc 取消
+after closing: went through true undo false
+not translated: 已貼上，沒有翻成英文 / Apple Intelligence 還在準備，所以不能翻譯。貼的是原話。好了會通知你。 / action 改這句 waiting true
+not translated: 已貼上，沒有翻成英文 / Apple Intelligence 還在準備，所以不能翻譯。貼的是原話。好了會通知你。 / action 改這句 waiting true
+ui-test: all passed

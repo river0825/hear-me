@@ -1,0 +1,8 @@
+# evidence-run Q1154
+$ swift build --build-tests --scratch-path /Users/riverlin/Library/Caches/hearme-dd-Q1154
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1154   git: a86a873e46fd36ee5055184c69de3539b19e7a69 (q1154-impl, clean)   start: 2026-12-24T16:36:25+08:00
+Building for debugging...
+Build complete! (0.19秒)
+
+# end: 2026-12-24T16:36:26+08:00  duration: 1.2s
+exit 0
