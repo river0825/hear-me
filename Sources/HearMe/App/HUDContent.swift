@@ -32,14 +32,17 @@ struct HUDContent: Equatable {
         case .idle: break
         case .listening(let mode):
             (isLive, symbol, tint, trailing, level) = (true, "mic.fill", .red, .level, p.level)
+            // A command keeps two lines from start to end: without a notch, one line sits in the menu bar and two below it.
+            if mode == .command { detail = "也可以問，例如「這是什麼意思」" }
             let heard = String((p.finalText + p.volatileText).suffix(60))
-            if !heard.isEmpty { (title, hint) = (heard, heard.count <= 8 ? esc : nil) }
+            if !heard.isEmpty { (title, hint) = (heard, heard.count <= 8 ? esc : nil) }     // short: there is room
             else if !p.isRecording { (title, symbol, tint, trailing, hint) = ("準備中…", "mic", .gray, .busy, esc) }
-            else if mode == .command { (title, detail) = ("說要怎麼改，例如「改短一點」", "也可以問，例如「這是什麼意思」") }
+            else if mode == .command { title = "說要怎麼改，例如「改短一點」" }
             else { (title, hint) = ("聽寫中", esc) }
         case .polishing:
             (isLive, symbol, tint, trailing, hint) = (true, "sparkles", .orange, .busy, esc)
             title = polishingFor > Self.slow ? "還在整理，再等一下" : "整理中…"
+            if p.mode == .command { detail = "原文不會動，結果會先給你看" }
         case .done:
             let r = p.report
             (symbol, tint, title) = ("checkmark.circle.fill", .green, r.title)

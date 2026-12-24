@@ -1,0 +1,17 @@
+flat dictate: preparing [y 1052.0 h 26.0] open [y 1052.0 h 26.0] heard [y 1052.0 h 26.0] polishing [y 1052.0 h 26.0]
+flat command: preparing [y 1052.0 h 26.0] open [y 998.0 h 46.0] heard [y 1052.0 h 26.0] polishing [y 1052.0 h 26.0]
+notch dictate: preparing [y 921.0 h 61.0] open [y 921.0 h 61.0] heard [y 921.0 h 61.0] polishing [y 921.0 h 61.0]
+notch command: preparing [y 921.0 h 61.0] open [y 905.0 h 77.0] heard [y 921.0 h 61.0] polishing [y 921.0 h 61.0]
+real start 1: ["準備中…"] then finished after 0.25 s, y 984.0 h 60.0
+real start 2: ["準備中…"] then finished after 0.02 s, y 984.0 h 60.0
+click beside the button: card still there true, undo true
+second Esc: card false, menu has it true
+from the menu: finished true y 951.0 h 93.0 menu has it false
+fix window open true, undo true, menu has it true
+taken back with the fix window open: window still open true, state finished false
+fix window text now: 會議改到星期五
+new dictation: undo false
+after 55 s: undo true
+after 62 s: undo false, menu has it false
+not translated: 已貼上，沒有翻成英文 / Apple Intelligence 還在準備，所以不能翻譯。貼的是原話。 / button 打開設定
+ui-test: all passed

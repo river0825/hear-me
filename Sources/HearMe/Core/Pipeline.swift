@@ -68,6 +68,7 @@ struct PasteReport: Equatable {
     /// Why nothing could be translated.
     mutating func explain(_ why: (text: String, canOpenSettings: Bool)?) {
         modelProblem = why?.text
+        if why?.text == Polisher.preparing { hint = "Apple Intelligence 還在準備，所以不能翻譯。貼的是原話。好了會通知你。"; return }
         guard let why, why.canOpenSettings else { return }
         opensSystemSettings = true
         hint = why.text.trimmingCharacters(in: ["。"]) + "，所以不能翻譯。貼的是原話。"

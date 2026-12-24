@@ -356,7 +356,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func cancelDictation() { ptt.reset(); pipeline.cancelByUser() }
     /// Esc or the close button: too late once the text is being pasted.
     private func cancelByUser() { if pipeline.canCancel { cancelDictation() } }
-    @objc private func pasteAnyway() { pipeline.pasteAnyway() }
+    @objc private func pasteAnyway() {
+        // ⌘V must not land in our own windows.
+        if fixPanel.isOpen, fixPanel.hasEdits { return fixPanel.refuseDictation() }
+        fixPanel.close()
+        answerPanel.close()
+        pipeline.pasteAnyway()
+    }
     @objc private func openModelSettings() { Permissions.openModelSettings() }
 
     private func act(_ action: HUDAction) {

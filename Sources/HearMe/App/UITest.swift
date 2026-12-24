@@ -413,6 +413,22 @@ enum UITest {
         check("a 3-second message goes by itself", left)
         hud.pointer = { NSEvent.mouseLocation }
 
+        // A command stays in one place from start to end (review 2).
+        hud.fakeScreen = UIRender.flatScreen
+        hud.fakeReading = CaretLocator.Reading()
+        pipeline.debugSet(state: .listening(mode: .command), finalText: "", volatileText: "", mode: .command)
+        _ = await shown()
+        let first = hud.panel.frame
+        pipeline.debugSet(state: .listening(mode: .command), finalText: "改短一點", volatileText: "", mode: .command)
+        await wait(0.2)
+        let second = hud.panel.frame
+        pipeline.debugSet(state: .polishing, finalText: "改短一點", volatileText: "", mode: .command)
+        await wait(0.3)
+        shot(hud.panel, "46-command-polishing")
+        check("a command does not jump: \(first)", first == second && hud.panel.frame == first)
+        pipeline.debugSet(state: .idle, finalText: "", volatileText: "")
+        _ = await gone()
+
         // The caret under the middle of the top edge: the card goes elsewhere.
         let screen = UIRender.flatScreen, field = NSRect(x: 500, y: 930, width: 900, height: 60)
         hud.fakeScreen = screen

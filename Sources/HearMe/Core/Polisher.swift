@@ -40,7 +40,7 @@ enum Polisher {
         guard case .unavailable(let reason) = modelAvailability else { return nil }
         switch reason {
         case .appleIntelligenceNotEnabled: return ("Apple Intelligence 沒有打開。", true)
-        case .modelNotReady: return (preparing, true)
+        case .modelNotReady: return (preparing, false)
         case .deviceNotEligible: return ("這台 Mac 不支援 Apple Intelligence。", false)
         @unknown default: return ("Apple Intelligence 現在不能用。", true)
         }
