@@ -8,8 +8,8 @@
 
 用真滑鼠、真按鍵、真的注音輸入法在 GitHub 的 macOS 26.7.3 與 27.0.1 桌面上重現兩個錯。**Lin 沒說症狀，不能確定 Lin 遇到的是其中哪一個。**
 
-1. **連點兩下「改這句」，面板開了就不見。** 第一下開面板、提示消失，第二下點到後面的 App。面板失去鍵盤，`windowDidResignKey` 看到文字沒改就 `close()`。間隔 0.08、0.15、0.25、0.4、0.6 秒都失敗，單擊正常（`runner/run5-probe-macos-26-double.log`）。面板已經開著時連點，面板會留著，但字打進後面的 App（`runner/run4-probe-macos-26-real.log`）。
-2. **注音組字中按 Esc，整個面板關掉，改好的字不見。** 注音先結束組字，才把 Esc 以 `cancelOperation` 傳下來，那時 `hasMarkedText()` 已是 false，檢查晚了一步。正式版 0.6.1 在 macOS 26 上 3/3（`runner/run4-probe-macos-26-zhuyin.log`）；同一份程式的測試版在 26、27 各 3/3（`runner/run5-*-zhuyin.log`）。
+1. **連點兩下「改這句」，面板開了就不見。** 第一下開面板、提示消失，第二下點到後面的 App。面板失去鍵盤，`windowDidResignKey` 看到文字沒改就 `close()`。間隔 0.08、0.15、0.25、0.4、0.6 秒都失敗，單擊正常（`runner-run5.log`，只有 macOS 26；27 那個工作被 GitHub 取消，修之前的 27 沒測到）。面板已經開著時連點，面板會留著，但字打進後面的 App（`runner-run4.log`）。
+2. **注音組字中按 Esc，整個面板關掉，改好的字不見。** 注音先結束組字，才把 Esc 以 `cancelOperation` 傳下來，那時 `hasMarkedText()` 已是 false，檢查晚了一步。正式版 0.6.1 在 macOS 26 上 3/3（`runner-run4.log`）；同一份程式的測試版在 26、27 各 3/3（`runner-run5.log`）。
 
 **從哪一版開始壞**：這兩段程式從 v0.3.0（`2d6c9d7`，面板第一次出現）就是這樣，不是 0.5.0–0.6.1 改壞的。這是看程式歷史的結論，沒有在 0.6.1 以前的版本上重現這兩個錯。
 
@@ -24,10 +24,10 @@
 | 判準 | 結果 | 證據 |
 |---|---|---|
 | 先重現並寫出根因 | ✅ 重現兩個錯；是否為 Lin 遇到的，未知 | 上面〈根因〉 |
-| 修前失敗、修後通過的測試 | ✅ 3 項 | `ui-test-before-fix.log`（2 項失敗，exit 1）、`ui-test-before-second-fix.log`（1 項失敗，exit 1）、`ui-test-after-fix.2.log`（exit 0） |
-| 按鈕、快捷鍵、選單都開得了並能輸入 | ✅ macOS 26、27 | `runner/run8-*-real.log`（按鈕、快捷鍵）、`runner/run11-*-menu.log`（選單，正式版） |
-| 記住 | ✅ 真按鍵 | `runner/run8-*-real.log` 的 textedit plain |
-| 複製 | ✅ 只有 `--ui-test` 的模擬事件，沒有用真按鍵貼回別的 App | `ui-test-after-fix.2.log` |
+| 修前失敗、修後通過的測試 | ✅ 3 項 | `ui-test-before-fix.log`（2 項失敗，exit 1）、`ui-test-before-second-fix.log`（1 項失敗，exit 1）、`ui-test-after-fix.3.log`（exit 0） |
+| 按鈕、快捷鍵、選單都開得了並能輸入 | ✅ macOS 26、27 | `runner-run8.log`（按鈕、快捷鍵）、`runner-run11.log`（選單，正式版） |
+| 記住 | ✅ 真按鍵 | `runner-run8.log` 的 textedit plain |
+| 複製 | ✅ 只有 `--ui-test` 的模擬事件，沒有用真按鍵貼回別的 App | `ui-test-after-fix.3.log` |
 | 公證發佈並讀回 | ✅ | `release-0.6.2.log`、`release-readback.log`（都 exit 0） |
 | Lin 的試用步驟 | ✅ | `REPORT-for-lin.md` |
 
@@ -35,28 +35,29 @@
 
 | 指令 | 結果 | 原始輸出 |
 |---|---|---|
-| `swift test -j 8` | 167 個，0 失敗，exit 0 | `swift-test.2.log` |
-| `HearMe --ui-test`，全新家目錄 | 204 項 ok，0 失敗，1 略過（螢幕鎖著，面板取得鍵盤測不到），exit 0 | `ui-test-after-fix.2.log` |
+| `swift test -j 8` | 167 個，0 失敗，exit 0 | `swift-test.3.log` |
+| `HearMe --ui-test`，全新家目錄 | 204 項 ok，0 失敗，1 略過（螢幕鎖著，面板取得鍵盤測不到），exit 0 | `ui-test-after-fix.3.log` |
 | `readback.sh 0.6.2`：下載線上版、sha256、codesign、spctl、stapler、`--ui-test` | 全過，204 項 ok，exit 0 | `release-readback.log` |
-| 真滑鼠與按鍵，macOS 26 與 27，修好的程式 | 連點 0.08–0.4 秒通過；注音 Esc 各 3/3 | `runner/run8-*.log` |
-| 同上，正式版 0.6.2 | 注音 Esc 各 3/3；選單各 2/2 | `runner/run11-*.log` |
+| 真滑鼠與按鍵，macOS 26 與 27，修好的程式 | 連點 0.08–0.4 秒通過；注音 Esc 各 3/3 | `runner-run8.log` |
+| 同上，正式版 0.6.2 | 注音 Esc 各 3/3；選單各 2/2 | `runner-run11.log` |
 
-測試跑在 `74ec538`。之後的 `ca77a41` 只改註解與 STATUS，重新編譯過，沒有重跑測試。
-連點的真滑鼠測試用的是加了測試開關的版本（`runner/probe-hook.diff.txt`），因為 GitHub 機器沒有麥克風，叫不出「改這句」提示。正式版的連點只由 `--ui-test` 驗過。
+本機測試跑在 `d12369c`，之後只改報告與證據。發佈的程式是 `88bebc2`，之後的 `ca77a41` 只改註解。
+`runner-run*.log` 是用 `runner-log.sh` 從 GitHub 取回的各輪結論與輸出，檔尾的 exit code 是取回指令的。測試程式（`driver.swift`）本身沒有記錄 exit code，過或不過看每行的 PASS／FAIL。
+連點的真滑鼠測試用的是加了測試開關的版本（`probe-hook.diff`），因為 GitHub 機器沒有麥克風，叫不出「改這句」提示。正式版的連點只由 `--ui-test` 驗過。
 
 runner log 裡仍有的 FAIL，逐一說明：
 
 - `double-click gap 0.6`：超過系統連點時間，**修法不涵蓋**，面板仍會關。
-- `run8-*-real.log` 的「Enter closes」：測試重打同一句，沒有可記住的改動，Enter 照設計不關。修前的 run4 也一樣。
-- `run2-*` 的 2-menu 與注音：測試程式沒點到選單、輸入法沒切過去，作廢；以 run3 以後為準。
-- `*-menu.log` 第 1 輪的 PASS 是誤判（認到「已記住的更正」視窗），只算第 2、3 輪。
+- run8 的「Enter closes」：測試重打同一句，沒有可記住的改動，Enter 照設計不關。修前的 run4 也一樣。
+- run2 的 2-menu 與注音：測試程式沒點到選單、輸入法沒切過去，作廢；以 run3 以後為準。
+- menu 第 1 輪的 PASS 是誤判（認到「已記住的更正」視窗），只算第 2、3 輪。
 
 ## 試過的情形
 
 | 情形 | 結果 |
 |---|---|
 | 按鈕、⌃⌥⌘E、選單 | 單次使用都正常 |
-| 一般 App、終端機、全螢幕 | 正常（全螢幕只用正式版 0.6.1 的快捷鍵試過，`runner/run2-probe-v0.6.1-*`） |
+| 一般 App、終端機、全螢幕 | 正常（全螢幕只用正式版 0.6.1 的快捷鍵試過，`runner-run2.log`） |
 | 快捷鍵連按兩次 | 正常 |
 | 注音組字中 Enter | 正常 |
 | 注音組字中 Esc | **壞的，已修** |
@@ -83,7 +84,7 @@ runner log 裡仍有的 FAIL，逐一說明：
 ## 風險與復原
 
 風險：按下「改這句」後約半秒內刻意點別的 App，面板會把鍵盤拿回來，要再點一次。
-怎麼復原：`gh release edit v0.6.1 -R river0825/hear-me --latest`，已更新的人手動裝回 0.6.1；程式用 `git revert 74ec538 015a2d9`。沒有資料格式改動。
+怎麼復原：`gh release edit v0.6.1 -R river0825/hear-me --latest`，已更新的人手動裝回 0.6.1；程式用 `git revert ca77a41 74ec538 015a2d9`。沒有資料格式改動。
 
 ## 規定沒守好的地方
 

@@ -1,0 +1,227 @@
+# evidence-run Q1361
+$ bash docs/evidence/Q1361/runner-log.sh 52894094556
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1361   git: d12369c7346dc7320415d5695c266e42cc10819a (q1361, dirty)   start: 2026-12-31T12:11:21+08:00
+01711c5ebc4ca06c101fe35d057ba21ec9848899 Probe all parts with the final fix
+probe (xcode-27, real): success
+probe (macos-26, real): success
+probe (xcode-27, double): success
+probe (macos-26, menu): success
+probe (xcode-27, menu): success
+probe (xcode-27, zhuyin): success
+probe (macos-26, zhuyin): success
+probe (macos-26, double): success
+
+== probe (xcode-27, real)
+2026-12-31T03:31:31.0870900Z  234.76 HearMe pid=4484 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:31:26.344 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T03:31:42.2251070Z  245.90 PASS textedit plain: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。start /
+2026-12-31T03:31:46.0022650Z  249.67 PASS textedit plain: panel opens and stays (button) windows: 0.009[320x40@25] 0.178[480x173@25,320x40@25] 0.208[480x173@25]
+2026-12-31T03:31:48.5596410Z  252.23 PASS textedit plain: typing goes in start=這個設定頁的界麵很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:50.0035290Z  253.68 PASS textedit plain: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:31:52.0934580Z  255.77 PASS textedit plain-again: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:54.9150910Z  258.59 PASS textedit plain-again: panel opens and stays (button) windows: 0.001[320x40@25] 0.074[480x173@25]
+2026-12-31T03:31:57.2896160Z  260.96 PASS textedit plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:58.5947300Z  262.27 FAIL textedit plain-again: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:00.8503920Z  264.51 PASS textedit wait-5s: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:08.7876960Z  272.46 PASS textedit wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.029[480x183@25,320x40@25] 0.044[480x183@25]
+2026-12-31T03:32:11.3420120Z  275.01 PASS textedit wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:12.7597490Z  276.43 FAIL textedit wait-5s: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:15.1590400Z  278.83 PASS textedit typed-first: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:19.3660650Z  283.04 PASS textedit typed-first: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.017[480x183@25,320x40@25] 0.037[480x183@25]
+2026-12-31T03:32:21.9241980Z  285.60 PASS textedit typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:23.3360820Z  287.01 FAIL textedit typed-first: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:25.4268230Z  289.10 PASS textedit double-click: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:28.3371130Z  292.01 PASS textedit double-click: panel opens and stays (button) windows: 0.013[480x183@25]
+2026-12-31T03:32:30.7268480Z  294.40 PASS textedit double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:32.0610260Z  295.73 FAIL textedit double-click: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:34.2395900Z  297.91 PASS textedit changed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:36.9545470Z  300.62 PASS textedit changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+2026-12-31T03:32:39.4392700Z  303.11 PASS textedit changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:40.7481060Z  304.42 FAIL textedit changed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:43.0303330Z  306.70 PASS textedit failed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:45.8667670Z  309.54 PASS textedit failed: panel opens and stays (button) windows: 0.002[380x93@25,480x173@25] 0.021[480x173@25,380x93@25] 0.034[480x173@25]
+2026-12-31T03:32:48.1958250Z  311.87 PASS textedit failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:49.5193240Z  313.19 FAIL textedit failed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:32:51.7051260Z  315.38 PASS textedit shortcut: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:54.4885240Z  318.16 PASS textedit shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.003[480x183@25]
+2026-12-31T03:32:56.8818100Z  320.55 PASS textedit shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:58.2327720Z  321.91 FAIL textedit shortcut: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:05.3314620Z  329.00 PASS terminal plain: HUD shown document=-
+2026-12-31T03:33:08.3075730Z  331.98 PASS terminal plain: panel opens and stays (button) windows: 0.090[320x40@25] 0.423[480x173@25]
+2026-12-31T03:33:10.7326950Z  334.40 PASS terminal plain: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:12.1943170Z  335.87 FAIL terminal plain: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:14.4850300Z  338.16 PASS terminal plain-again: HUD shown document=-
+2026-12-31T03:33:17.3414860Z  341.01 PASS terminal plain-again: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.021[480x183@25]
+2026-12-31T03:33:19.7932770Z  343.47 PASS terminal plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:21.1817050Z  344.85 FAIL terminal plain-again: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:23.4469010Z  347.12 PASS terminal wait-5s: HUD shown document=-
+2026-12-31T03:33:31.2714250Z  354.94 PASS terminal wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.036[480x183@25]
+2026-12-31T03:33:33.8182100Z  357.49 PASS terminal wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:35.2468740Z  358.92 FAIL terminal wait-5s: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:37.5407650Z  361.21 PASS terminal typed-first: HUD shown document=-
+2026-12-31T03:33:42.0133050Z  365.68 PASS terminal typed-first: panel opens and stays (button) windows: 0.017[320x40@25,480x183@25] 0.052[480x183@25]
+2026-12-31T03:33:44.5598400Z  368.23 PASS terminal typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:45.9778900Z  369.65 FAIL terminal typed-first: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:48.2358840Z  371.91 PASS terminal double-click: HUD shown document=-
+2026-12-31T03:33:51.1493330Z  374.82 PASS terminal double-click: panel opens and stays (button) windows: 0.019[480x183@25]
+2026-12-31T03:33:53.4743350Z  377.15 PASS terminal double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:54.8210790Z  378.49 FAIL terminal double-click: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:33:57.1130300Z  380.79 PASS terminal changed: HUD shown document=-
+2026-12-31T03:33:59.8372710Z  383.51 PASS terminal changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.005[480x183@25]
+2026-12-31T03:34:02.1901960Z  385.86 PASS terminal changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:34:03.4944920Z  387.17 FAIL terminal changed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:34:05.5808390Z  389.25 PASS terminal failed: HUD shown document=-
+2026-12-31T03:34:08.3902330Z  392.06 PASS terminal failed: panel opens and stays (button) windows: 0.003[380x93@25,480x173@25] 0.074[480x173@25,380x93@25] 0.135[480x173@25]
+2026-12-31T03:34:10.8444930Z  394.52 PASS terminal failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:34:12.1706790Z  395.84 FAIL terminal failed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+2026-12-31T03:34:14.5322060Z  398.20 PASS terminal shortcut: HUD shown document=-
+2026-12-31T03:34:17.2518910Z  400.92 PASS terminal shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+2026-12-31T03:34:20.0080260Z  403.68 PASS terminal shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:34:21.3111950Z  404.98 FAIL terminal shortcut: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+
+== probe (macos-26, real)
+2026-12-31T03:30:40.3433250Z  190.84 HearMe pid=3290 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:30:35.535 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T03:30:52.1931540Z  202.66 PASS textedit plain: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。start /
+2026-12-31T03:30:55.4841130Z  205.97 PASS textedit plain: panel opens and stays (button) windows: 0.010[320x40@25] 0.207[480x173@25,320x40@25] 0.260[480x173@25]
+2026-12-31T03:30:58.2453140Z  208.73 PASS textedit plain: typing goes in start=這個設定頁的界麵很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:30:59.6835300Z  210.17 PASS textedit plain: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:01.6535790Z  212.14 PASS textedit plain-again: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:04.5579940Z  215.04 PASS textedit plain-again: panel opens and stays (button) windows: 0.001[320x40@25] 0.168[480x173@25,320x40@25] 0.202[480x173@25]
+2026-12-31T03:31:06.8939180Z  217.37 PASS textedit plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:08.2210180Z  218.70 FAIL textedit plain-again: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:10.4372770Z  220.92 PASS textedit wait-5s: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:18.4356360Z  228.91 PASS textedit wait-5s: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.040[480x183@25,320x40@25] 0.083[480x183@25]
+2026-12-31T03:31:20.9721700Z  231.45 PASS textedit wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:22.3914800Z  232.86 FAIL textedit wait-5s: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:24.6746700Z  235.15 PASS textedit typed-first: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:28.7850330Z  239.25 PASS textedit typed-first: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.017[480x183@25,320x40@25] 0.033[480x183@25]
+2026-12-31T03:31:31.2950220Z  241.76 PASS textedit typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:32.7071780Z  243.18 FAIL textedit typed-first: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:34.8993100Z  245.37 PASS textedit double-click: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:37.8782190Z  248.34 PASS textedit double-click: panel opens and stays (button) windows: 0.010[480x183@25]
+2026-12-31T03:31:40.2469360Z  250.71 PASS textedit double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:41.6624580Z  252.13 FAIL textedit double-click: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:43.9405760Z  254.40 PASS textedit changed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:46.6490700Z  257.11 PASS textedit changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+2026-12-31T03:31:49.0527740Z  259.51 PASS textedit changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:50.3665100Z  260.83 FAIL textedit changed: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:31:52.4724920Z  262.93 PASS textedit failed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:31:55.2626600Z  265.72 PASS textedit failed: panel opens and stays (button) windows: 0.002[380x93@25,480x173@25] 0.018[480x173@25,380x93@25] 0.036[480x173@25]
+2026-12-31T03:31:57.6133770Z  268.07 PASS textedit failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:31:58.9492230Z  269.40 FAIL textedit failed: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:32:01.1603200Z  271.61 PASS textedit shortcut: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+2026-12-31T03:32:03.8442040Z  274.30 PASS textedit shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+2026-12-31T03:32:06.2184280Z  276.67 PASS textedit shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:07.6004880Z  278.05 FAIL textedit shortcut: Enter closes learned=true front=ifier=com.apple.TextEdit
+2026-12-31T03:32:14.5965710Z  285.04 PASS terminal plain: HUD shown document=-
+2026-12-31T03:32:17.4649510Z  287.91 PASS terminal plain: panel opens and stays (button) windows: 0.001[320x40@25] 0.057[480x173@25]
+2026-12-31T03:32:20.0203760Z  290.46 PASS terminal plain: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:21.4489360Z  291.89 FAIL terminal plain: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:32:23.7664850Z  294.21 PASS terminal plain-again: HUD shown document=-
+2026-12-31T03:32:26.6022750Z  297.04 PASS terminal plain-again: panel opens and stays (button) windows: 0.004[320x40@25,480x183@25] 0.024[480x183@25]
+2026-12-31T03:32:28.9671310Z  299.40 PASS terminal plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:30.2450160Z  300.68 FAIL terminal plain-again: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:32:32.6153830Z  303.05 PASS terminal wait-5s: HUD shown document=-
+2026-12-31T03:32:40.4697590Z  310.90 PASS terminal wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.016[480x183@25,320x40@25] 0.032[480x183@25]
+2026-12-31T03:32:43.0194620Z  313.45 PASS terminal wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:32:44.4770030Z  314.91 FAIL terminal wait-5s: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:32:46.7378920Z  317.17 PASS terminal typed-first: HUD shown document=-
+2026-12-31T03:32:50.8418670Z  321.26 PASS terminal typed-first: panel opens and stays (button) windows: 0.004[320x40@25,480x183@25] 0.024[480x183@25,320x40@25] 0.042[480x183@25]
+2026-12-31T03:32:53.3805620Z  323.80 PASS terminal typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的���面很清楚，但是按鈕太小。
+2026-12-31T03:32:54.7815460Z  325.21 FAIL terminal typed-first: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:32:57.0445460Z  327.47 PASS terminal double-click: HUD shown document=-
+2026-12-31T03:33:00.1478890Z  330.56 PASS terminal double-click: panel opens and stays (button) windows: 0.013[480x183@25]
+2026-12-31T03:33:02.6928330Z  333.07 PASS terminal double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:04.1470690Z  334.57 FAIL terminal double-click: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:33:06.5540450Z  336.98 PASS terminal changed: HUD shown document=-
+2026-12-31T03:33:09.3019200Z  339.72 PASS terminal changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+2026-12-31T03:33:11.7117620Z  342.13 PASS terminal changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:12.9995630Z  343.42 FAIL terminal changed: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:33:15.1662210Z  345.55 PASS terminal failed: HUD shown document=-
+2026-12-31T03:33:17.9368930Z  348.35 PASS terminal failed: panel opens and stays (button) windows: 0.006[380x93@25,480x173@25] 0.025[480x173@25,380x93@25] 0.043[480x173@25]
+2026-12-31T03:33:20.3566510Z  350.77 PASS terminal failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:21.7380540Z  352.15 FAIL terminal failed: Enter closes learned=true front=ifier=com.apple.Terminal
+2026-12-31T03:33:23.8917190Z  354.30 PASS terminal shortcut: HUD shown document=-
+2026-12-31T03:33:26.5839580Z  356.99 PASS terminal shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+2026-12-31T03:33:28.9985830Z  359.41 PASS terminal shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:33:30.3116880Z  360.72 FAIL terminal shortcut: Enter closes learned=true front=ifier=com.apple.Terminal
+
+== probe (xcode-27, double)
+2026-12-31T03:41:29.4266090Z  243.21 HearMe pid=4643 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:41:25.290 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T03:41:42.5754950Z  256.36 PASS double-click gap 0.0: panel stays windows: 0.023[320x40@25] 0.235[480x173@25,320x40@25] 0.330[480x173@25]
+2026-12-31T03:41:45.1316240Z  258.91 PASS double-click gap 0.0: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:41:51.1210730Z  264.90 PASS double-click gap 0.08: panel stays windows: 0.003[480x173@25]
+2026-12-31T03:41:53.3986760Z  267.18 PASS double-click gap 0.08: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:41:59.0543190Z  272.84 PASS double-click gap 0.15: panel stays windows: 0.004[480x173@25]
+2026-12-31T03:42:01.6306550Z  275.41 PASS double-click gap 0.15: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:42:07.6111110Z  281.39 PASS double-click gap 0.25: panel stays windows: 0.001[480x173@25]
+2026-12-31T03:42:10.2126310Z  284.00 PASS double-click gap 0.25: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:42:16.0069610Z  289.79 PASS double-click gap 0.4: panel stays windows: 0.005[480x173@25]
+2026-12-31T03:42:18.4958260Z  292.28 PASS double-click gap 0.4: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:42:24.5129170Z  298.29 FAIL double-click gap 0.6: panel stays windows: 0.001[]
+2026-12-31T03:42:29.8543080Z  303.63 PASS a click elsewhere 2 s later closes the untouched panel 
+
+== probe (macos-26, menu)
+2026-12-31T03:35:54.6905440Z  206.26 HearMe pid=3690 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:35:49.925 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T03:36:00.3572330Z  211.92 entry 已記住的更正 at (679.0, 202.0, 339.0, 24.0) enabled=true
+2026-12-31T03:36:05.4385600Z  216.99 CONTROL windows: 0.006[339x342@101] 0.855[480x452@0]
+2026-12-31T03:36:10.6718890Z  222.24 entry 改上一句 at (0.0, 768.0, 0.0, 0.0) enabled=true
+2026-12-31T03:36:15.5254090Z  227.09 PASS menu round 1: panel stays windows: 0.002[480x452@0]
+2026-12-31T03:36:16.3752750Z  227.93 PASS menu round 1: typing goes in nil
+2026-12-31T03:36:21.1388570Z  232.71 entry 改上一句 at (679.0, 213.0, 339.0, 24.0) enabled=true
+2026-12-31T03:36:25.9370330Z  237.50 PASS menu round 2: panel stays windows: 0.005[339x353@101,480x452@0] 0.532[480x173@25,480x452@0]
+2026-12-31T03:36:26.4727340Z  238.04 PASS menu round 2: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+2026-12-31T03:36:31.2928820Z  242.86 entry 改上一句 at (679.0, 213.0, 339.0, 24.0) enabled=true
+2026-12-31T03:36:36.1433370Z  247.71 PASS menu round 3: panel stays windows: 0.001[339x353@101,480x452@0] 0.420[480x173@25,480x452@0]
+2026-12-31T03:36:36.6604680Z  248.23 PASS menu round 3: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+
+== probe (xcode-27, menu)
+2026-12-31T03:44:55.7150450Z  224.43 HearMe pid=4304 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:44:50.183 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T03:45:01.3660020Z  230.08 entry 已記住的更正 at (675.0, 202.0, 343.0, 24.0) enabled=true
+2026-12-31T03:45:06.4649040Z  235.18 CONTROL windows: 0.019[343x342@101] 0.670[480x452@0]
+2026-12-31T03:45:11.6621510Z  240.37 entry 改上一句 at (0.0, 768.0, 0.0, 0.0) enabled=true
+2026-12-31T03:45:16.5011890Z  245.21 PASS menu round 1: panel stays windows: 0.001[480x452@0]
+2026-12-31T03:45:17.2352680Z  245.94 PASS menu round 1: typing goes in nil
+2026-12-31T03:45:22.1084360Z  250.81 entry 改上一句 at (675.0, 213.0, 343.0, 24.0) enabled=true
+2026-12-31T03:45:26.9391260Z  255.64 PASS menu round 2: panel stays windows: 0.004[343x353@101,480x452@0] 0.447[480x173@25,480x452@0]
+2026-12-31T03:45:27.4388310Z  256.14 PASS menu round 2: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+2026-12-31T03:45:32.0997360Z  260.80 entry 改上一句 at (675.0, 213.0, 343.0, 24.0) enabled=true
+2026-12-31T03:45:36.9368850Z  265.63 PASS menu round 3: panel stays windows: 0.003[343x353@101,480x452@0] 0.409[480x173@25,480x452@0]
+2026-12-31T03:45:37.4561830Z  266.15 PASS menu round 3: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+
+== probe (xcode-27, zhuyin)
+2026-12-31T03:31:22.6938740Z  234.31 HearMe pid=4644 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:31:17.457 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T03:31:33.4211540Z  245.03 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T03:31:35.8931520Z  247.49 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T03:31:41.6741410Z  253.28 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T03:31:48.0497490Z  259.64 PASS 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=介面借ㄐㄧ windows: 0.006[480x182@25]
+2026-12-31T03:31:53.1975340Z  264.80 PASS 8-zhuyin 2: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ after=介面借ㄐㄧ借ㄐㄧ windows: 0.003[480x182@25]
+2026-12-31T03:31:58.8321180Z  270.43 PASS 8-zhuyin 3: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ戒戒 after=介面借ㄐㄧ借ㄐㄧ戒戒 windows: 0.001[480x182@25]
+2026-12-31T03:32:00.7316490Z  272.33 PASS 8-zhuyin: Esc afterwards closes it 
+
+== probe (macos-26, zhuyin)
+2026-12-31T03:40:39.3505480Z  200.01 HearMe pid=3439 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:40:34.258 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T03:40:49.3832700Z  210.05 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T03:40:51.8680020Z  212.53 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T03:40:57.2582760Z  217.92 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T03:41:03.5017570Z  224.16 PASS 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=介面借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T03:41:08.4634750Z  229.13 PASS 8-zhuyin 2: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ after=介面借ㄐㄧ借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T03:41:14.0761930Z  234.74 PASS 8-zhuyin 3: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ戒戒 after=介面借ㄐㄧ借ㄐㄧ戒戒 windows: 0.004[480x182@25]
+2026-12-31T03:41:16.0055260Z  236.67 PASS 8-zhuyin: Esc afterwards closes it 
+
+== probe (macos-26, double)
+2026-12-31T03:36:46.4649500Z  197.07 HearMe pid=3030 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:36:41.387 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T03:36:57.9608870Z  208.56 PASS double-click gap 0.0: panel stays windows: 0.001[320x40@25] 0.095[480x173@25,320x40@25] 0.189[480x173@25]
+2026-12-31T03:37:00.5345430Z  211.14 PASS double-click gap 0.0: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:37:06.7386220Z  217.34 PASS double-click gap 0.08: panel stays windows: 0.001[480x173@25]
+2026-12-31T03:37:09.2563190Z  219.86 PASS double-click gap 0.08: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:37:14.8712180Z  225.48 PASS double-click gap 0.15: panel stays windows: 0.001[480x173@25]
+2026-12-31T03:37:17.4059050Z  228.01 PASS double-click gap 0.15: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:37:23.0863480Z  233.69 PASS double-click gap 0.25: panel stays windows: 0.001[480x173@25]
+2026-12-31T03:37:25.6167280Z  236.22 PASS double-click gap 0.25: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:37:31.5216670Z  242.13 PASS double-click gap 0.4: panel stays windows: 0.002[480x173@25]
+2026-12-31T03:37:34.0571720Z  244.66 PASS double-click gap 0.4: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+2026-12-31T03:37:40.1153580Z  250.72 FAIL double-click gap 0.6: panel stays windows: 0.001[]
+2026-12-31T03:37:45.5724370Z  256.18 PASS a click elsewhere 2 s later closes the untouched panel 
+
+# end: 2026-12-31T12:11:38+08:00  duration: 17.2s
+exit 0

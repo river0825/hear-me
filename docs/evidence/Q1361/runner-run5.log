@@ -1,0 +1,40 @@
+# evidence-run Q1361
+$ bash docs/evidence/Q1361/runner-log.sh 52887918281
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1361   git: d12369c7346dc7320415d5695c266e42cc10819a (q1361, dirty)   start: 2026-12-31T12:10:44+08:00
+bbdb0bd4c9a378a4eb861e65cc1eb37e86d914e3 Probe: trace Esc, clean double clicks
+probe (xcode-27, zhuyin): success
+probe (macos-26, double): success
+probe (xcode-27, double): cancelled
+probe (macos-26, zhuyin): success
+
+== probe (xcode-27, zhuyin)
+2026-12-31T02:42:23.5601680Z  257.38 HearMe pid=4625 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 02:42:17.927 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T02:42:35.3119800Z  269.14 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T02:42:37.7711340Z  271.59 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T02:42:43.7999950Z  277.63 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T02:42:50.4229260Z  284.25 FAIL 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=nil windows: 0.008[]
+2026-12-31T02:42:56.8060490Z  290.63 FAIL 8-zhuyin 2: Esc while composing keeps the panel before=這個設定頁的界麵很清楚，但是按鈕太小。借ㄐㄧ after=nil windows: 0.002[]
+2026-12-31T02:43:03.8099560Z  297.64 FAIL 8-zhuyin 3: Esc while composing keeps the panel before=這個設定頁的界麵很清楚，但是按鈕太小。屆屆 after=nil windows: 0.001[]
+2026-12-31T02:43:03.8852440Z  297.64 PASS 8-zhuyin: Esc afterwards closes it 
+
+== probe (macos-26, double)
+2026-12-31T02:51:24.4394480Z  188.02 HearMe pid=3476 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 02:51:19.297 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T02:51:35.9582770Z  199.54 PASS double-click gap 0.0: panel stays windows: 0.017[320x40@25] 0.189[480x173@25,320x40@25] 0.249[480x173@25]
+2026-12-31T02:51:41.7176220Z  205.30 FAIL double-click gap 0.08: panel stays windows: 0.001[]
+2026-12-31T02:51:46.0835250Z  209.67 FAIL double-click gap 0.15: panel stays windows: 0.001[]
+2026-12-31T02:51:50.6744840Z  214.26 FAIL double-click gap 0.25: panel stays windows: 0.001[]
+2026-12-31T02:51:55.5068350Z  219.09 FAIL double-click gap 0.4: panel stays windows: 0.001[]
+2026-12-31T02:52:00.3860690Z  223.97 FAIL double-click gap 0.6: panel stays windows: 0.002[]
+
+== probe (macos-26, zhuyin)
+2026-12-31T02:51:43.0126240Z  210.61 HearMe pid=3807 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 02:51:37.873 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T02:51:54.8314920Z  222.41 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T02:51:57.5123730Z  225.10 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T02:52:03.6085050Z  231.20 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T02:52:10.1361800Z  237.71 FAIL 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=nil windows: 0.006[]
+2026-12-31T02:52:16.3477220Z  243.93 FAIL 8-zhuyin 2: Esc while composing keeps the panel before=這個設定頁的界麵很清楚，但是按鈕太小。借ㄐㄧ after=nil windows: 0.001[]
+2026-12-31T02:52:23.4253180Z  251.00 FAIL 8-zhuyin 3: Esc while composing keeps the panel before=這個設定頁的界麵很清楚，但是按鈕太小。屆屆 after=nil windows: 0.001[]
+2026-12-31T02:52:23.4278900Z  251.00 PASS 8-zhuyin: Esc afterwards closes it 
+
+# end: 2026-12-31T12:10:52+08:00  duration: 8.1s
+exit 0

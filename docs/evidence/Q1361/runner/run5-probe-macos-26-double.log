@@ -1,8 +1,0 @@
- 187.83 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
- 188.02 HearMe pid=3476 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 02:51:19.297 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：讀不到
- 199.54 PASS double-click gap 0.0: panel stays windows: 0.017[320x40@25] 0.189[480x173@25,320x40@25] 0.249[480x173@25]
- 205.30 FAIL double-click gap 0.08: panel stays windows: 0.001[]
- 209.67 FAIL double-click gap 0.15: panel stays windows: 0.001[]
- 214.26 FAIL double-click gap 0.25: panel stays windows: 0.001[]
- 219.09 FAIL double-click gap 0.4: panel stays windows: 0.001[]
- 223.97 FAIL double-click gap 0.6: panel stays windows: 0.002[]

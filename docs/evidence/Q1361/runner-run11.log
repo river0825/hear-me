@@ -1,0 +1,59 @@
+# evidence-run Q1361
+$ bash docs/evidence/Q1361/runner-log.sh 52897836656
+# cwd: /Users/riverlin/Documents/side-projects/hearme-wt-q1361   git: d12369c7346dc7320415d5695c266e42cc10819a (q1361, dirty)   start: 2026-12-31T12:11:39+08:00
+47a1491ebf06c4b9c0b4b967dac83b5d291664bf Fix the download step
+probe (xcode-27, zhuyin): success
+probe (xcode-27, menu): success
+probe (macos-26, menu): success
+probe (macos-26, zhuyin): success
+
+== probe (xcode-27, zhuyin)
+2026-12-31T04:05:22.6836510Z  134.49 HearMe pid=1539 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 04:05:17.146 launched 0.6.2 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T04:05:33.4671540Z  145.26 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T04:05:36.1458240Z  147.87 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T04:05:42.5624560Z  154.37 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T04:05:49.3791450Z  161.18 PASS 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=介面借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T04:05:54.4352630Z  166.24 PASS 8-zhuyin 2: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ after=介面借ㄐㄧ借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T04:06:00.3151070Z  172.12 PASS 8-zhuyin 3: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ戒戒 after=介面借ㄐㄧ借ㄐㄧ戒戒 windows: 0.001[480x182@25]
+2026-12-31T04:06:02.2443300Z  174.01 PASS 8-zhuyin: Esc afterwards closes it 
+
+== probe (xcode-27, menu)
+2026-12-31T04:05:27.0203760Z  121.81 HearMe pid=1650 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 04:05:21.330 launched 0.6.2 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+2026-12-31T04:05:32.1486650Z  126.94 entry 已記住的更正 at (675.0, 202.0, 343.0, 24.0) enabled=true
+2026-12-31T04:05:37.0728150Z  131.86 CONTROL windows: 0.016[343x342@101] 0.709[480x452@0]
+2026-12-31T04:05:42.3613890Z  137.15 entry 改上一句 at (0.0, 768.0, 0.0, 0.0) enabled=true
+2026-12-31T04:05:47.2944910Z  142.09 PASS menu round 1: panel stays windows: 0.001[480x452@0]
+2026-12-31T04:05:48.2166420Z  143.01 PASS menu round 1: typing goes in nil
+2026-12-31T04:05:53.0290450Z  147.82 entry 改上一句 at (675.0, 178.0, 343.0, 24.0) enabled=true
+2026-12-31T04:05:58.0521770Z  152.84 PASS menu round 2: panel stays windows: 0.005[343x342@101,480x452@0] 0.460[480x173@25,480x452@0]
+2026-12-31T04:05:58.7007130Z  153.49 PASS menu round 2: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+2026-12-31T04:06:03.7720710Z  158.56 entry 改上一句 at (675.0, 178.0, 343.0, 24.0) enabled=true
+2026-12-31T04:06:08.8907050Z  163.67 PASS menu round 3: panel stays windows: 0.001[343x342@101,480x452@0] 0.419[480x173@25,480x452@0]
+2026-12-31T04:06:09.4204640Z  164.21 PASS menu round 3: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+
+== probe (macos-26, menu)
+2026-12-31T04:00:17.6001430Z  126.24 HearMe pid=1379 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 04:00:11.969 launched 0.6.2 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T04:00:24.3740920Z  133.00 entry 已記住的更正 at (679.0, 202.0, 339.0, 24.0) enabled=true
+2026-12-31T04:00:29.5555260Z  138.17 CONTROL windows: 0.015[339x342@101] 0.776[480x452@0]
+2026-12-31T04:00:34.8194610Z  143.44 entry 改上一句 at (0.0, 768.0, 0.0, 0.0) enabled=true
+2026-12-31T04:00:39.7799410Z  148.40 PASS menu round 1: panel stays windows: 0.002[480x452@0]
+2026-12-31T04:00:40.6790780Z  149.30 PASS menu round 1: typing goes in nil
+2026-12-31T04:00:45.6627800Z  154.28 entry 改上一句 at (679.0, 178.0, 339.0, 24.0) enabled=true
+2026-12-31T04:00:50.4927270Z  159.11 PASS menu round 2: panel stays windows: 0.002[339x342@101,480x452@0] 0.731[480x173@25,480x452@0]
+2026-12-31T04:00:51.0274160Z  159.65 PASS menu round 2: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+2026-12-31T04:00:55.8597830Z  164.48 entry 改上一句 at (679.0, 178.0, 339.0, 24.0) enabled=true
+2026-12-31T04:01:00.9062010Z  169.52 PASS menu round 3: panel stays windows: 0.002[339x342@101,480x452@0] 0.418[480x173@25,480x452@0]
+2026-12-31T04:01:01.4389670Z  170.05 PASS menu round 3: typing goes in 這個設定頁的界麵很清楚，但是按鈕太小。X
+
+== probe (macos-26, zhuyin)
+2026-12-31T04:00:06.5686540Z  103.13 HearMe pid=1313 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 04:00:00.685 launched 0.6.2 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+2026-12-31T04:00:17.2790640Z  113.83 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+2026-12-31T04:00:19.7387060Z  116.30 PASS 8-zhuyin: panel survives the switch of input method 
+2026-12-31T04:00:25.3967130Z  121.96 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+2026-12-31T04:00:31.7113820Z  128.27 PASS 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=介面借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T04:00:36.9162440Z  133.48 PASS 8-zhuyin 2: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ after=介面借ㄐㄧ借ㄐㄧ windows: 0.001[480x182@25]
+2026-12-31T04:00:42.6777910Z  139.24 PASS 8-zhuyin 3: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ戒戒 after=介面借ㄐㄧ借ㄐㄧ戒戒 windows: 0.002[480x182@25]
+2026-12-31T04:00:44.6163660Z  141.18 PASS 8-zhuyin: Esc afterwards closes it 
+
+# end: 2026-12-31T12:11:48+08:00  duration: 9.7s
+exit 0
