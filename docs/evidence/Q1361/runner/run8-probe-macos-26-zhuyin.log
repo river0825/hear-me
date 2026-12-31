@@ -1,0 +1,16 @@
+ 199.91 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 200.01 HearMe pid=3439 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:40:34.258 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+ 205.74 TCIM sources: ["com.apple.inputmethod.TCIM", "com.apple.inputmethod.TCIM.WBH", "com.apple.inputmethod.TCIM.Zhuyin", "com.apple.inputmethod.TCIM.Cangjie", "com.apple.inputmethod.TCIM.ZhuyinEten", "com.apple.inputmethod.TCIM.Jianyi", "com.apple.inputmethod.TCIM.Pinyin", "com.apple.inputmethod.TCIM.Shuangpin"]
+ 205.80 enable com.apple.inputmethod.TCIM 0
+ 205.84 enable com.apple.inputmethod.TCIM.Zhuyin 0
+ 205.93 select 0
+ 210.05 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+ after=ru,4start 
+
+ 212.53 PASS 8-zhuyin: panel survives the switch of input method 
+ 216.86 composing: text=介面
+ 217.92 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+ 224.16 PASS 8-zhuyin 1: Esc while composing keeps the panel before=介面借ㄐㄧ after=介面借ㄐㄧ windows: 0.001[480x182@25]
+ 229.13 PASS 8-zhuyin 2: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ after=介面借ㄐㄧ借ㄐㄧ windows: 0.001[480x182@25]
+ 234.74 PASS 8-zhuyin 3: Esc while composing keeps the panel before=介面借ㄐㄧ借ㄐㄧ戒戒 after=介面借ㄐㄧ借ㄐㄧ戒戒 windows: 0.004[480x182@25]
+ 236.67 PASS 8-zhuyin: Esc afterwards closes it 

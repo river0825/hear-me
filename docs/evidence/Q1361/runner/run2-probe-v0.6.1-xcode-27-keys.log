@@ -1,0 +1,139 @@
+ 132.58 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 132.80 HearMe pid=1592 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 01:53:37.183 launched 0.6.1 on 版本27.0.1（版號26A434）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：否
+ 139.52 PASS 1-shortcut-textedit: panel opens windows=["480x173@25"]
+ 139.70 PASS 1-shortcut-textedit: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 139.76 PASS 1-shortcut-textedit: shows the sentence text=這個設定頁的界麵很清楚，但是按鈕太小。
+ 142.98 PASS 1-shortcut-textedit: typing goes into the panel text=這個設定頁的介面很清楚，但是按鈕太小。 front=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 144.20 PASS 1-shortcut-textedit: Enter remembers and closes learned=[{"right":"介面","count":1,"wrong":"界麵","date":"2026-12-31T01:53:54Z","id":"91FF8C00-1014-45D3-972B-3A678B568B7D"}]
+ 145.85 PASS 1-shortcut-textedit: same app in front afterwards [ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 147.16 PASS 1-shortcut-textedit: typing goes back to the app document=zq
+ 147.49 status item at (764.0, 3.0, 24.0, 24.0)
+ 154.24 FAIL 2-menu-textedit: panel opens windows=[]
+ 154.40 FAIL 2-menu-textedit: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 157.59 PASS 3-shortcut-twice: panel opens windows=["480x173@25"]
+ 157.75 PASS 3-shortcut-twice: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 157.76 PASS 3-shortcut-twice: shows the sentence text=這個設定頁的介面很清楚，但是按鈕太小。
+ 161.02 PASS 3-shortcut-twice: typing goes into the panel text=這個設定頁的介面很清楚，但是按鈕太小。 front=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 161.76 PASS 3-shortcut-twice: Enter remembers and closes learned=[{"right":"介面","count":1,"wrong":"界麵","date":"2026-12-31T01:53:54Z","id":"91FF8C00-1014-45D3-972B-3A678B568B7D"}]
+ 163.05 PASS 3-shortcut-twice: same app in front afterwards [ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 164.11 PASS 3-shortcut-twice: typing goes back to the app document=zq
+ 166.49 PASS 4-again-after-remembering: panel opens windows=["480x173@25"]
+ 166.67 PASS 4-again-after-remembering: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 166.67 PASS 4-again-after-remembering: shows the sentence text=這個設定頁的介面很清楚，但是按鈕太小。
+ 169.86 PASS 4-again-after-remembering: typing goes into the panel text=這個設定頁的介面很清楚，但是按鈕太小。 front=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 170.77 PASS 4-again-after-remembering: Enter remembers and closes learned=[{"right":"介面","count":1,"wrong":"界麵","date":"2026-12-31T01:53:54Z","id":"91FF8C00-1014-45D3-972B-3A678B568B7D"}]
+ 172.24 PASS 4-again-after-remembering: same app in front afterwards [ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 173.30 PASS 4-again-after-remembering: typing goes back to the app document=zq
+ 175.71 PASS 5-esc: closes an untouched panel 
+ 176.75 PASS 5-esc: typing goes back to the app zqzqzqzqstart 
+
+ 182.75 PASS 6-fullscreen-textedit: panel opens windows=["480x173@25"]
+ 182.90 PASS 6-fullscreen-textedit: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 182.91 PASS 6-fullscreen-textedit: shows the sentence text=這個設定頁的介面很清楚，但是按鈕太小。
+ 186.01 PASS 6-fullscreen-textedit: typing goes into the panel text=這個設定頁的介面很清楚，但是按鈕太小。 front=[ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 186.90 PASS 6-fullscreen-textedit: Enter remembers and closes learned=[{"right":"介面","count":1,"wrong":"界麵","date":"2026-12-31T01:53:54Z","id":"91FF8C00-1014-45D3-972B-3A678B568B7D"}]
+ 188.46 PASS 6-fullscreen-textedit: same app in front afterwards [ NULL ]  ASN:0x0-0x35035: (in front) 
+    bundleID=com.apple.TextEdit
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 189.49 PASS 6-fullscreen-textedit: typing goes back to the app document=zq
+ 199.77 PASS 7-shortcut-terminal: panel opens windows=["480x173@25"]
+ 199.93 PASS 7-shortcut-terminal: panel is still there after 1.2 s front before=[ NULL ]  ASN:0x0-0x3b03b: (in front) 
+    bundleID=com.apple.Terminal
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none now=[ NULL ]  ASN:0x0-0x3b03b: (in front) 
+    bundleID=com.apple.Terminal
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 199.94 PASS 7-shortcut-terminal: shows the sentence text=這個設定頁的介面很清楚，但是按鈕太小。
+ 203.11 PASS 7-shortcut-terminal: typing goes into the panel text=這個設定頁的介面很清楚，但是按鈕太小。 front=[ NULL ]  ASN:0x0-0x3b03b: (in front) 
+    bundleID=com.apple.Terminal
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 203.92 PASS 7-shortcut-terminal: Enter remembers and closes learned=[{"right":"介面","count":1,"wrong":"界麵","date":"2026-12-31T01:53:54Z","id":"91FF8C00-1014-45D3-972B-3A678B568B7D"}]
+ 205.52 PASS 7-shortcut-terminal: same app in front afterwards [ NULL ]  ASN:0x0-0x3b03b: (in front) 
+    bundleID=com.apple.Terminal
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+ 207.93 TCIM sources: ["com.apple.inputmethod.TCIM", "com.apple.inputmethod.TCIM.WBH", "com.apple.inputmethod.TCIM.Zhuyin", "com.apple.inputmethod.TCIM.Cangjie", "com.apple.inputmethod.TCIM.ZhuyinEten", "com.apple.inputmethod.TCIM.Jianyi", "com.apple.inputmethod.TCIM.Pinyin", "com.apple.inputmethod.TCIM.Shuangpin"]
+ 208.07 enable com.apple.inputmethod.TCIM 0
+ 208.14 enable com.apple.inputmethod.TCIM.Zhuyin 0
+ 209.93 select 0
+ 211.50 PASS 8-zhuyin: panel survives the switch of input method 
+ 215.85 composing: text=ru,4au04
+ 217.27 FAIL 8-zhuyin: Enter while composing keeps the panel text=nil
+ 219.73 FAIL 8-zhuyin: Esc while composing keeps the panel text=nil
+ 221.64 PASS 8-zhuyin: Esc afterwards closes it 

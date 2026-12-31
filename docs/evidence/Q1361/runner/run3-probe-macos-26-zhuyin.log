@@ -1,0 +1,14 @@
+ 115.18 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 115.36 HearMe pid=1311 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 02:13:46.997 launched 0.6.1 on 版本26.7.3（版號25G342）; ax=false mic=尚未詢問 model=不可用：deviceNotEligible，語言不一致：讀不到
+ 121.08 TCIM sources: ["com.apple.inputmethod.TCIM", "com.apple.inputmethod.TCIM.WBH", "com.apple.inputmethod.TCIM.Zhuyin", "com.apple.inputmethod.TCIM.Cangjie", "com.apple.inputmethod.TCIM.ZhuyinEten", "com.apple.inputmethod.TCIM.Jianyi", "com.apple.inputmethod.TCIM.Pinyin", "com.apple.inputmethod.TCIM.Shuangpin"]
+ 121.30 enable com.apple.inputmethod.TCIM 0
+ 121.33 enable com.apple.inputmethod.TCIM.Zhuyin 0
+ 121.42 select 0
+ 126.65 CONTROL in TextEdit: source=com.apple.inputmethod.TCIM.Zhuyin before=start 
+ after=ru,4start 
+
+ 129.16 PASS 8-zhuyin: panel survives the switch of input method 
+ 133.96 composing: text=介面
+ 135.02 PASS 8-zhuyin: Enter while composing keeps the panel text=介面
+ 137.31 FAIL 8-zhuyin: Esc while composing keeps the panel text=nil
+ 139.31 PASS 8-zhuyin: Esc afterwards closes it 

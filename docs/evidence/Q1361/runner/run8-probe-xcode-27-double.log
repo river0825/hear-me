@@ -1,0 +1,14 @@
+ 243.00 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 243.21 HearMe pid=4643 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:41:25.290 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：否
+ 256.36 PASS double-click gap 0.0: panel stays windows: 0.023[320x40@25] 0.235[480x173@25,320x40@25] 0.330[480x173@25]
+ 258.91 PASS double-click gap 0.0: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+ 264.90 PASS double-click gap 0.08: panel stays windows: 0.003[480x173@25]
+ 267.18 PASS double-click gap 0.08: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+ 272.84 PASS double-click gap 0.15: panel stays windows: 0.004[480x173@25]
+ 275.41 PASS double-click gap 0.15: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+ 281.39 PASS double-click gap 0.25: panel stays windows: 0.001[480x173@25]
+ 284.00 PASS double-click gap 0.25: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+ 289.79 PASS double-click gap 0.4: panel stays windows: 0.005[480x173@25]
+ 292.28 PASS double-click gap 0.4: typing goes in 這個設定頁的介面很清楚，但是按鈕太小。
+ 298.29 FAIL double-click gap 0.6: panel stays windows: 0.001[]
+ 303.63 PASS a click elsewhere 2 s later closes the untouched panel 

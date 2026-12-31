@@ -1,0 +1,91 @@
+diff --git a/.github/workflows/probe.yml b/.github/workflows/probe.yml
+new file mode 100644
+index 0000000..c35897d
+--- /dev/null
++++ b/.github/workflows/probe.yml
+@@ -0,0 +1,37 @@
++name: Probe
++on:
++  push:
++    branches: [q1361-probe]
++jobs:
++  probe:
++    strategy:
++      fail-fast: false
++      matrix:
++        os: [macos-26, xcode-27]
++        part: [double, zhuyin, menu, real]
++    runs-on: ${{ matrix.os }}
++    timeout-minutes: 25
++    env:
++      GH_TOKEN: ${{ github.token }}
++    steps:
++      - uses: actions/checkout@v5
++      - name: Released app
++        if: false
++        run: |
++          mkdir dl && gh release download v0.6.1 -p HearMe.zip -D dl
++          ditto -x -k dl/HearMe.zip dl && mv dl/HearMe.app /Applications/
++      - name: Same source with the HUD hook
++        run: |
++          [ -d /Applications/Xcode_26.6.app ] && export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
++          scripts/bundle.sh && mv build/HearMe.app /Applications/
++      - name: Real keys and mouse
++        timeout-minutes: 8
++        run: |
++          mkdir out; swiftc -O probe/driver.swift -o driver
++          if [ ${{ matrix.part }} = real ] || [ ${{ matrix.part }} = double ]; then /Applications/HearMe.app/Contents/MacOS/HearMe > out/app.txt 2>&1 & else open -a /Applications/HearMe.app; fi
++          sleep 6
++          ./driver "$PWD/out" "$HOME" ${{ matrix.part }} 2>&1 | tee out/driver.log
++          cp ~/Library/Logs/HearMe*.log out/ || true
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with: { name: "probe-${{ matrix.os }}-${{ matrix.part }}", path: out }
+diff --git a/Sources/HearMe/App/AppDelegate.swift b/Sources/HearMe/App/AppDelegate.swift
+index bc189d9..f035768 100644
+--- a/Sources/HearMe/App/AppDelegate.swift
++++ b/Sources/HearMe/App/AppDelegate.swift
+@@ -74,6 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
+             Task { await checkForUpdate(interactive: false); if availableUpdate != nil { installUpdate() } }
+         }
+         if let dir = CLI.value("--ui-test", in: CommandLine.arguments) { UITest.run(self, to: dir) }
++        // PROBE BRANCH ONLY
++        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
++            guard let kind = try? String(contentsOfFile: "/tmp/hearme-probe-done", encoding: .utf8) else { return }
++            try? FileManager.default.removeItem(atPath: "/tmp/hearme-probe-done")
++            MainActor.assumeIsolated { if let p = self?.pipeline { Task { await p.probeDeliver(kind) } } }
++        }
+         if ProcessInfo.processInfo.environment["HEARME_DEMO"] == "1" {
+             // Used to screenshot the HUD on a machine without a microphone.
+             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [self] in pipeline.start(mode: .dictate) }
+diff --git a/Sources/HearMe/Core/Pipeline.swift b/Sources/HearMe/Core/Pipeline.swift
+index f0e8355..3830ca5 100644
+--- a/Sources/HearMe/Core/Pipeline.swift
++++ b/Sources/HearMe/Core/Pipeline.swift
+@@ -585,6 +585,26 @@ final class Pipeline: ObservableObject {
+     }
+ 
+     /// Test/evidence hook: put the pipeline in a given state without any audio.
++    /// PROBE BRANCH ONLY: the end of a dictation (from "goes where the cursor is now"), with a given sentence.
++    func probeDeliver(_ kind: String) async {
++        mode = .dictate; report = PasteReport()
++        let raw = "這個設定頁的界麵很清楚，但是按鈕太小。", output = CorrectionStore.shared.apply(raw).0
++        targetApp = Self.frontApp()
++        isPasting = true
++        watchInput(in: targetApp)
++        let outcome = kind == "failed" ? .notRead : await deliver(output)
++        if kind == "failed" { unpastedText = output }
++        isPasting = false
++        let shown = kind == "changed" ? "Meeting: " + output : output
++        let entry = HistoryEntry(date: Date(), app: targetApp?.bundleIdentifier, mode: mode.rawValue, tone: "general", raw: raw, output: shown, audioSeconds: 1, transcribeSeconds: 0, polishSeconds: 0)
++        History.shared.append(entry)
++        let v = Pasted.Version(tone: .verbatim, base: output, text: output)
++        let w = Pasted.Version(tone: .formal, base: shown, text: shown)
++        pasted = Pasted(raw: raw, localeId: "zh_TW", bundleId: targetApp?.bundleIdentifier, appName: targetApp?.localizedName, first: v, shown: kind == "changed" ? w : v, isPasted: outcome == .pasted, historyId: entry.id)
++        Log.info("probe \(kind): \(outcome.rawValue) canRestore=\(pasted?.canRestore ?? false)")
++        show(outcome, of: shown)
++    }
++
+     func debugSet(state: PipelineState, finalText: String, volatileText: String, report: PasteReport = PasteReport(), mode: DictationMode = .dictate) {
+         self.mode = mode
+         self.report = report

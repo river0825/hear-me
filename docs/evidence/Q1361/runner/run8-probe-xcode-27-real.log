@@ -1,0 +1,68 @@
+ 234.46 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 234.76 HearMe pid=4484 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:31:26.344 launched 0.1.0 on 版本27.0.1（版號26A434）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：否
+ 245.90 PASS textedit plain: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。start /
+ 249.67 PASS textedit plain: panel opens and stays (button) windows: 0.009[320x40@25] 0.178[480x173@25,320x40@25] 0.208[480x173@25]
+ 252.23 PASS textedit plain: typing goes in start=這個設定頁的界麵很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 253.68 PASS textedit plain: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 255.77 PASS textedit plain-again: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 258.59 PASS textedit plain-again: panel opens and stays (button) windows: 0.001[320x40@25] 0.074[480x173@25]
+ 260.96 PASS textedit plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 262.27 FAIL textedit plain-again: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 264.51 PASS textedit wait-5s: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 272.46 PASS textedit wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.029[480x183@25,320x40@25] 0.044[480x183@25]
+ 275.01 PASS textedit wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 276.43 FAIL textedit wait-5s: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 278.83 PASS textedit typed-first: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 280.10 textedit typed-first: after typing, button there=true
+ 283.04 PASS textedit typed-first: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.017[480x183@25,320x40@25] 0.037[480x183@25]
+ 285.60 PASS textedit typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+ 287.01 FAIL textedit typed-first: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 289.10 PASS textedit double-click: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 292.01 PASS textedit double-click: panel opens and stays (button) windows: 0.013[480x183@25]
+ 294.40 PASS textedit double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 295.73 FAIL textedit double-click: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 297.91 PASS textedit changed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 300.62 PASS textedit changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+ 303.11 PASS textedit changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 304.42 FAIL textedit changed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 306.70 PASS textedit failed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 309.54 PASS textedit failed: panel opens and stays (button) windows: 0.002[380x93@25,480x173@25] 0.021[480x173@25,380x93@25] 0.034[480x173@25]
+ 311.87 PASS textedit failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 313.19 FAIL textedit failed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 315.38 PASS textedit shortcut: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 318.16 PASS textedit shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.003[480x183@25]
+ 320.55 PASS textedit shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 321.91 FAIL textedit shortcut: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 329.00 PASS terminal plain: HUD shown document=-
+ 331.98 PASS terminal plain: panel opens and stays (button) windows: 0.090[320x40@25] 0.423[480x173@25]
+ 334.40 PASS terminal plain: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 335.87 FAIL terminal plain: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 338.16 PASS terminal plain-again: HUD shown document=-
+ 341.01 PASS terminal plain-again: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.021[480x183@25]
+ 343.47 PASS terminal plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 344.85 FAIL terminal plain-again: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 347.12 PASS terminal wait-5s: HUD shown document=-
+ 354.94 PASS terminal wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.036[480x183@25]
+ 357.49 PASS terminal wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 358.92 FAIL terminal wait-5s: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 361.21 PASS terminal typed-first: HUD shown document=-
+ 362.59 terminal typed-first: after typing, button there=true
+ 365.68 PASS terminal typed-first: panel opens and stays (button) windows: 0.017[320x40@25,480x183@25] 0.052[480x183@25]
+ 368.23 PASS terminal typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+ 369.65 FAIL terminal typed-first: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 371.91 PASS terminal double-click: HUD shown document=-
+ 374.82 PASS terminal double-click: panel opens and stays (button) windows: 0.019[480x183@25]
+ 377.15 PASS terminal double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 378.49 FAIL terminal double-click: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 380.79 PASS terminal changed: HUD shown document=-
+ 383.51 PASS terminal changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.005[480x183@25]
+ 385.86 PASS terminal changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 387.17 FAIL terminal changed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 389.25 PASS terminal failed: HUD shown document=-
+ 392.06 PASS terminal failed: panel opens and stays (button) windows: 0.003[380x93@25,480x173@25] 0.074[480x173@25,380x93@25] 0.135[480x173@25]
+ 394.52 PASS terminal failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 395.84 FAIL terminal failed: Enter closes learned=true front=on=[ NULL ]  Arch=!!none
+ 398.20 PASS terminal shortcut: HUD shown document=-
+ 400.92 PASS terminal shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+ 403.68 PASS terminal shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 404.98 FAIL terminal shortcut: Enter closes learned=true front=on=[ NULL ]  Arch=!!none

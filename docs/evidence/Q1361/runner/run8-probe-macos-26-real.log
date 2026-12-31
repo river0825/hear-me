@@ -1,0 +1,68 @@
+ 190.75 driver trusted=true screens=["(0.0, 0.0, 1024.0, 768.0) safeTop=0.0"]
+ 190.84 HearMe pid=3290 log: /Users/runner/Library/Logs/HearMe.log:2026-12-31 03:30:35.535 launched 0.1.0 on 版本26.7.3（版號25G342）; ax=true mic=已允許 model=不可用：deviceNotEligible，語言不一致：讀不到
+ 202.66 PASS textedit plain: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。start /
+ 205.97 PASS textedit plain: panel opens and stays (button) windows: 0.010[320x40@25] 0.207[480x173@25,320x40@25] 0.260[480x173@25]
+ 208.73 PASS textedit plain: typing goes in start=這個設定頁的界麵很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 210.17 PASS textedit plain: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 212.14 PASS textedit plain-again: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 215.04 PASS textedit plain-again: panel opens and stays (button) windows: 0.001[320x40@25] 0.168[480x173@25,320x40@25] 0.202[480x173@25]
+ 217.37 PASS textedit plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 218.70 FAIL textedit plain-again: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 220.92 PASS textedit wait-5s: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 228.91 PASS textedit wait-5s: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.040[480x183@25,320x40@25] 0.083[480x183@25]
+ 231.45 PASS textedit wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 232.86 FAIL textedit wait-5s: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 235.15 PASS textedit typed-first: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 236.41 textedit typed-first: after typing, button there=true
+ 239.25 PASS textedit typed-first: panel opens and stays (button) windows: 0.002[320x40@25,480x183@25] 0.017[480x183@25,320x40@25] 0.033[480x183@25]
+ 241.76 PASS textedit typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+ 243.18 FAIL textedit typed-first: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 245.37 PASS textedit double-click: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 248.34 PASS textedit double-click: panel opens and stays (button) windows: 0.010[480x183@25]
+ 250.71 PASS textedit double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 252.13 FAIL textedit double-click: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 254.40 PASS textedit changed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 257.11 PASS textedit changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+ 259.51 PASS textedit changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 260.83 FAIL textedit changed: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 262.93 PASS textedit failed: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 265.72 PASS textedit failed: panel opens and stays (button) windows: 0.002[380x93@25,480x173@25] 0.018[480x173@25,380x93@25] 0.036[480x173@25]
+ 268.07 PASS textedit failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 269.40 FAIL textedit failed: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 271.61 PASS textedit shortcut: HUD shown document=這個設定頁的界麵很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。start /
+ 274.30 PASS textedit shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.001[480x183@25]
+ 276.67 PASS textedit shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 278.05 FAIL textedit shortcut: Enter closes learned=true front=ifier=com.apple.TextEdit
+ 285.04 PASS terminal plain: HUD shown document=-
+ 287.91 PASS terminal plain: panel opens and stays (button) windows: 0.001[320x40@25] 0.057[480x173@25]
+ 290.46 PASS terminal plain: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 291.89 FAIL terminal plain: Enter closes learned=true front=ifier=com.apple.Terminal
+ 294.21 PASS terminal plain-again: HUD shown document=-
+ 297.04 PASS terminal plain-again: panel opens and stays (button) windows: 0.004[320x40@25,480x183@25] 0.024[480x183@25]
+ 299.40 PASS terminal plain-again: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 300.68 FAIL terminal plain-again: Enter closes learned=true front=ifier=com.apple.Terminal
+ 303.05 PASS terminal wait-5s: HUD shown document=-
+ 310.90 PASS terminal wait-5s: panel opens and stays (button) windows: 0.001[320x40@25,480x183@25] 0.016[480x183@25,320x40@25] 0.032[480x183@25]
+ 313.45 PASS terminal wait-5s: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 314.91 FAIL terminal wait-5s: Enter closes learned=true front=ifier=com.apple.Terminal
+ 317.17 PASS terminal typed-first: HUD shown document=-
+ 318.46 terminal typed-first: after typing, button there=true
+ 321.26 PASS terminal typed-first: panel opens and stays (button) windows: 0.004[320x40@25,480x183@25] 0.024[480x183@25,320x40@25] 0.042[480x183@25]
+ 323.80 PASS terminal typed-first: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。a now=這個設定頁的介面很清楚，但是按鈕太小。
+ 325.21 FAIL terminal typed-first: Enter closes learned=true front=ifier=com.apple.Terminal
+ 327.47 PASS terminal double-click: HUD shown document=-
+ 330.56 PASS terminal double-click: panel opens and stays (button) windows: 0.013[480x183@25]
+ 333.07 PASS terminal double-click: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 334.57 FAIL terminal double-click: Enter closes learned=true front=ifier=com.apple.Terminal
+ 336.98 PASS terminal changed: HUD shown document=-
+ 339.72 PASS terminal changed: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+ 342.13 PASS terminal changed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 343.42 FAIL terminal changed: Enter closes learned=true front=ifier=com.apple.Terminal
+ 345.55 PASS terminal failed: HUD shown document=-
+ 348.35 PASS terminal failed: panel opens and stays (button) windows: 0.006[380x93@25,480x173@25] 0.025[480x173@25,380x93@25] 0.043[480x173@25]
+ 350.77 PASS terminal failed: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 352.15 FAIL terminal failed: Enter closes learned=true front=ifier=com.apple.Terminal
+ 354.30 PASS terminal shortcut: HUD shown document=-
+ 356.99 PASS terminal shortcut: panel opens and stays (shortcut, no 改這句 button) windows: 0.002[480x183@25]
+ 359.41 PASS terminal shortcut: typing goes in start=這個設定頁的介面很清楚，但是按鈕太小。這個設定頁的介面很清楚，但是按鈕太小。 now=這個設定頁的介面很清楚，但是按鈕太小。
+ 360.72 FAIL terminal shortcut: Enter closes learned=true front=ifier=com.apple.Terminal
