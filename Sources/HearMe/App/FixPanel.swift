@@ -46,6 +46,8 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private var unchecked: Set<String> = []
     private var debounce: Timer?
     private var composing = false
+    /// nil while the panel is closed or closing.
+    private var openedAt: TimeInterval?
     private var shows: Shown = .asPasted
     private var canSubmit: Bool { plan.canSubmit || (plan == .unchanged && shows != .asPasted) }
 
@@ -67,6 +69,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         if isOpen { panel.makeKeyAndOrderFront(nil); return }
         load(sentence, origin: origin, shows: shows, translated: translated)
         place()
+        openedAt = ProcessInfo.processInfo.systemUptime
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(textView)
     }
@@ -95,6 +98,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
 
     func close() {
         debounce?.invalidate()
+        openedAt = nil      // orderOut takes the keyboard away too
         guard isOpen else { return }
         panel.orderOut(nil)
     }
@@ -154,7 +158,10 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
         case #selector(NSResponder.insertNewline(_:)):
             if NSApp.currentEvent?.modifierFlags.contains(.shift) == true { return false }
             submitDefault()
-        case #selector(NSResponder.cancelOperation(_:)): close()
+        case #selector(NSResponder.cancelOperation(_:)):
+            // 注音 clears what is being composed before it passes this Esc on; only the next one is for the panel.
+            if (textView as? ComposingTextView)?.wasComposing == true { return true }
+            close()
         case #selector(NSResponder.insertTab(_:)): moveFocus(1)
         case #selector(NSResponder.insertBacktab(_:)): moveFocus(-1)
         default: return false
@@ -163,6 +170,14 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
+        // The second click of a double click on 改這句: the HUD is gone, so it hits the app behind it. Take the keyboard back.
+        if let openedAt, ProcessInfo.processInfo.systemUptime - openedAt < NSEvent.doubleClickInterval {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.openedAt != nil else { return }
+                self.panel.makeKeyAndOrderFront(nil)
+            }
+            return
+        }
         if text == original { close() }     // nothing to lose
     }
 
@@ -388,6 +403,19 @@ final class ComposingTextView: NSTextView {
         onComposing?()
     }
     override func paste(_ sender: Any?) { TextInjector.ignoringOwnRead { super.paste(sender) } }
+
+    /// Whether something was being composed when the current key went down.
+    private(set) var wasComposing = false
+    override func keyDown(with event: NSEvent) {
+        wasComposing = hasMarkedText()
+        super.keyDown(with: event)
+    }
+
+    /// Tests only: stands in for the input method.
+    var inputMethod: ((ComposingTextView) -> Void)?
+    override func interpretKeyEvents(_ events: [NSEvent]) {
+        if let inputMethod { inputMethod(self) } else { super.interpretKeyEvents(events) }
+    }
 }
 
 /// Takes the keyboard without activating Hear Me, so the app the user was typing in stays in front.

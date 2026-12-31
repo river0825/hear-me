@@ -110,6 +110,15 @@ enum UITest {
         // The shortcut's registration.
         check("⌃⌥⌘E registered", !Settings.shared.fixHotkeyTaken)
 
+        // Q1361: the second click of a double click on 改這句 lands in the app behind it and takes the keyboard away.
+        fix.open(sentence)
+        fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        check("the second click of a double click leaves the panel open", fix.isOpen)
+        await wait(NSEvent.doubleClickInterval + 0.1)
+        if !fix.isOpen { fix.open(sentence); await wait(NSEvent.doubleClickInterval + 0.1) }
+        fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        check("a later click elsewhere still closes it", !fix.isOpen)
+
         // Pasted → click 改這句 → fix one word → Enter.
         History.shared.append(entry(sentence))
         History.shared.append(entry("a command result", mode: .command))
@@ -144,6 +153,15 @@ enum UITest {
         shot(fix.panel, "03b-composing")
         app.hotkeyPressedForTest()
         check("dictation is refused while composing", fix.isOpen && !pipeline.isListening)
+        // Q1361: 注音 drops what is being composed and only then passes Esc on, so by then nothing is marked any more.
+        fix.textView.inputMethod = { view in
+            view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+            view.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        }
+        await key(esc)
+        fix.textView.inputMethod = nil
+        check("Esc while composing only gives up the composing", fix.isOpen && !fix.textView.hasMarkedText())
+        if !fix.isOpen { fix.open(sentence) }
         fix.textView.insertText("", replacementRange: NSRange(location: NSNotFound, length: 0))
         check("composing given up: back to the first hint", await until { hint(fix).contains("直接改上面的錯字") } && fix.textView.string == sentence)
 
@@ -328,6 +346,7 @@ enum UITest {
         await wait(0.3)
         app.fixHotkey.onPress?()
         _ = await until { fix.isOpen }
+        await wait(NSEvent.doubleClickInterval + 0.1)
         fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
         check("losing the keyboard closes an untouched panel", !fix.isOpen)
         app.fixHotkey.onPress?()
