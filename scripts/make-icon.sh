@@ -15,6 +15,5 @@ else
   "$TMP/mask-icon" "$MODE" "$TMP" >/dev/null
 fi
 iconutil -c icns "$TMP/AppIcon.iconset" -o "$ROOT/Resources/AppIcon.icns"
-cp "$TMP/AppIcon-1024.png" "$ROOT/docs/evidence/ui/app-icon-1024.png"
-cp "$TMP/AppIcon.iconset/icon_32x32.png" "$ROOT/docs/evidence/ui/app-icon-32.png"
+cp "$TMP/AppIcon-1024.png" "$ROOT/docs/images/app-icon-1024.png"
 echo "wrote $ROOT/Resources/AppIcon.icns"

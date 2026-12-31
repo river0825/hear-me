@@ -110,7 +110,7 @@ enum UITest {
         // The shortcut's registration.
         check("⌃⌥⌘E registered", !Settings.shared.fixHotkeyTaken)
 
-        // Q1361: the second click of a double click on 改這句 lands in the app behind it and takes the keyboard away.
+        // The second click of a double click on 改這句 lands in the app behind it and takes the keyboard away.
         fix.open(sentence)
         fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
         check("the second click of a double click leaves the panel open", fix.isOpen)
@@ -159,7 +159,7 @@ enum UITest {
         shot(fix.panel, "03b-composing")
         app.hotkeyPressedForTest()
         check("dictation is refused while composing", fix.isOpen && !pipeline.isListening)
-        // Q1361: 注音 ends the composing and only then passes Esc on, so by then nothing is marked any more.
+        // 注音 ends the composing and only then passes Esc on, so by then nothing is marked any more.
         fix.textView.inputMethod = { view in
             view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
             view.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
@@ -192,7 +192,7 @@ enum UITest {
         // Remembered but not copied: opened again, the first fix is in place.
         app.fixHotkey.onPress?()
         check("reopened after 記住: the fix is in the sentence", await until { fix.isOpen } && fix.textView.string == better)
-        // Q1074: that sentence is not the pasted one, so it can be copied as it is.
+        // That sentence is not the pasted one, so it can be copied as it is.
         func onlyCopy() -> Bool { fix.copyButton.isEnabled && fix.copyButton.title == "複製整句" && fix.rememberButton.isHidden }
         check("reopened after 記住: 複製整句 is offered", onlyCopy() && hint(fix).contains("這是改好的句子，可以複製整句"))
         shot(fix.panel, "16-reopened-remembered")
@@ -442,7 +442,7 @@ enum UITest {
         check("export has events and no dictated text", report.contains("fix-open") && !report.contains("設定頁") && !report.contains("介面") && !report.contains("第一句") && !report.contains("undefined"))
     }
 
-    /// Q1154: the HUD can always be put away, stays off the text field, and says what the model is doing.
+    /// The HUD can always be put away, stays off the text field, and says what the model is doing.
     private static func hudScenario(_ app: AppDelegate) async {
         let pipeline = app.pipeline!, hud = app.hud!
         func shown() async -> Bool { let ok = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }; await wait(0.2); return ok }
@@ -567,7 +567,7 @@ enum UITest {
         (Polisher.pretend, ModelLanguages.pretend) = (nil, nil)
     }
 
-    /// Q1156: another language or tone after the paste, on a real text field in this process. The model is a stand-in:
+    /// Another language or tone after the paste, on a real text field in this process. The model is a stand-in:
     /// this shows that the text is exchanged, given back and never lost, not how good a translation is.
     private final class Counter: @unchecked Sendable {
         private let lock = NSLock()

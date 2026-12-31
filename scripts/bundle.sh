@@ -23,7 +23,7 @@ fi
 # Signing, in order of preference:
 #   1. HEARME_SIGN_IDENTITY (+ optional HEARME_SIGN_KEYCHAIN), as CI sets them;
 #   2. "Developer ID Application" in ~/Library/Keychains/apple-signing.keychain-db (Apple Developer team
-#      437258HXBJ; set up by hq/ios/setup-developer-id.sh) — hardened runtime + timestamp, notarizable;
+#      437258HXBJ) — hardened runtime + timestamp, notarizable;
 #   3. the self-signed "HearMe Dev" identity in ~/Library/Keychains/hearme-dev.keychain-db (stable
 #      designated requirement, so TCC grants survive rebuilds, but Gatekeeper still complains);
 #   4. ad-hoc (permissions must be re-granted after every rebuild).

@@ -1,7 +1,7 @@
 import XCTest
 @testable import HearMe
 
-/// Q1068: one fixed sentence must teach a pair that works in other sentences and breaks none.
+/// One fixed sentence must teach a pair that works in other sentences and breaks none.
 final class FixLastTests: XCTestCase {
     private func learned(_ old: String, _ new: String) -> [String] {
         TextDiff.replacements(old: old, new: new).map { "\($0.wrong)→\($0.right)" }

@@ -5,7 +5,7 @@ import FoundationModels
 ///
 /// The model never writes the prompt. It proposes sentence breaks and one label per sentence; the words are cut
 /// from the transcript (`PromptText.split`). Asked to write the four sections itself, it added requirements nobody
-/// said and dropped others (docs/evidence/Q1070/research.md).
+/// said and dropped others.
 enum PromptBuilder {
     @Generable struct Sentences {
         @Guide(description: "the text split into sentences, words unchanged, in order") var sentences: [String]

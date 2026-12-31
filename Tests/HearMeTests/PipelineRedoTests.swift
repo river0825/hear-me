@@ -2,7 +2,7 @@ import AppKit
 import XCTest
 @testable import HearMe
 
-/// Q1156: what surrounds a change of the pasted text. The change itself, on a real field, is in `--ui-test`.
+/// What surrounds a change of the pasted text. The change itself, on a real field, is in `--ui-test`.
 @MainActor
 final class PipelineRedoTests: XCTestCase {
     private func pipeline(isPasted: Bool = true, shown: String = "明天開會") -> Pipeline {

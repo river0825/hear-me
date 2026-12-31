@@ -2,7 +2,7 @@ import Foundation
 
 /// Deterministic repair of Apple's zh_TW recognizer output.
 ///
-/// Root cause (Q1068): for the same audio the zh_TW model returns exactly the zh_CN transcript converted
+/// Root cause: for the same audio the zh_TW model returns exactly the zh_CN transcript converted
 /// character by character, and one-to-many characters always become the same — often wrong — variant:
 /// 界面→界麵, 里面→裏麵, 表格→錶格, 系统→係統, 复制→復製, 注意→註意, 只要→隻要, 日历→日歷, 游标→遊標.
 /// The information is lost at that point, so it is restored from the surrounding word. Only unambiguous

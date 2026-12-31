@@ -236,9 +236,9 @@ final class Transcriber {
 
     /// Decide between the primary language and the secondary one.
     /// The secondary model's output is, by construction, always in its own script and it is confident
-    /// even on speech it cannot understand ("Gong Kai, the repo" for 公開的 repo), so it is only
+    /// even on speech it cannot understand (English-looking nonsense for a Mandarin sentence), so it is only
     /// considered when the primary model itself produced mostly foreign-script text — which is what the
-    /// zh model does when it hears English ("Pregenarate a new I can't").
+    /// zh model does when it hears English ("Pre pair a short some marry").
     static func choose(_ tracks: [Track]) -> Outcome {
         let alts = tracks.map { (localeId: $0.localeId, text: $0.text, confidence: $0.meanConfidence) }
         guard let primary = tracks.first else { return Outcome(text: "", localeId: "", alternatives: []) }

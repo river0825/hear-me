@@ -1,7 +1,7 @@
 import XCTest
 @testable import HearMe
 
-/// Q1156: another language or tone for what was just pasted. The model is faked here.
+/// Another language or tone for what was just pasted. The model is faked here.
 final class RedoTests: XCTestCase {
     private final class Calls { var cleaned: [Tone] = [], translated: [String] = [], prompts: [Bool] = [] }
     private let calls = Calls()

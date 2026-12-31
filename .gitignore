@@ -3,5 +3,6 @@
 build/
 *.xcodeproj
 .DS_Store
-docs/evidence/*.wav
+docs/evidence/
+*.wav
 croc-stdin-*

@@ -42,8 +42,8 @@ final class TextRulesTests: XCTestCase {
     }
 
     func testSpaceBeforeFullWidthPunctuationRemoved() {
-        XCTAssertEqual(TextRules.basicCleanup("個人字典的狀況會是怎麼樣 ？我看一下。"), "個人字典的狀況會是怎麼樣？我看一下。")
-        XCTAssertEqual(TextRules.basicCleanup("測試一下新的功能 ，看可不可以使用。"), "測試一下新的功能，看可不可以使用。")
+        XCTAssertEqual(TextRules.basicCleanup("明天的天氣會是什麼樣子 ？我查一下。"), "明天的天氣會是什麼樣子？我查一下。")
+        XCTAssertEqual(TextRules.basicCleanup("把椅子搬到後面 ，看位子夠不夠坐。"), "把椅子搬到後面，看位子夠不夠坐。")
         XCTAssertEqual(TextRules.basicCleanup("ship it, then fix the crash"), "ship it, then fix the crash")
     }
 
@@ -110,7 +110,7 @@ final class HistoryTests: XCTestCase {
 
 final class PolishGuardTests: XCTestCase {
     func testAnswerIsRejected() {
-        XCTAssertTrue(Polisher.looksLikeAnswerNotCleanup(raw: "這首歌的背景是什麼", output: "這首歌的背景是關於一個人對自己過去的回憶，以及對未來的期望。"))
+        XCTAssertTrue(Polisher.looksLikeAnswerNotCleanup(raw: "這本書的主題是什麼", output: "這本書的主題是關於一座小鎮如何面對改變，以及居民之間的互相扶持。"))
     }
     func testExampleInTheResultIsRejected() {
         let raw = "我覺得我們應該先把設定頁改好再來處理通知。"
@@ -121,7 +121,7 @@ final class PolishGuardTests: XCTestCase {
         XCTAssertFalse(Polisher.borrowsFromExample(raw: "我們是不是先把 首頁 弄好", output: "我們是不是先把首頁弄好？"))
     }
     func testCleanupsAreAccepted() {
-        XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "欸 這首歌的背景是什麼", output: "這首歌的背景是什麼？"))
+        XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "欸 這本書的主題是什麼", output: "這本書的主題是什麼？"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "嗯 我明天 呃 明天下午三點 不對 四點 要跟客戶開會 你幫我記一下", output: "我明天下午四點要跟客戶開會，你幫我記一下。"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "這次發版要做三件事第一更新登入頁第二修掉那個那個閃退的問題第三寫 release notes", output: "這次發版要做三件事：\n1. 更新登入頁\n2. 修掉閃退的問題\n3. 寫 release notes"))
         XCTAssertFalse(Polisher.looksLikeAnswerNotCleanup(raw: "um so I think we should, uh, ship the login page first and then, you know, fix the crash", output: "I think we should ship the login page first and then fix the crash."))
@@ -198,16 +198,16 @@ final class LanguagePickTests: XCTestCase {
             ("en_US", "So I think we should ship the login page", 0.84),
         ]), 1)
         XCTAssertEqual(Transcriber.chooseIndex([
-            ("zh_TW", "Pregenarate a new I can't for this app", 0.80),
-            ("en_US", "Please generate a new icon for this app", 0.90),
+            ("zh_TW", "Pre pair a short some marry for the meeting", 0.80),
+            ("en_US", "Prepare a short summary for the meeting", 0.90),
         ]), 1)
     }
 
     func testChineseSpeechKeepsChineseEvenWhenEnglishModelIsConfident() {
-        // CEO 10-23: 「直接把它變成公開的 repo」 came out as the English model's "So the champions and Gong Kai, the repo."
+        // The English model is confident even on Mandarin it cannot understand, and writes English-looking nonsense.
         XCTAssertEqual(Transcriber.chooseIndex([
-            ("zh_TW", "直接把它變成公開的 repo", 0.70),
-            ("en_US", "So the champions and Gong Kai, the repo.", 0.95),
+            ("zh_TW", "先把它存成新的 branch", 0.70),
+            ("en_US", "Sing the towns and sheen the branch.", 0.95),
         ]), 0)
         XCTAssertEqual(Transcriber.chooseIndex([
             ("zh_TW", "請幫我把 Irannote 的訓練記錄匯出", 0.92),

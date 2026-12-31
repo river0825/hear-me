@@ -70,7 +70,7 @@ enum UIRender {
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: report, mode: report.replaced ? .command : .dictate)
             written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("\(name).png")))
         }
-        // Q1156: another version of the pasted text.
+        // Another version of the pasted text.
         pipeline.redoProblem = { nil }
         let first = Pasted.Version(tone: .general, base: said, text: said)
         let changed = Pasted.Version(tone: .formal, language: .english, base: said, text: done)

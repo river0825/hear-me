@@ -4,7 +4,7 @@
 
 Built for people who mostly speak Mandarin (Taiwan) with English technical terms mixed in, but works for English and Japanese too.
 
-![Hear Me icon](docs/evidence/ui/app-icon-1024.png)
+![Hear Me icon](docs/images/app-icon-1024.png)
 
 *App icon generated with Codex image generation, masked to the macOS icon shape; see `assets/ai/manifest.json`.*
 
@@ -80,12 +80,12 @@ open build/HearMe.app
 
 ```sh
 ./scripts/make-test-audio.sh                                   # 用系統 TTS 產測試音檔
-.build/debug/HearMe --transcribe docs/evidence/zh-list.wav --polish
-.build/debug/HearMe --simulate-live docs/evidence/zh-list.wav --locale zh_TW --locale2 en_US --polish
+.build/debug/HearMe --transcribe build/test-audio/zh-list.wav --polish
+.build/debug/HearMe --simulate-live build/test-audio/zh-list.wav --locale zh_TW --locale2 en_US --polish
 .build/debug/HearMe --doctor
 ```
 
-CI 在 GitHub Actions（`macos-26`）跑 build 與測試；打 `v*` tag 會自動出 Release。細節與所有驗證證據在 [`docs/STATUS.md`](docs/STATUS.md)。
+CI 在 GitHub Actions（`macos-26`）跑 build 與測試；打 `v*` tag 會自動出 Release。目前狀態與發版方式在 [`docs/STATUS.md`](docs/STATUS.md)。
 
 ## 隱私
 

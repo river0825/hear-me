@@ -1,7 +1,7 @@
 import XCTest
 @testable import HearMe
 
-/// Q1143: translation is a step of its own, and what the model gives back is checked.
+/// Translation is a step of its own, and what the model gives back is checked.
 final class TranslatorTests: XCTestCase {
     private let english = "I think we should fix the settings page first."
 

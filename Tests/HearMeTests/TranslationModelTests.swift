@@ -1,7 +1,7 @@
 import XCTest
 @testable import HearMe
 
-/// Q1143, on the real on-device model; skipped where there is none (CI).
+/// On the real on-device model; skipped where there is none (CI).
 final class TranslationModelTests: XCTestCase {
     private func polished(_ raw: String, _ locale: String, _ lang: OutputLanguage) async throws -> String {
         try XCTSkipUnless(Polisher.isAvailable, "no on-device model")

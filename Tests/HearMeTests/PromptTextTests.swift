@@ -67,7 +67,7 @@ final class PromptTextTests: XCTestCase {
         XCTAssertEqual(PromptText.withoutTitles(d.text(oneLine: false)), "送出時按鈕先停用。\n登入頁會卡住。\n不要動 API。\n跑測試。")
         d.englishTitles = true
         XCTAssertTrue(d.text(oneLine: true).hasPrefix("Goal: 送出"))
-        XCTAssertEqual(PromptText.withoutTitles("這首歌的背景：很好"), "這首歌的背景：很好")
+        XCTAssertEqual(PromptText.withoutTitles("這本書的背景：很好"), "這本書的背景：很好")
         // Not worth titles: one sentence, one kind, or no labels.
         XCTAssertEqual(PromptDraft(lines: [PromptLine(text: "修閃退。", section: .goal)]).text(oneLine: true), "修閃退。")
         XCTAssertEqual(PromptDraft(lines: [PromptLine(text: "修閃退。", section: .goal), PromptLine(text: "加圖示。", section: .goal)]).text(oneLine: false), "修閃退。加圖示。")

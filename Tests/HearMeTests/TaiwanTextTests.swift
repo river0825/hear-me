@@ -6,7 +6,7 @@ final class TaiwanTextTests: XCTestCase {
         for (input, want) in pairs { XCTAssertEqual(TaiwanText.repair(input), want, file: file, line: line) }
     }
 
-    /// Left: what the zh_TW recognizer really returned for `say -v Meijia` clips (docs/evidence/Q1068/REPORT.md).
+    /// Left: what the zh_TW recognizer really returned for `say -v Meijia` clips.
     func testRecognizerOutputIsRepaired() {
         check([
             ("把郵標移到界麵上麵", "把游標移到介面上面"),

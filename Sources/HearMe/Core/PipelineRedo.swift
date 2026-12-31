@@ -1,6 +1,6 @@
 import AppKit
 
-/// After the paste: another language or tone for the text that was just pasted (Q1156).
+/// After the paste: another language or tone for the text that was just pasted.
 extension Pipeline {
     enum RedoBlock: Equatable { case busy, nothing, notPasted, model(HUDNotice) }
 

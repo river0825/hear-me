@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 
-/// Translates text that has already been cleaned up (Q1143).
+/// Translates text that has already been cleaned up.
 ///
 /// Cleaning up and translating in one step did not work with the small on-device model: next to a cleanup prompt full
 /// of examples it copied an example into the result ("at four … make a note of it"), or cleaned the text and left it in

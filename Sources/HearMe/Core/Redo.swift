@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the user can do with the dictation that was just pasted (Q1156).
+/// What the user can do with the dictation that was just pasted.
 enum RedoChoice: Equatable {
     case tone(Tone)
     /// `.english` or `.traditionalChinese`.

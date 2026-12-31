@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 
-/// Headless stress runs for the crash hunt (Q1068): no microphone, no dictated content printed.
+/// Headless stress runs for the crash hunt: no microphone, no dictated content printed.
 enum Stress {
     /// Feed audio from a background thread the way the audio tap does, and finish / cancel / read the live
     /// text from other threads while it is still feeding.

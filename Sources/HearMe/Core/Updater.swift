@@ -6,7 +6,7 @@ import Security
 /// workflow published, checks it against the sha256 the same workflow wrote, requires the new
 /// bundle to satisfy the *running* app's designated requirement (same identifier + same signing
 /// certificate, so a tampered or foreign build is refused), swaps the bundle in place and relaunches.
-/// The only network traffic is to GitHub; no user data is sent (CEO approved 2026-10-23).
+/// The only network traffic is to GitHub; no user data is sent.
 struct AppVersion: Comparable, CustomStringConvertible {
     let parts: [Int]
 
@@ -171,7 +171,7 @@ enum Updater {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Apple Developer team that signs official builds ("Developer ID Application", hq/ios/setup-developer-id.sh).
+    /// Apple Developer team that signs official builds ("Developer ID Application").
     static let teamId = "437258HXBJ"
     /// Standard Developer ID designated requirement, pinned to our team and bundle identifier. Lets an app
     /// signed with the older self-signed "HearMe Dev" identity move to Developer ID builds once, and keeps
