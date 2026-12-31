@@ -159,7 +159,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
             if NSApp.currentEvent?.modifierFlags.contains(.shift) == true { return false }
             submitDefault()
         case #selector(NSResponder.cancelOperation(_:)):
-            // 注音 clears what is being composed before it passes this Esc on; only the next one is for the panel.
+            // 注音 ends the composing (the half-typed ㄐㄧ stays as text) before it passes this Esc on; only the next one is for the panel.
             if (textView as? ComposingTextView)?.wasComposing == true { return true }
             close()
         case #selector(NSResponder.insertTab(_:)): moveFocus(1)

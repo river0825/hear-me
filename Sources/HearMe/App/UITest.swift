@@ -159,7 +159,7 @@ enum UITest {
         shot(fix.panel, "03b-composing")
         app.hotkeyPressedForTest()
         check("dictation is refused while composing", fix.isOpen && !pipeline.isListening)
-        // Q1361: 注音 drops what is being composed and only then passes Esc on, so by then nothing is marked any more.
+        // Q1361: 注音 ends the composing and only then passes Esc on, so by then nothing is marked any more.
         fix.textView.inputMethod = { view in
             view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
             view.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
