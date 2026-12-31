@@ -118,6 +118,12 @@ enum UITest {
         if !fix.isOpen { fix.open(sentence); await wait(NSEvent.doubleClickInterval + 0.1) }
         fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
         check("a later click elsewhere still closes it", !fix.isOpen)
+        fix.open(sentence)
+        await wait(NSEvent.doubleClickInterval + 0.1)
+        fix.open(sentence)
+        fix.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        check("a double click while the panel is already open leaves it open", fix.isOpen)
+        fix.close()
 
         // Pasted → click 改這句 → fix one word → Enter.
         History.shared.append(entry(sentence))

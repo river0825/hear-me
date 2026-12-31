@@ -46,7 +46,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private var unchecked: Set<String> = []
     private var debounce: Timer?
     private var composing = false
-    /// nil while the panel is closed or closing.
+    /// When the panel was last asked to open; nil while it is closed or closing.
     private var openedAt: TimeInterval?
     private var shows: Shown = .asPasted
     private var canSubmit: Bool { plan.canSubmit || (plan == .unchanged && shows != .asPasted) }
@@ -66,10 +66,10 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     }
 
     func open(_ sentence: String, origin: Origin = .pasted, shows: Shown = .asPasted, translated: Bool = false) {
+        openedAt = ProcessInfo.processInfo.systemUptime
         if isOpen { panel.makeKeyAndOrderFront(nil); return }
         load(sentence, origin: origin, shows: shows, translated: translated)
         place()
-        openedAt = ProcessInfo.processInfo.systemUptime
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(textView)
     }
