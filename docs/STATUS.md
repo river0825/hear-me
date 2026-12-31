@@ -2,7 +2,7 @@
 
 原名〈說寫〉（shuoxie），CEO 10-23 15:5x 指示改名 Hear Me 並放上 GitHub：https://github.com/river0825/hear-me（CEO 10-23 17:4x 指示改公開）。
 
-最後更新：2026-12-24（第十七輪：貼上之後再翻譯或換語氣）
+最後更新：2026-12-31（第十九輪：「改這句」面板開了就不見）
 
 ## 是什麼
 CEO 10-23 直接交辦：「參考 Typeless 的功能，寫一個可以語音輸入的軟體」。
@@ -166,6 +166,14 @@ CEO 看過三張候選選 B，`make-icon.sh` 預設改成 B，tag v0.1.6（Relea
 - 從 GitHub 下載最新 Release v0.2.0、加 Safari 隔離標記後驗：`spctl` → accepted、`source=Notarized Developer ID`，`stapler validate` 通過，zip sha256 與 Release 附檔一致。對照 v0.1.7：`rejected`、`origin=HearMe Dev`、沒 ticket。證據 `docs/evidence/run-gatekeeper-2026-11-03.txt`。
 - 結論：最新版沒問題，不用補公證；使用者很可能裝到 v0.1.7 以前的自簽版。README 安裝第 4 點與 KB 改成先確認版本（取得資訊／`spctl -a -vv`）、刪舊版重抓 releases/latest、最新版仍跳警告再回報。S-5 不變。
 - 回覆使用者由 PM／客服處理（建議內容見任務檔「## 結果」）。
+
+## 12-31 第十九輪：「改這句」面板開了就不見（Q1361，v0.6.2）
+
+- Lin 回報「hear me 的改這一句，壞掉了」，沒說症狀。用真滑鼠、真注音在 GitHub 的 macOS 26、27 機器上重現兩個錯，不確定 Lin 遇到的是哪一個。
+- **連點兩下「改這句」**：第一下開面板、提示消失，第二下點到後面的 App，面板失去鍵盤又沒改過字，就自己關掉。現在開啟後的系統連點時間內（`NSEvent.doubleClickInterval`）失去鍵盤會拿回來。間隔更長的第二下、平常點別處，照舊關掉沒改過的面板。
+- **注音組字中按 Esc**：注音先清掉組字才把 Esc 傳下來，`hasMarkedText()` 那時已是 false，面板關掉、改好的字不見。現在看按鍵按下時是否在組字（`ComposingTextView.wasComposing`），第一下 Esc 只取消組字。
+- 證據：`docs/evidence/Q1361/`。
+- **沒驗過**：有瀏海的 MacBook Pro、實體鍵盤、注音以外的輸入法。
 
 ## 12-24 第十八輪：只按「記住」後，還能複製整句（Q1074，v0.6.1）
 
