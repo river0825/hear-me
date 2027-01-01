@@ -18,26 +18,26 @@ enum UITest {
         }
     }
 
-    private static func check(_ what: String, _ ok: Bool) {
+    static func check(_ what: String, _ ok: Bool) {
         if !ok { failures += 1 }
         print("\(ok ? "ok  " : "FAIL") \(what)")
     }
 
-    private static func wait(_ seconds: Double) async { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)) }
+    static func wait(_ seconds: Double) async { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)) }
 
     /// Poll instead of sleeping a fixed time.
-    private static func until(_ seconds: Double = 2, _ done: () -> Bool) async -> Bool {
+    static func until(_ seconds: Double = 2, _ done: () -> Bool) async -> Bool {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end { if done() { return true }; await wait(0.02) }
         return done()
     }
 
-    private static func key(_ code: CGKeyCode, _ flags: CGEventFlags = []) async {
+    static func key(_ code: CGKeyCode, _ flags: CGEventFlags = []) async {
         TextInjector.postKey(code, flags: flags, pid: getpid())
         await wait(0.12)
     }
 
-    private static func click(_ window: NSWindow, _ p: NSPoint) async {
+    static func click(_ window: NSWindow, _ p: NSPoint) async {
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             if let e = NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                           windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
@@ -48,12 +48,12 @@ enum UITest {
     }
 
     /// A button of the HUD, found where it was really drawn. `name`: "action" or "close".
-    private static func press(_ hud: HUDPanel, _ name: String) async {
+    static func press(_ hud: HUDPanel, _ name: String) async {
         guard let f = hud.frames[name] else { return check("HUD has a button: \(name)", false) }
         await click(hud.panel, NSPoint(x: f.midX, y: hud.panel.frame.height - f.midY))
     }
 
-    private static func shot(_ window: NSWindow, _ name: String) {
+    static func shot(_ window: NSWindow, _ name: String) {
         guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
         v.cacheDisplay(in: v.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("\(name).png"))
@@ -65,7 +65,7 @@ enum UITest {
         return fix.panel.contentView.map(labels)?.joined(separator: "\n") ?? ""
     }
 
-    private static func entry(_ output: String, mode: DictationMode = .dictate) -> HistoryEntry {
+    static func entry(_ output: String, mode: DictationMode = .dictate) -> HistoryEntry {
         HistoryEntry(date: Date(), app: "test", mode: mode.rawValue, tone: "general", raw: output, output: output,
                      audioSeconds: 1, transcribeSeconds: 0, polishSeconds: 0)
     }
@@ -89,7 +89,11 @@ enum UITest {
             // On a locked screen no window can be key, and AppKit then drops ⌘ keys before the window sees them.
             NSEvent.addLocalMonitorForEvents(matching: .keyDown) { ev in
                 guard NSApp.keyWindow == nil, ev.modifierFlags.contains(.command) else { return ev }
-                return ev.window?.performKeyEquivalent(with: ev) == true ? nil : ev
+                if ev.window?.performKeyEquivalent(with: ev) == true { return nil }
+                // The menu sends its actions to the key window, and there is none.
+                let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.keyEquivalent == ev.charactersIgnoringModifiers && $0.keyEquivalentModifierMask == .command }
+                guard let w = ev.window, let action = item?.action else { return ev }
+                return (w.firstResponder ?? w).tryToPerform(action, with: item) ? nil : ev
             }
         }
         let locked = (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
@@ -101,6 +105,7 @@ enum UITest {
 
         // While working on it: one part takes seconds, all of them a minute.
         if ProcessInfo.processInfo.environment["UI_TEST_ONLY"] == "redo" { return await redoScenario(app) }
+        if ProcessInfo.processInfo.environment["UI_TEST_ONLY"] == "words" { return await wordsScenario(app) }
 
         // No history yet.
         app.fixHotkey.onPress?()
@@ -434,6 +439,7 @@ enum UITest {
 
         await hudScenario(app)
         await redoScenario(app)
+        await wordsScenario(app)
         await promptScenario(app)
         await answerScenario(app, locked: locked)
 

@@ -270,7 +270,8 @@ struct MyWordsView: View {
     }
 
     private func act(_ body: (MyWords.Row) -> Void) -> KeyPress.Result {
-        guard focus == .list, model.editing == nil, let r = model.rows.first(where: { $0.id == model.selected }) else { return .ignored }
+        // Not `focus == .list`: that stays nil when the keyboard comes back from a row that was open.
+        guard model.editing == nil, let r = model.rows.first(where: { $0.id == model.selected }) else { return .ignored }
         body(r)
         return .handled
     }

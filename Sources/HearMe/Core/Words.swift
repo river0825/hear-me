@@ -120,16 +120,26 @@ enum Words {
     private static func joined(_ pieces: [Edit], old: String, new: String) -> [Edit] {
         var out: [Edit] = [], unclear = Set<Int>()
         for p in pieces {
-            guard let last = out.last, (last.word + p.word).allSatisfy(Sound.isHan), new.contains(last.word + p.word), old.contains(last.heard + p.heard),
+            guard let last = out.last, (last.word + p.word).allSatisfy(Sound.isHan), let gap = between(last, p, old: old, new: new),
                   !(last.word.count > 1 && isOrdinary(last.word)), !(p.word.count > 1 && isOrdinary(p.word)) else { out.append(p); continue }
-            if last.word.count + p.word.count <= 4, last.word.count == 1 || p.word.count == 1 {
-                out[out.count - 1] = Edit(word: last.word + p.word, heard: last.heard + p.heard)
+            if last.word.count + gap.count + p.word.count <= 4, last.word.count == 1 || p.word.count == 1 {
+                out[out.count - 1] = Edit(word: last.word + gap + p.word, heard: last.heard + gap + p.heard)
+            } else if !gap.isEmpty {
+                out.append(p)
             } else {
                 unclear.formUnion([out.count - 1, out.count])
                 out.append(p)
             }
         }
         return out.enumerated().filter { !unclear.contains($0.offset) }.map(\.element)
+    }
+
+    /// What stands between two pieces when it is nothing, or one character that may belong to a name. nil: they are apart.
+    private static func between(_ a: Edit, _ b: Edit, old: String, new: String) -> String? {
+        if new.contains(a.word + b.word), old.contains(a.heard + b.heard) { return "" }
+        guard let r = new.range(of: a.word), let c = new[r.upperBound...].first, Sound.isHan(c), !glue.contains(c),
+              new[r.upperBound...].dropFirst().hasPrefix(b.word), old.contains(a.heard + String(c) + b.heard) else { return nil }
+        return String(c)
     }
 
     /// What the user's change says about a word that was misheard. Another meaning (星期四 → 星期五) says nothing.
