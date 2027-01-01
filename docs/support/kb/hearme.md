@@ -1,6 +1,6 @@
 # Hear Me（hearme；原名〈說寫〉）
 - 一句話：macOS 選單列語音輸入工具：按住 fn（或右 ⌥、右 ⌘）說話、放開，整理好的文字就貼進你正在用的 app；辨識與整理全在這台電腦上完成。（來源：hearme/README.md 這是什麼）
-- 平台與網址：macOS 26 以上、Apple Silicon；下載 https://github.com/river0825/hear-me/releases （`HearMe.zip`）。只有 macOS；Windows、iOS 沒有計畫。（來源：hearme/README.md 需求、安裝、已知限制）
+- 平台與網址：macOS 26 以上、Apple Silicon；下載 https://github.com/river0825/hear-me/releases/latest （`HearMe.zip`）。只有 macOS；Windows、iOS 沒有計畫。（來源：hearme/README.md 需求、安裝、已知限制）
 - 狀態：公開（GitHub 公開 repo，MIT 授權）；v0.2.0 起為 Apple Developer ID 簽章並公證的版本。（來源：README.md 授權、docs/STATUS.md 發版）
 - 價格：文件寫「沒有帳號、沒有訂閱」、開源 MIT；未寫售價。（來源：README.md 這是什麼、授權）
 - 聯絡方式：**文件未寫**（README 沒有列 GitHub Issues、信箱或任何回報管道；只有 Releases 下載頁）。（來源：hearme/README.md 全文查無）
