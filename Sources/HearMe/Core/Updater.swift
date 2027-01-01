@@ -9,10 +9,15 @@ import Security
 /// The only network traffic is to GitHub; no user data is sent.
 struct AppVersion: Comparable, CustomStringConvertible {
     let parts: [Int]
+    /// "beta.1" in 0.7.0-beta.1, a version that comes before 0.7.0.
+    let test: String?
 
     init?(_ s: String) {
         var t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.hasPrefix("v") || t.hasPrefix("V") { t.removeFirst() }
+        let dash = t.firstIndex(of: "-")
+        test = dash.map { String(t[t.index(after: $0)...]) }
+        if let dash { t = String(t[..<dash]) }
         let nums = t.split(separator: ".").map { Int($0.prefix { $0.isNumber }) }
         guard !nums.isEmpty, nums.allSatisfy({ $0 != nil }) else { return nil }
         parts = nums.map { $0! }
@@ -25,11 +30,13 @@ struct AppVersion: Comparable, CustomStringConvertible {
             let y = i < b.parts.count ? b.parts[i] : 0
             if x != y { return x < y }
         }
-        return false
+        guard let s = a.test else { return false }
+        guard let t = b.test else { return true }
+        return s.compare(t, options: .numeric) == .orderedAscending     // beta.10 after beta.2
     }
 
     static func == (a: AppVersion, b: AppVersion) -> Bool { !(a < b) && !(b < a) }
-    var description: String { parts.map(String.init).joined(separator: ".") }
+    var description: String { parts.map(String.init).joined(separator: ".") + (test.map { "-" + $0 } ?? "") }
 }
 
 struct ReleaseInfo: Equatable {

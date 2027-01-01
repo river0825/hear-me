@@ -260,6 +260,11 @@ final class UpdaterTests: XCTestCase {
         XCTAssertFalse(AppVersion("0.2.0")! < AppVersion("0.2")!)
         XCTAssertTrue(AppVersion("0.2.0")! == AppVersion("0.2")!)
         XCTAssertTrue(AppVersion("0.1.10")! > AppVersion("0.1.9")!)
+        // Whoever tried a test version has to be offered the real one, and never the version before it.
+        let inOrder = ["0.6.2", "0.7.0-beta.1", "0.7.0-beta.2", "0.7.0-beta.10", "0.7.0-rc.1", "0.7.0", "0.7.1-beta.1"].map { AppVersion($0)! }
+        XCTAssertEqual(inOrder.shuffled().sorted().map(\.description), inOrder.map(\.description))
+        XCTAssertEqual(AppVersion("v0.7.0-beta.1")!.description, "0.7.0-beta.1")
+        XCTAssertFalse(AppVersion("0.7.0")! == AppVersion("0.7.0-beta.1")!)
     }
 
     func testParseLatestRelease() throws {

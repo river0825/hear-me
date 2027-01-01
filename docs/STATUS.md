@@ -28,6 +28,8 @@ macOS 選單列語音輸入：按住快捷鍵說話，放開就把整理好的�
 | `.github/workflows/release.yml` | push `v*` tag；手動執行只出 workflow 附件、不建 release | 打包、簽章、壓成 `HearMe.zip` 與 sha256、建 GitHub Release；release 已存在時不動它的檔案 |
 
 - 正式版用 `scripts/release-local.sh <版本>` 在開發機出（Developer ID 簽章＋公證）。不要只推 tag，那會變成自簽版。
+- 測試版用帶 `-` 的版本號（例 `0.7.0-beta.1`），同一支腳本，可以從已推上的分支出。它是 prerelease：App 的更新與「最新版」連結都不會給它，腳本發完會再查一次，不對就收回成草稿。裝了測試版的人會收到之後的正式版。
+- 每個版本第一次啟動時，會先把字典與更正備份到 `~/Library/Application Support/HearMe/backups/before-<版本>/`。
 - 發版前先寫 `docs/releases/v<版本>.md`：只寫使用者會看到什麼改變。沒寫、或帶了工作編號與內部字眼，`scripts/release-notes.sh` 會擋下發版（測試：`scripts/test-release-notes.sh`）。
 - CI 的簽章身分來自 repo secret `HEARME_SIGN_P12_BASE64` 與 `HEARME_SIGN_P12_PASSWORD`；沒有時退回 ad-hoc 並印警告。
 - 版本號由 `HEARME_VERSION` 與 `HEARME_BUILD` 寫進 Info.plist；沒帶就用 `Resources/Info.plist` 的值。

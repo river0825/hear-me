@@ -155,7 +155,9 @@ jobs:
             # No --generate-notes: it would list commit and pull request titles.
             NOTES="$RUNNER_TEMP/notes.md"
             scripts/release-notes.sh "$TAG" > "$NOTES"
+            # A tag with a dash is a test version, which must never become the latest release.
+            PRE=false; [[ "$TAG" == *-* ]] && PRE=true
             gh release create "$TAG" build/HearMe.zip build/HearMe.zip.sha256 \
-              --title "Hear Me $TAG" --notes-file "$NOTES" --verify-tag
+              --title "Hear Me $TAG" --notes-file "$NOTES" --verify-tag --prerelease="$PRE"
           fi
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name) \(.size) bytes")'

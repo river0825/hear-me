@@ -90,7 +90,7 @@ CI 在 GitHub Actions（`macos-26`）跑 build 與測試；打 `v*` tag 會自�
 
 ## 隱私
 
-語音在本機辨識、本機整理，不上傳。唯一的對外連線是向 github.com 查最新版本號與下載更新檔，不帶任何使用者資料，可在設定關掉。記錄檔 `~/Library/Application Support/HearMe/history.jsonl`、「改這句」記住的 `corrections.json`、自動記住的 `learned.json` 都只在你的電腦上，隨時可以刪。
+語音在本機辨識、本機整理，不上傳。唯一的對外連線是向 github.com 查最新版本號與下載更新檔，不帶任何使用者資料，可在設定關掉。記錄檔 `~/Library/Application Support/HearMe/history.jsonl`、「改這句」記住的 `corrections.json`、自動記住的 `learned.json`，和更新前自動備份的字典與更正（`backups` 資料夾），都只在你的電腦上，隨時可以刪。
 
 「自動記住我的詞」會先告訴你才開始。它只存詞、你改掉的錯字、次數、日期、用在哪些 App，和常一起出現的詞，不存句子和錄音。為了知道你改了哪些字，貼上後 1 分鐘內會回頭讀 Hear Me 剛貼上的那一段，不讀其他文字；密碼欄位和終端機一律不讀。
 

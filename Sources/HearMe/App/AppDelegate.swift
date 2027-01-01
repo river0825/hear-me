@@ -42,6 +42,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             default: EventLog.record("previous-run-died", detail: "idle")
             }
         }
+        // Before anything can change a word. Not for a build that is no app.
+        if Updater.installedAppURL != nil, let v = Updater.currentVersion, !WordsBackup.make(before: v.description, dictionary: settings.dictionary) {
+            Log.warn("the words could not be backed up")
+        }
         pipeline = Pipeline(settings: settings)
         pipeline.words.start()
         hud = HUDPanel(pipeline: pipeline, settings: settings,
