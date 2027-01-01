@@ -19,6 +19,20 @@ struct LearnedWord: Codable, Identifiable, Equatable {
     var near: [String: Int] = [:]
     /// What was heard when the user took this word back: never replaced again.
     var keep: [String] = []
+    /// What the user changed into this word → times. The same change twice is the user's own rule, so it needs no more.
+    /// nil in files from before.
+    var corrected: [String: Int]?
+    static let mostCorrected = 5, usual = 2
+    func isUsual(_ heard: String) -> Bool { corrected?[heard, default: 0] ?? 0 >= Self.usual }
+
+    mutating func wasCorrected(from heard: String) {
+        var c = corrected ?? [:]
+        c[heard, default: 0] += 1
+        // The newest stays, or a full list would never take another one.
+        if c.count > Self.mostCorrected, let least = c.filter({ $0.key != heard }).min(by: { ($0.value, $0.key) < ($1.value, $1.key) }) { c[least.key] = nil }
+        corrected = c
+    }
+
     /// What the first edit in an app replaced, until the second one.
     var heard: String?
     /// Taken back twice: not used until the user says so.
@@ -85,7 +99,7 @@ enum LearnedRules {
                 let cuts = inside.contains(h.range.lowerBound) || inside.contains(h.range.upperBound)
                 let isWords = pieces.contains { $0.count > 1 && $0.overlaps(h.range) }
                 // 執行|預先 is not 星域, whatever else is in the sentence.
-                guard !cuts, let need = need(w.text, h.differences, isWords: isWords), evidence >= need else { continue }
+                guard !cuts, let need = w.isUsual(h.heard) ? usualNeed(w.text, isWords: isWords) : need(w.text, h.differences, isWords: isWords), evidence >= need else { continue }
                 candidates.append(Candidate(range: h.range, heard: h.heard, word: w, differences: h.differences, evidence: evidence))
             }
         }
@@ -107,6 +121,12 @@ enum LearnedRules {
             swaps.insert(Swap(heard: c.heard, written: c.word.text), at: 0)
         }
         return (String(out), swaps)
+    }
+
+    /// For what the user changed the same way twice. Words of their own are still said for themselves at times.
+    private static func usualNeed(_ word: String, isWords: Bool) -> Evidence {
+        if isWords { return word.count == 2 ? .topic : .app }
+        return word.count == 2 ? .app : .none
     }
 
     /// nil: never.
@@ -206,6 +226,7 @@ final class LearnedStore: ObservableObject {
                     c.known[i].seen(app: app, near: topics, now: now)
                     // Heard that way again, and it was this word after all.
                     c.known[i].keep.removeAll { $0 == e.heard }
+                    c.known[i].wasCorrected(from: e.heard)
                     if source == .fixed, c.known[i].source == .edited { c.known[i].source = .fixed }
                     continue
                 }
@@ -214,6 +235,7 @@ final class LearnedStore: ObservableObject {
                 var w = before ?? LearnedWord(text: e.word, source: source, date: now)
                 if before != nil { w.seen(app: app, near: topics, now: now) } else { w.remember(app: app, near: topics) }
                 w.keep.removeAll { $0 == e.heard }
+                w.wasCorrected(from: e.heard)
                 // The second edit, or one to a word that had been stopped: the user wrote it that way again.
                 let sure = source == .fixed || before?.source == .edited || before?.isStopped == true
                 if before?.isStopped != true { w.source = source }
@@ -321,6 +343,7 @@ final class LearnedStore: ObservableObject {
         change { c in
             guard let i = c.known.firstIndex(where: { $0.text == written }) else { return }
             if !c.known[i].keep.contains(heard) { c.known[i].keep.append(heard) }
+            c.known[i].corrected?[heard] = nil
             guard c.known[i].keep.count >= 2 else { return }
             var w = c.known.remove(at: i)
             w.isStopped = true
@@ -400,6 +423,7 @@ private extension LearnedStore.Content {
             w.days = max(w.days, g.days)
             for (app, n) in g.apps { w.apps[app, default: 0] += n }
             w.remember(app: nil, near: Array(g.near.keys))
+            if let c = g.corrected { w.corrected = (w.corrected ?? [:]).merging(c, uniquingKeysWith: +) }
         }
         // The dictionary goes by `.added`, so a word in it stays that.
         if same?.source != .added { w.source = source }

@@ -52,7 +52,8 @@ enum MyWordsText {
 
     /// Everything that is kept about a word and not on the other lines.
     static func context(_ w: LearnedWord) -> String? {
-        let parts = [apps([w]).map { $0 + "用過" }, near([w], LearnedWord.mostNear)].compactMap { $0 }
+        let wrong = (w.corrected ?? [:]).sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
+        let parts = [wrong.isEmpty ? nil : "你把\(quoted(wrong))改成它過", apps([w]).map { $0 + "用過" }, near([w], LearnedWord.mostNear)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "；") + "。"
     }
 

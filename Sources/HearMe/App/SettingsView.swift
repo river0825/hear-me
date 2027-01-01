@@ -20,7 +20,7 @@ struct SettingsView: View {
         Section("我的詞") {
             Toggle("自動記住我的詞", isOn: $settings.learnsWords)
             Text(settings.learnsWords
-                 ? "常說、但不確定怎麼寫的詞會先問你，你選了才會用。只存詞、次數、日期、用在哪些 App，和常一起出現的詞；不存句子和錄音，都留在這台 Mac。"
+                 ? "常說、但不確定怎麼寫的詞會先問你，你選了才會用。只存詞、你改掉的錯字、次數、日期、用在哪些 App，和常一起出現的詞；不存句子和錄音，都留在這台 Mac。"
                  : "關著：不會自動記新的，自動記住的也先不用，但還留著，再打開就接著用。你自己加的、在「改這句」按「記住」的，照常會換。\n要刪掉，打開「我的詞」，按「清除」。")
                 .font(.system(size: 12))
             Toggle("貼上後回頭讀，看我改了哪些字", isOn: $settings.readsBack).disabled(!settings.learnsWords).padding(.leading, 20)

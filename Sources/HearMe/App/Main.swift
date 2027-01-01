@@ -122,6 +122,14 @@ enum CLI {
                 } else if args.contains("--corrections") {
                     for c in store.items { print("\(c.wrong) → \(c.right)  ×\(c.count)") }
                     print("(\(store.items.count) corrections in \(store.url.path))")
+                } else if let path = value("--learn-edits", in: args) {
+                    // Every line of the input is a pasted text, tab, what the user made of it. Learned into this file.
+                    let store = LearnedStore(url: URL(fileURLWithPath: path))
+                    while let line = readLine() {
+                        let p = line.components(separatedBy: "\t")
+                        if p.count == 2 { _ = store.edited(old: p[0], new: p[1], app: value("--bundle", in: args)) }
+                    }
+                    print("known", store.known.map(\.text).joined(separator: "、"), "asked", store.pending.map(\.text).joined(separator: "、"), separator: "\t")
                 } else if let path = value("--learned", in: args) {
                     // Every line of the input with the learned words of this file in it: changed or not, tab, the text.
                     let words = LearnedStore(url: URL(fileURLWithPath: path)).known
