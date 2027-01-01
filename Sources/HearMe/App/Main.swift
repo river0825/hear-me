@@ -49,7 +49,8 @@ enum CLI {
         HearMe --learn "辨識錯的=正確的"                     記住一個更正（之後逐字稿先替換，也告訴整理模型）
         HearMe --learn-diff "<上次貼上的>" "<改對的>"          從兩段文字的差異學更正
         HearMe --corrections                               列出記住的更正
-        HearMe --doctor                                   列出權限與模型狀態
+        HearMe --learned <learned.json> [--bundle com.example.app]   標準輸入每行套用這個檔裡學到的詞
+        HearMe --doctor                                 列出權限與模型狀態
         HearMe --check-update                             問 GitHub 最新 Release，跟目前版本比
         HearMe --update --target <HearMe.app>             下載最新 Release、核對 sha256 與簽章後換掉 <HearMe.app>
         HearMe --stress-live <audio> [--rounds 10]        反覆即時辨識並中途取消，找當機
@@ -121,6 +122,13 @@ enum CLI {
                 } else if args.contains("--corrections") {
                     for c in store.items { print("\(c.wrong) → \(c.right)  ×\(c.count)") }
                     print("(\(store.items.count) corrections in \(store.url.path))")
+                } else if let path = value("--learned", in: args) {
+                    // Every line of the input with the learned words of this file in it: changed or not, tab, the text.
+                    let words = LearnedStore(url: URL(fileURLWithPath: path)).known
+                    while let line = readLine() {
+                        let r = LearnedRules.apply(line, words: words, app: value("--bundle", in: args))
+                        print(r.swaps.isEmpty ? "-" : r.swaps.map { "\($0.heard)→\($0.written)" }.joined(separator: "、"), r.text, separator: "\t")
+                    }
                 } else if args.contains("--check-update") {
                     let latest = try await Updater.fetchLatest()
                     let current = Updater.currentVersion
