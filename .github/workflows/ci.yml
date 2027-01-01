@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: bash scripts/check-public.sh
+      - run: bash scripts/test-release-notes.sh
 
   build-test:
     name: swift build + swift test (macos-26, Xcode 26.6)

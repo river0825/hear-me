@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0   # full history + tags: release notes are built from commits since the previous tag
+          fetch-depth: 0   # full history + tags
 
       - name: Select Xcode
         run: |
@@ -143,17 +143,6 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          PREV="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
-          NOTES="$RUNNER_TEMP/notes.md"
-          {
-            echo "## 變更（${PREV:-起點} → ${TAG}）"
-            echo
-            git log --no-merges --format='- %s (%h)' ${PREV:+$PREV..}"$TAG"
-            echo
-            echo "macOS 26+、Apple Silicon。解開 HearMe.zip 後把 HearMe.app 放到「應用程式」再開啟；第一次會要「輔助使用」與「麥克風」權限。之後的版本從選單「有新版本…下載並安裝」更新。"
-            echo
-          } > "$NOTES"
-          cat "$NOTES"
           if gh release view "$TAG" >/dev/null 2>&1; then
             # scripts/release-local.sh publishes notarized Developer ID builds from the dev Mac before the tag
             # reaches CI. Never overwrite a Developer ID asset with this runner's (possibly self-signed) build.
@@ -163,7 +152,10 @@ jobs:
               gh release upload "$TAG" build/HearMe.zip build/HearMe.zip.sha256 --clobber
             fi
           else
+            # No --generate-notes: it would list commit and pull request titles.
+            NOTES="$RUNNER_TEMP/notes.md"
+            scripts/release-notes.sh "$TAG" > "$NOTES"
             gh release create "$TAG" build/HearMe.zip build/HearMe.zip.sha256 \
-              --title "Hear Me $TAG" --notes-file "$NOTES" --generate-notes --verify-tag
+              --title "Hear Me $TAG" --notes-file "$NOTES" --verify-tag
           fi
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name) \(.size) bytes")'

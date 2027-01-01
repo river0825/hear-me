@@ -24,6 +24,7 @@ macOS 選單列語音輸入：按住快捷鍵說話，放開就把整理好的�
 | `.github/workflows/release.yml` | push `v*` tag；手動執行只出 workflow 附件、不建 release | 打包、簽章、壓成 `HearMe.zip` 與 sha256、建 GitHub Release；release 已存在時不動它的檔案 |
 
 - 正式版用 `scripts/release-local.sh <版本>` 在開發機出（Developer ID 簽章＋公證）。不要只推 tag，那會變成自簽版。
+- 發版前先寫 `docs/releases/v<版本>.md`：只寫使用者會看到什麼改變。沒寫、或帶了工作編號與內部字眼，`scripts/release-notes.sh` 會擋下發版（測試：`scripts/test-release-notes.sh`）。
 - CI 的簽章身分來自 repo secret `HEARME_SIGN_P12_BASE64` 與 `HEARME_SIGN_P12_PASSWORD`；沒有時退回 ad-hoc 並印警告。
 - 版本號由 `HEARME_VERSION` 與 `HEARME_BUILD` 寫進 Info.plist；沒帶就用 `Resources/Info.plist` 的值。
 - runner 的 bash 是 3.2：變數後面接中文或全形標點時一律用 `${VAR}`。

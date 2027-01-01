@@ -6,9 +6,9 @@ POC：macOS 選單列語音輸入，對標 Typeless（按住快捷鍵說話、�
 ## 規則
 - **這是公開 repo，內部資料一律不進來**：
   - 證據（報告、設計審查、測試輸出、截圖、錄音、評測案例）只放本機 `~/.local/state/hearme-evidence/`，不放 `docs/evidence/`。
-  - repo 裡的檔案與 commit 訊息都不寫：內部報告、本機使用者路徑、Discord 或 artifact 的連結與編號、內部人名與工作編號。發版說明會列出 commit 標題，所以標題也是公開內容。
+  - repo 裡的檔案與 commit 訊息都不寫：內部報告、本機使用者路徑、Discord 或 artifact 的連結與編號、內部人名與工作編號。commit 標題在 GitHub 上看得到，也是公開內容。發版說明不用 commit 標題，另寫 `docs/releases/v<版本>.md`，只寫使用者會看到的改變。
   - 測試、註解與提示詞的例句一律自己編，不用真人說過的話。
-  - `scripts/check-public.sh` 會擋 `docs/evidence/`、本機使用者路徑與這類連結，CI 每次都跑；push 前先在本機跑一次。它看不懂內容，人名、口述句子與截圖要自己看。
+  - `scripts/check-public.sh` 會擋 `docs/evidence/`、本機使用者路徑、這類連結與工作編號，CI 每次都跑；push 前先在本機跑一次。它看不懂內容，人名、口述句子與截圖要自己看。
 - **全程裝置端，不連外**：辨識用 Apple `SpeechAnalyzer`／`SpeechTranscriber`（macOS 26+），整理用 Apple `FoundationModels` 裝置端模型。不要加任何雲端 API、不要加 runtime 依賴；需要時先問維護者。唯一例外：`Core/Updater.swift` 向 GitHub Releases API 查最新版、下載 `HearMe.zip`，不帶任何使用者資料，設定可關。
 - 自動更新的安全線不能放寬：下載檔要過 Release 附的 sha256，且新 bundle 必須滿足**正在跑的 app 的指定需求**（同 identifier＋同憑證）**或** `Updater.developerIdRequirement`（identifier＋Apple 錨點＋team OU 437258HXBJ）。ad-hoc 簽的 build 只能更新到 Developer ID build。v0.1.7 以前的 app 只認「HearMe Dev」，換成 Developer ID 後那些版本要手動裝一次。
 - 授權 MIT（`LICENSE`）。

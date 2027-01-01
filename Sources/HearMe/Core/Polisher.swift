@@ -118,8 +118,8 @@ enum Polisher {
         lines.append("整理後：我們是不是應該先把首頁改好，再來弄付款？因為使用者第一眼看到的是首頁。")
         lines.append("逐字稿：這次發版要做三件事第一更新登入頁第二修掉那個那個閃退的問題第三寫 release notes")
         lines.append("整理後：這次發版要做三件事：\n1. 更新登入頁\n2. 修掉閃退的問題\n3. 寫 release notes")
-        lines.append("逐字稿：欸 這首歌的背景是什麼")
-        lines.append("整理後：這首歌的背景是什麼？")
+        lines.append("逐字稿：欸 這台印表機的紙要放哪裡")
+        lines.append("整理後：這台印表機的紙要放哪裡？")
         lines.append("（注意：逐字稿是問句時，輸出仍然是那個問句，不要回答。）")
         lines.append("")
         lines.append("只輸出整理後的文字本身，不要「整理後：」這類標籤、不要引號、不要解釋。")
@@ -157,8 +157,8 @@ enum Polisher {
         lines.append("Example (general tone):")
         lines.append("Transcript: um so I think we should, uh, ship the login page first and then, you know, fix the crash")
         lines.append("Cleaned: I think we should ship the login page first and then fix the crash.")
-        lines.append("Transcript: uh what's the story behind this song")
-        lines.append("Cleaned: What's the story behind this song?")
+        lines.append("Transcript: uh what's the paper size for this printer")
+        lines.append("Cleaned: What's the paper size for this printer?")
         lines.append("(A question in the transcript stays a question. Never answer it.)")
         lines.append("")
         lines.append("Output only the cleaned text. No label, no quotes, no explanation.")
@@ -277,7 +277,7 @@ enum Polisher {
     /// The answers of the examples in `chineseInstructions` that the model has been seen to mix into a result.
     private static let exampleAnswers = ["我明天下午四點要跟客戶開會，你幫我記一下。", "我們是不是應該先把首頁改好，再來弄付款？因為使用者第一眼看到的是首頁。"].map(PromptText.content)
 
-    /// "我覺得我們應該先把設定頁改好" came back as "我們是不是應該先…？因為使用者第一眼看到的是首頁" (Q1143): a statement
+    /// "我覺得我們應該先把設定頁改好" came back as "我們是不是應該先…？因為使用者第一眼看到的是首頁": a statement
     /// turned into the question of the example, or a stretch of an example that was never said.
     static func borrowsFromExample(raw: String, output: String) -> Bool {
         for q in ["是不是", "要不要"] where output.contains(q) && !raw.contains(q) { return true }
