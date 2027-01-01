@@ -254,6 +254,7 @@ enum Polisher {
         guard isAvailable else { return (TextRules.basicCleanup(raw), false) }
         // Very short utterances: the model tends to over-rewrite them, rules do fine.
         if raw.count < 4 { return (TextRules.basicCleanup(raw), false) }
+        let r = r.onlyHeard
         let instructions = instructions(for: r)
         let prompt = userPrompt(raw: raw, speechLocale: r.speechLocale, dictionary: r.dictionary, corrections: r.corrections)
         do {
