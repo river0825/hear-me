@@ -164,9 +164,13 @@ enum UIRender {
     static func hud(_ pipeline: Pipeline, _ settings: Settings, _ notch: Bool, to url: URL) throws -> URL {
         let screen = notch ? notchScreen : flatScreen, content = HUDContent(pipeline, settings: settings)
         var form = content.form
-        if case .card = form {
-            let v = NSHostingView(rootView: HUDView(content: content, place: HUDPlacement.make(form, on: screen)))
-            form = .card(height: ceil(v.fittingSize.height))
+        func fittingHeight() -> CGFloat {
+            ceil(NSHostingView(rootView: HUDView(content: content, place: HUDPlacement.make(form, on: screen))).fittingSize.height)
+        }
+        switch form {
+        case .card: form = .card(height: fittingHeight())
+        case .list: form = .list(height: fittingHeight())
+        default: break
         }
         let place = HUDPlacement.make(form, on: screen), top = screen.frame.maxY, left = screen.frame.midX - 260
         func at(_ r: NSRect) -> CGSize { CGSize(width: r.minX - left, height: top - r.maxY) }

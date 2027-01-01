@@ -111,14 +111,41 @@ enum Words {
 
     struct Edit: Equatable { var word: String, heard: String }
 
+    /// They come before a name and are never its first character.
+    private static let particles = Set("給在的了是和跟與把被讓叫請對從到向往於為找")
+
+    /// 晴川社 → 青川舍 comes as two pieces, and neither is the name. Where one of them is a single character they are one
+    /// word. Two longer ones side by side could be cut anywhere, so nothing is learned from them, unless one is a word
+    /// of its own.
+    private static func joined(_ pieces: [Edit], old: String, new: String) -> [Edit] {
+        var out: [Edit] = [], unclear = Set<Int>()
+        for p in pieces {
+            guard let last = out.last, (last.word + p.word).allSatisfy(Sound.isHan), new.contains(last.word + p.word), old.contains(last.heard + p.heard),
+                  !(last.word.count > 1 && isOrdinary(last.word)), !(p.word.count > 1 && isOrdinary(p.word)) else { out.append(p); continue }
+            if last.word.count + p.word.count <= 4, last.word.count == 1 || p.word.count == 1 {
+                out[out.count - 1] = Edit(word: last.word + p.word, heard: last.heard + p.heard)
+            } else {
+                unclear.formUnion([out.count - 1, out.count])
+                out.append(p)
+            }
+        }
+        return out.enumerated().filter { !unclear.contains($0.offset) }.map(\.element)
+    }
+
     /// What the user's change says about a word that was misheard. Another meaning (星期四 → 星期五) says nothing.
     static func learnable(old: String, new: String) -> [Edit] {
         guard !isPrivate(old), !isPrivate(new) else { return [] }
-        return TextDiff.replacements(old: old, new: new).compactMap { r in
+        let pieces = TextDiff.replacements(old: old, new: new).map { r -> Edit in
             var wrong = r.wrong, right = r.right
+            for w in everyday where right.count > w.count && right.hasSuffix(w) && wrong.count > w.count && wrong.hasSuffix(w) { right.removeLast(w.count); wrong.removeLast(w.count) }
             // The word breaker joins 的 to a name it does not know.
             while right.count > 2, wrong.count > 2, let c = right.last, c == wrong.last, glue.contains(c) { right.removeLast(); wrong.removeLast() }
             while right.count > 2, wrong.count > 2, let c = right.first, c == wrong.first, glue.contains(c) { right.removeFirst(); wrong.removeFirst() }
+            if right.count == 2, wrong.count == 2, let c = right.first, c == wrong.first, particles.contains(c) { right.removeFirst(); wrong.removeFirst() }
+            return Edit(word: right, heard: wrong)
+        }
+        return joined(pieces, old: old, new: new).compactMap { r in
+            let wrong = r.heard, right = r.word
             guard let d = Sound.differences(wrong, right), d <= 2 else { return nil }
             var edit = Edit(word: right, heard: wrong)
             // One character was changed (時光簿 → 拾光簿): the word is all of the run nobody knows, not 拾光.

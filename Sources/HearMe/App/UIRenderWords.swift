@@ -50,9 +50,13 @@ extension UIRender {
     /// The window and the part of the settings, each with its own files in `dir`.
     static func wordsWindow(to dir: URL) throws -> [URL] {
         let now = Date(), day: TimeInterval = 86_400, notes = "com.apple.Notes", mail = "com.apple.mail"
+        // A new folder each time: what the last run learned must not be counted again.
+        let files = FileManager.default.temporaryDirectory.appendingPathComponent("hearme-render-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: files) }
         func store(_ name: String, _ full: Bool, broken: Bool = false) throws -> MyWords {
             let s = Settings(defaults: UserDefaults(suiteName: "hearme-render-\(UUID().uuidString)")!)
-            let c = CorrectionStore(url: dir.appendingPathComponent("demo-\(name)-corrections.json")), l = dir.appendingPathComponent("demo-\(name)-learned.json")
+            let c = CorrectionStore(url: files.appendingPathComponent("demo-\(name)-corrections.json")), l = files.appendingPathComponent("demo-\(name)-learned.json")
             if broken { try Data("?".utf8).write(to: l) }
             let w = MyWords(settings: s, corrections: c, learned: LearnedStore(url: l))
             guard full else { return w }

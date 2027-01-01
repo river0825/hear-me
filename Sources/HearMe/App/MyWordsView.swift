@@ -332,7 +332,17 @@ struct MyWordsView: View {
             List {
                 ForEach(groups, id: \.[0].id) { question($0) }
                 if !counting.isEmpty {
-                    DisclosureGroup("還在計次的 \(counting.count) 個詞", isExpanded: $model.showsCounting) {
+                    // Not a DisclosureGroup: in a list with a border its arrow lies on the words.
+                    Button { model.showsCounting.toggle() } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: model.showsCounting ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .semibold)).frame(width: 12)
+                            Text("還在計次的 \(counting.count) 個詞").font(.system(size: 13))
+                            Spacer()
+                        }
+                        .frame(minHeight: 28).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityValue(model.showsCounting ? "已展開" : "已收合")
+                    if model.showsCounting {
                         small("說得夠多次才會問你。現在不會用到。")
                         ForEach(counting) { w in
                             HStack {

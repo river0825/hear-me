@@ -107,6 +107,10 @@ final class LearnedTests: XCTestCase {
         XCTAssertEqual(Words.learnable(old: "會議改到星期四", new: "會議改到星期五").map(\.word), [])
         XCTAssertEqual(Words.learnable(old: "寄給霍宇真看", new: "寄給霍雨蓁看").map(\.word), ["霍雨蓁"], "with the family name")
         XCTAssertEqual(Words.learnable(old: "時光簿在樓上", new: "拾光簿在樓上").map(\.word), ["拾光簿"], "all of it, not 拾光")
+        XCTAssertEqual(Words.learnable(old: "晴川社那邊", new: "青川舍那邊").map(\.word), ["青川舍"], "one name, changed in two places")
+        XCTAssertEqual(Words.learnable(old: "寄給晴川社的報價", new: "寄給青川舍的報價").map(\.word), ["青川舍"])
+        XCTAssertEqual(Words.learnable(old: "物領密等件要改", new: "霧嶺冪等鍵要改").map(\.word), [], "where one ends cannot be told")
+        XCTAssertEqual(Words.learnable(old: "寄給晴川", new: "寄給青川").map(\.word), ["青川"], "not 給青")
         XCTAssertEqual(Words.learnable(old: "我們在開會", new: "我們再開會").map(\.word), [], "an everyday word")
     }
 
