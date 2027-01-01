@@ -10,6 +10,11 @@ struct PasteField: @unchecked Sendable {
     var selection: () -> CFRange?
     var text: (CFRange) -> String?
     var select: (CFRange) -> Answer
+    /// These three are for looking again later. Of the whole field only the length is asked for; `exactly` never falls
+    /// back to reading all of it, so a field that cannot give one stretch is not read at all.
+    var length: () -> Int? = { nil }
+    var exactly: (CFRange) -> String? = { _ in nil }
+    var isSecure: () -> Bool = { false }
 
     enum Result: Equatable {
         case selected
@@ -39,7 +44,7 @@ struct PasteField: @unchecked Sendable {
         }
     }
 
-    private static func offMain<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T {
+    static func offMain<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { c in DispatchQueue.global(qos: .userInitiated).async { c.resume(returning: body()) } }
     }
 
@@ -90,10 +95,17 @@ extension PasteField {
             guard let v = Self.get(element, kAXSelectedTextRangeAttribute), CFGetTypeID(v) == AXValueGetTypeID(), AXValueGetValue(v as! AXValue, .cfRange, &r) else { return nil }
             return r
         }
-        text = { range in
+        func stretch(_ range: CFRange) -> String? {
             var range = range, out: CFTypeRef?
             guard let arg = AXValueCreate(.cfRange, &range) else { return nil }
-            if AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute as CFString, arg, &out) == .success, let s = out as? String { return s }
+            return AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute as CFString, arg, &out) == .success ? out as? String : nil
+        }
+        exactly = stretch
+        length = { Self.get(element, kAXNumberOfCharactersAttribute) as? Int }
+        // Asked every time. A field that does not say what it is gets no second look.
+        isSecure = { (Self.get(element, kAXSubroleAttribute) as? String) == kAXSecureTextFieldSubrole as String || Self.get(element, kAXRoleAttribute) == nil }
+        text = { range in
+            if let s = stretch(range) { return s }
             guard let all = Self.get(element, kAXValueAttribute) as? NSString, range.location + range.length <= all.length else { return nil }
             return all.substring(with: NSRange(location: range.location, length: range.length))
         }

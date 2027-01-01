@@ -23,8 +23,11 @@ extension Pipeline {
         }
         let mine = beginRedo(choice, showsProgress: !instant)
         var maker = makeRedo()
-        maker.dictionary = settings.dictionary
-        maker.corrections = CorrectionStore.shared.items
+        pasteWatch.stop()
+        maker.dictionary = words.dictionary(for: p.raw)
+        maker.corrections = words.corrections.items
+        // Another tone may write the word wrong again. What was taken back stays as it was heard.
+        maker.fix = { [words] in words.apply($0, app: p.bundleId).text }
         if instant { isPasting = true }
         let ready = maker
         let work = Task { await ready.run(choice, on: p) }
@@ -54,18 +57,8 @@ extension Pipeline {
 
     private func put(_ version: Pasted.Version, _ left: [String], _ choice: RedoChoice, _ mine: Int) async {
         guard let p = pasted else { return }
-        isPasting = true
-        let target = pastedApp, before = isTouched
-        (isTouched, pastedAt) = (false, ProcessInfo.processInfo.systemUptime)
-        inputWatch.start { [weak self] in self?.appChanged(to: $0) }
-        let outcome = await Replacer.replace(
-            p.shown.text, with: version.text, bundleId: p.bundleId, target: target?.processIdentifier,
-            isUntouched: { [weak self] in !before && self?.isTouched == false },
-            isInFront: { [weak self] in self?.pastePid != nil || (target != nil && NSWorkspace.shared.frontmostApplication?.processIdentifier == target?.processIdentifier) },
-            restoreClipboard: settings.restoreClipboard, pid: pastePid, field: pasteField,
-            onLateRead: { [weak self] in self?.pastedByHand(version, left, choice, mine) })
+        let outcome = await replaceShown(with: version.text) { [weak self] in self?.pastedByHand(version, left, choice, mine) }
         EventLog.record("redo-paste", chars: version.text.count, app: p.bundleId, detail: outcome.eventName)
-        if outcome != .replaced { isTouched = isTouched || before }
         guard session == mine else { return }
         (redoing, isPasting) = (nil, false)
         guard outcome == .replaced else {
@@ -74,6 +67,22 @@ extension Pipeline {
         }
         settle(on: version)
         show(report(choice, version, left), of: version.text)
+    }
+
+    /// Puts `text` over the version in the document, when that is certain to be still there.
+    func replaceShown(with text: String, onLateRead: @escaping () -> Void) async -> Replacer.Outcome {
+        guard let p = pasted else { return .moved }
+        isPasting = true
+        let target = pastedApp, before = isTouched
+        (isTouched, pastedAt) = (false, ProcessInfo.processInfo.systemUptime)
+        inputWatch.start { [weak self] in self?.appChanged(to: $0) }
+        let outcome = await Replacer.replace(
+            p.shown.text, with: text, bundleId: p.bundleId, target: target?.processIdentifier,
+            isUntouched: { [weak self] in !before && self?.isTouched == false },
+            isInFront: { [weak self] in self?.pastePid != nil || (target != nil && NSWorkspace.shared.frontmostApplication?.processIdentifier == target?.processIdentifier) },
+            restoreClipboard: settings.restoreClipboard, pid: pastePid, field: pasteField, onLateRead: onLateRead)
+        if outcome != .replaced { isTouched = isTouched || before }
+        return outcome
     }
 
     /// `version` is in the document now.
@@ -111,6 +120,7 @@ extension Pipeline {
         r.changed = choice == .restore ? "已還原" : "已換成" + (version.tone == .aiPrompt && choice == .tone(.aiPrompt) ? " " : "") + choice.name(of: version, first: pasted?.first ?? version)
         r.translated = version.language != .same && choice != .restore
         r.untranslated = left
+        r.showsWords = choice == .restore
         return r
     }
 
@@ -130,6 +140,7 @@ extension Pipeline {
     /// The next dictation began, or the user copied a corrected sentence and nobody knows what is in the document.
     func forgetPasted() {
         stopRedo()
+        pasteWatch.stop()
         (pasted, pastedApp, isTouched) = (nil, nil, false)
         inputWatch.stop()
     }

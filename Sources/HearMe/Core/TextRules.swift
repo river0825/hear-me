@@ -7,13 +7,17 @@ enum TextRules {
 
     /// Everything that happens to a transcript before the language model sees it. The user's own corrections
     /// go first so they win over the built-in Taiwan repair. `terms` nil = no English word repair.
-    static func prepare(_ raw: String, localeId: String, store: CorrectionStore, terms: [String]?) -> String {
+    /// `learned` puts in words by their sound; `onSwap` is told what the corrections and the English repair replaced.
+    static func prepare(_ raw: String, localeId: String, store: CorrectionStore, terms: [String]?,
+                        learned: (String) -> String = { $0 }, onSwap: (_ heard: String, _ written: String) -> Void = { _, _ in }) -> String {
         let (corrected, used) = store.apply(raw)
-        var s = TaiwanText.repair(corrected, localeId: localeId)
+        used.forEach { onSwap($0.wrong, $0.right) }
+        var s = learned(TaiwanText.repair(corrected, localeId: localeId))
         if !used.isEmpty { Log.info("applied \(used.count) corrections") }
         if let terms {
             s = CodeTerms.joinIdentifiers(CodeTerms.spokenSymbols(s), terms: terms + store.rightSides)
             let (repaired, fixes) = repairAsciiWords(s, terms: terms + store.rightSides)
+            fixes.forEach { onSwap($0.0, $0.1) }
             if !fixes.isEmpty { Log.info("repaired \(fixes.count) words") }
             s = spaceBetweenHanAndLatin(repaired)
         }

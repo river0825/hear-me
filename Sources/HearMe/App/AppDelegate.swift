@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         pipeline = Pipeline(settings: settings)
+        pipeline.words.start()
         hud = HUDPanel(pipeline: pipeline, settings: settings,
                        onAction: { [weak self] in self?.act($0) }, onCancel: { [weak self] in self?.cancelByUser() })
         hud.escCancels = { [weak self] in self?.escape.canCancel ?? false }

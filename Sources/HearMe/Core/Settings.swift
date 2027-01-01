@@ -208,6 +208,13 @@ final class Settings: ObservableObject {
     @Published var devVocabulary: Bool { didSet { save() } }
     /// Ask GitHub for the latest Release on launch and every few hours (no user data is sent).
     @Published var autoCheckUpdates: Bool { didSet { save() } }
+    /// Learn names and terms from what is said, and use those that were learned that way.
+    @Published var learnsWords: Bool { didSet { save() } }
+    /// Look again at the piece that was pasted, to see which names the user corrects there.
+    @Published var readsBack: Bool { didSet { save() } }
+    /// The user was told about both. Until then nothing is counted and nothing is read.
+    @Published private(set) var wordsNewsSeen: Bool { didSet { defaults.set(wordsNewsSeen, forKey: "wordsNewsSeen") } }
+    func sawWordsNews() { if !wordsNewsSeen { wordsNewsSeen = true } }
     @Published var dictionary: [String] { didSet { save() } }
     @Published var appTones: [AppToneRule] { didSet { save() } }
 
@@ -225,6 +232,9 @@ final class Settings: ObservableObject {
         restoreClipboard = defaults.object(forKey: "restoreClipboard") as? Bool ?? true
         devVocabulary = defaults.object(forKey: "devVocabulary") as? Bool ?? true
         autoCheckUpdates = defaults.object(forKey: "autoCheckUpdates") as? Bool ?? true
+        learnsWords = defaults.object(forKey: "learnsWords") as? Bool ?? true
+        readsBack = defaults.object(forKey: "readsBack") as? Bool ?? true
+        wordsNewsSeen = defaults.bool(forKey: "wordsNewsSeen")
         dictionary = defaults.stringArray(forKey: "dictionary") ?? []
         let saved = defaults.data(forKey: "appTones").flatMap { try? JSONDecoder().decode([AppToneRule].self, from: $0) }
         if defaults.integer(forKey: "appTonesVersion") >= 1 {
@@ -294,6 +304,8 @@ final class Settings: ObservableObject {
         defaults.set(restoreClipboard, forKey: "restoreClipboard")
         defaults.set(devVocabulary, forKey: "devVocabulary")
         defaults.set(autoCheckUpdates, forKey: "autoCheckUpdates")
+        defaults.set(learnsWords, forKey: "learnsWords")
+        defaults.set(readsBack, forKey: "readsBack")
         defaults.set(dictionary, forKey: "dictionary")
         defaults.set(try? JSONEncoder().encode(appTones), forKey: "appTones")
     }

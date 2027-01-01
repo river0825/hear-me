@@ -317,39 +317,55 @@ final class CorrectionStore: ObservableObject {
         load()
     }
 
+    /// There is a file and it cannot be read. It is left as it is: saving would put an almost empty list over it.
+    private(set) var isBroken = false
+
     func load() {
-        guard let data = try? Data(contentsOf: url) else { return }
+        isBroken = false
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
         let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
-        items = (try? dec.decode([Correction].self, from: data)) ?? []
+        guard let data = try? Data(contentsOf: url), let saved = try? dec.decode([Correction].self, from: data) else { isBroken = true; return }
+        items = saved
     }
 
-    private func save() {
+    /// Either in memory and on disk, or nowhere. False: not saved.
+    @discardableResult
+    func change(_ body: (inout [Correction]) -> Void) -> Bool {
+        guard !isBroken else { return false }
+        var new = items
+        body(&new)
+        guard new != items else { return true }
         let enc = JSONEncoder(); enc.dateEncodingStrategy = .iso8601; enc.outputFormatting = [.prettyPrinted]
-        try? enc.encode(items).write(to: url)
+        guard let data = try? enc.encode(new), (try? data.write(to: url, options: .atomic)) != nil else { return false }
+        items = new
+        return true
     }
 
-    /// Returns false when the pair is rejected as unsafe.
+    /// Returns false when the pair is rejected as unsafe, or could not be saved.
     @discardableResult
     func learn(wrong: String, right: String) -> Bool {
         let w = wrong.trimmingCharacters(in: .whitespacesAndNewlines)
         let r = right.trimmingCharacters(in: .whitespacesAndNewlines)
         guard CorrectionRules.isSafe(wrong: w), !r.isEmpty, w != r else { return false }
-        if let i = items.firstIndex(where: { $0.wrong == w }) {
-            items[i].right = r; items[i].count += 1; items[i].date = Date()
-        } else {
-            items.append(Correction(wrong: w, right: r))
-        }
-        save()
-        return true
-    }
-
-    func commit(_ items: [FixPlan.Item]) {
-        for i in items {
-            if let old = i.forget { remove(id: old.id) } else { learn(wrong: i.wrong, right: i.right) }
+        return change { items in
+            if let i = items.firstIndex(where: { $0.wrong == w }) {
+                items[i].right = r; items[i].count += 1; items[i].date = Date()
+            } else {
+                items.append(Correction(wrong: w, right: r))
+            }
         }
     }
 
-    func remove(id: UUID) { items.removeAll { $0.id == id }; save() }
+    /// False: at least one was not saved.
+    @discardableResult
+    func commit(_ items: [FixPlan.Item]) -> Bool {
+        items.reduce(true) { ok, i in
+            (i.forget.map { remove(id: $0.id) } ?? learn(wrong: i.wrong, right: i.right)) && ok
+        }
+    }
+
+    @discardableResult
+    func remove(id: UUID) -> Bool { change { $0.removeAll { $0.id == id } } }
 
     func apply(_ text: String) -> (String, [Correction]) { CorrectionRules.apply(text, corrections: items) }
 

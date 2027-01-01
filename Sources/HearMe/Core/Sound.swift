@@ -101,7 +101,8 @@ enum Sound {
     /// A name may come out as two or three words, and with a few other letters: New Vora, Brandble.
     private static func latinDifferences(_ a: [Character], _ b: [Character]) -> Int? {
         if a == b { return a.isEmpty ? nil : 0 }
-        guard a.count >= 4, b.count >= 4, a[0] == b[0] else { return nil }
+        // Another number is another thing: GPT 4 is not GPT 5.
+        guard a.count >= 4, b.count >= 4, a[0] == b[0], a.filter(\.isNumber) == b.filter(\.isNumber) else { return nil }
         let d = TextRules.levenshtein(a, b)
         if CodeTerms.soundKey(String(a)) == CodeTerms.soundKey(String(b)), d <= 2 { return 1 }
         return d * 2 <= a.count ? max(d - 1, 1) : nil
@@ -139,7 +140,8 @@ enum Sound {
     static func hits(of term: String, in text: [Character]) -> [Hit] {
         let t = Array(term)
         if t.allSatisfy(isHan) { return chineseHits(t, text) }
-        return t.contains(where: isHan) ? [] : latinHits(term, text)
+        // With any other sign the letters alone are not the word: C++ is not c.
+        return t.allSatisfy { isLatin($0) || $0 == " " || $0 == "-" || ($0.isLetter && !isHan($0)) } && t.contains(where: \.isLetter) ? latinHits(term, text) : []
     }
 
     /// The words of the dictionary that this sentence may contain.

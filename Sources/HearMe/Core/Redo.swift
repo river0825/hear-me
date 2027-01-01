@@ -37,6 +37,8 @@ struct Pasted: Equatable {
     var spare: Spare?
     /// Its line in the history.
     var historyId: UUID?
+    /// The user's words that were put in for what was heard.
+    var words: [WordLine] = []
     struct Spare: Equatable { var choice: RedoChoice, version: Version, untranslated: [String] }
 
     var isTerminal: Bool { Settings.isTerminal(bundleId) }
@@ -60,6 +62,8 @@ struct Redo {
     var prompt: (PolishRequest, Bool) async -> PromptDraft? = Polisher.prompt
     var dictionary: [String] = []
     var corrections: [Correction] = []
+    /// The user's words, in text that is not a translation.
+    var fix: @MainActor (String) -> String = { $0 }
 
     /// True when the choice can be made without the model.
     static func isInstant(_ choice: RedoChoice, on p: Pasted) -> Bool {
@@ -87,7 +91,7 @@ struct Redo {
             // Without the model `clean` returns the words as they were said. That is not the tone that was asked for;
             // fewer than 4 characters never go to the model, and then there is nothing to change either.
             guard used || tone == .verbatim || p.raw.trimmingCharacters(in: .whitespacesAndNewlines).count < 4 else { return .failed }
-            let base = fixed(TaiwanText.repair(cleaned, localeId: p.localeId))
+            let base = await fix(fixed(TaiwanText.repair(cleaned, localeId: p.localeId)))
             guard let (made, l) = await translated(base, tone: tone, to: p.shown.language, p) else { return .failed }
             (new, left) = (made, l)
         }

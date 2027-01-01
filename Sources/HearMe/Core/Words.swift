@@ -35,6 +35,16 @@ enum Words {
         return !word.allSatisfy { spokenDigits.contains($0) }
     }
 
+    enum Problem: Equatable { case empty, tooShort, tooLong }
+
+    /// A word the user types may have numbers and signs (GPT 5, C++). Only its length can be wrong.
+    static func problem(with word: String) -> Problem? {
+        let w = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        if w.isEmpty { return .empty }
+        if w.count > longest || w.contains(where: \.isNewline) { return .tooLong }
+        return CorrectionRules.isSafe(wrong: w) ? nil : .tooShort
+    }
+
     // MARK: everyday words
 
     /// Characters that are words of their own in nearly every sentence. They end a name.
@@ -111,6 +121,11 @@ enum Words {
             while right.count > 2, wrong.count > 2, let c = right.first, c == wrong.first, glue.contains(c) { right.removeFirst(); wrong.removeFirst() }
             guard let d = Sound.differences(wrong, right), d <= 2 else { return nil }
             var edit = Edit(word: right, heard: wrong)
+            // One character was changed (時光簿 → 拾光簿): the word is all of the run nobody knows, not 拾光.
+            if right.allSatisfy(Sound.isHan), let run = unknown(in: new).first(where: { $0.count > right.count && $0.contains(right) }) {
+                let heard = run.replacingOccurrences(of: right, with: wrong)
+                if old.contains(heard) { edit = Edit(word: run, heard: heard) }
+            }
             // 霍宇真 → 霍雨蓁 differs in the last two characters only, and the name is the three of them.
             if right.count == 2, right.allSatisfy(Sound.isHan), let at = new.range(of: right), at.lowerBound > new.startIndex {
                 let before = new[new.index(before: at.lowerBound)]

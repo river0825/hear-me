@@ -3,7 +3,9 @@ import Foundation
 
 /// A name or term the user says, and the little that tells when it is meant. No sentence and no sound is kept.
 struct LearnedWord: Codable, Identifiable, Equatable {
-    enum Source: String, Codable { case fixed, edited, said, added }
+    /// `fixed`: in "改這句". `edited`: in the app, after the paste. `added`: typed, it is in the dictionary too.
+    /// `confirmed`: the answer to a question.
+    enum Source: String, Codable { case fixed, edited, said, added, confirmed }
     var id = UUID()
     var text: String
     var source: Source
@@ -17,13 +19,20 @@ struct LearnedWord: Codable, Identifiable, Equatable {
     var near: [String: Int] = [:]
     /// What was heard when the user took this word back: never replaced again.
     var keep: [String] = []
+    /// What the first edit in an app replaced, until the second one.
+    var heard: String?
+    /// Taken back twice: not used until the user says so.
+    var isStopped: Bool?
+
+    /// Decided by the user and not by counting, so it is not forgotten, limited or switched off.
+    var isYours: Bool { source != .edited && source != .said }
 
     init(text: String, source: Source, date: Date) { (self.text, self.source, used) = (text, source, date) }
 
     static let mostApps = 5, mostNear = 8
 
     mutating func seen(app: String?, near topics: [String], now: Date) {
-        if !Calendar.current.isDate(now, inSameDayAs: used) { days += 1 }
+        if count == 0 || !Calendar.current.isDate(now, inSameDayAs: used) { days += 1 }
         count += 1
         used = max(used, now)
         remember(app: app, near: topics)
@@ -56,10 +65,11 @@ enum LearnedRules {
 
     private struct Candidate { var range: Range<Int>, heard: String, word: LearnedWord, differences: Int, evidence: Evidence }
 
-    static func apply(_ text: String, words: [LearnedWord], app: String?, now: Date = Date()) -> (text: String, swaps: [Swap]) {
+    /// `right`: spellings that are right as they are, besides the words themselves.
+    static func apply(_ text: String, words: [LearnedWord], right: Set<String> = [], app: String?, now: Date = Date()) -> (text: String, swaps: [Swap]) {
         guard !words.isEmpty, !text.isEmpty else { return (text, []) }
         let chars = Array(text)
-        let known = Set(words.map(\.text))
+        let known = right.union(words.map(\.text))
         let pieces = WordBreaker.words(chars), inside = Set(pieces.flatMap { $0.dropFirst() })
         let topics = Words.topics(of: text)
         let guarded = CodeTerms.protectedRanges(text).map { r -> Range<Int> in
@@ -125,191 +135,292 @@ enum LearnedRules {
 /// the recogniser makes the same mistake every time and is sure of it, so being said often does not.
 final class LearnedStore: ObservableObject {
     static let shared = LearnedStore()
-    static let mostKnown = 300, mostPending = 100
-    static let keepKnown: TimeInterval = 180 * 86_400, keepPending: TimeInterval = 30 * 86_400
-    static let editsNeeded = 2, askAfter = 3, askAfterDays = 2
+    /// Both only for what was learned by itself: a word the user decided on never goes away by itself.
+    static let mostKnown = 300, keepKnown: TimeInterval = 180 * 86_400
+    static let mostPending = 100, keepPending: TimeInterval = 30 * 86_400
+    static let askAfter = 3, askAfterDays = 2
 
-    @Published private(set) var known: [LearnedWord] = []
-    @Published private(set) var pending: [LearnedWord] = []
-    /// Salted hashes of words the user deleted.
-    private var forgotten: Set<String> = []
-    private var salt = UUID().uuidString
+    struct Content: Codable, Equatable {
+        var known: [LearnedWord] = [], pending: [LearnedWord] = []
+        /// Salted hashes of words the user deleted.
+        var forgotten: Set<String> = []
+        var salt = UUID().uuidString
+    }
+    @Published private(set) var content = Content()
+    var known: [LearnedWord] { content.known }
+    var pending: [LearnedWord] { content.pending }
+    /// There is a file and it cannot be read. It is left as it is, so nothing is saved either.
+    private(set) var isBroken = false
     let url: URL
 
-    private struct File: Codable { var known: [LearnedWord], pending: [LearnedWord], forgotten: [String], salt: String }
-
     init(url: URL? = nil) {
-        if let url { self.url = url } else {
-            let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("HearMe", isDirectory: true)
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            self.url = dir.appendingPathComponent("learned.json")
-        }
+        self.url = url ?? Self.folder().appendingPathComponent("learned.json")
+        guard FileManager.default.fileExists(atPath: self.url.path) else { return }
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: self.url), let f = try? dec.decode(File.self, from: data) else { return }
-        (known, pending, forgotten, salt) = (f.known, f.pending, Set(f.forgotten), f.salt)
+        if let data = try? Data(contentsOf: self.url), let c = try? dec.decode(Content.self, from: data) { content = c } else { isBroken = true }
     }
 
-    private func save() {
+    static func folder() -> URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("HearMe", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Either in memory and on disk, or nowhere. False: not saved.
+    @discardableResult
+    func change(_ body: (inout Content) -> Void) -> Bool {
+        guard !isBroken else { return false }
+        var new = content
+        body(&new)
+        guard new != content else { return true }
         let enc = JSONEncoder()
         enc.dateEncodingStrategy = .iso8601
-        guard let data = try? enc.encode(File(known: known, pending: pending, forgotten: forgotten.sorted(), salt: salt)) else { return }
-        try? data.write(to: url, options: .atomic)
+        guard let data = try? enc.encode(new), (try? data.write(to: url, options: .atomic)) != nil else { return false }
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-    }
-
-    private func hash(_ word: String) -> String {
-        SHA256.hash(data: Data((salt + word.lowercased()).utf8)).map { String(format: "%02x", $0) }.joined()
+        content = new
+        return true
     }
 
     // MARK: learning
 
-    /// The user said so in "改這句": known at once. Returns the words that are new.
+    /// The user said so in "改這句": known at once, also when it was deleted before.
     @discardableResult
-    func fixed(old: String, new: String, app: String?, now: Date = Date()) -> [String] {
-        learn(Words.learnable(old: old, new: new), in: new, app, .fixed, now)
+    func fixed(old: String, new: String, only right: Set<String>? = nil, app: String?, now: Date = Date()) -> Bool {
+        learn(Words.learnable(old: old, new: new).filter { e in right?.contains { e.word.contains($0) || $0.contains(e.word) } ?? true }, in: new, app, .fixed, now)
     }
 
     /// The user changed the pasted text in the app. Input methods offer wrong characters too, so once is not enough.
+    /// Of `new` only the word is kept: what else is in it, the user may have typed. `but`: words that are no news.
     @discardableResult
-    func edited(old: String, new: String, app: String?, now: Date = Date()) -> [String] {
-        learn(Words.learnable(old: old, new: new), in: new, app, .edited, now)
+    func edited(old: String, new: String, but: Set<String> = [], app: String?, now: Date = Date()) -> Bool {
+        learn(Words.learnable(old: old, new: new).filter { !but.contains($0.word) }, in: old, app, .edited, now)
     }
 
-    private func learn(_ edits: [Words.Edit], in sentence: String, _ app: String?, _ source: LearnedWord.Source, _ now: Date) -> [String] {
-        var new: [String] = []
-        let topics = Words.topics(of: sentence)
-        for e in edits where !forgotten.contains(hash(e.word)) {
-            if let i = known.firstIndex(where: { $0.text == e.word }) {
-                known[i].seen(app: app, near: topics, now: now)
-                // Heard that way again, and it was this word after all.
-                known[i].keep.removeAll { $0 == e.heard }
-                continue
+    private func learn(_ edits: [Words.Edit], in sentence: String, _ app: String?, _ source: LearnedWord.Source, _ now: Date) -> Bool {
+        let topics = app == nil && source == .fixed ? [] : Words.topics(of: sentence).filter { t in !edits.contains { $0.heard.lowercased().contains(t) } }
+        return change { c in
+            for e in edits {
+                if source == .fixed { c.forget(e.word, false) } else if c.isForgotten(e.word) { continue }
+                if let i = c.known.firstIndex(where: { $0.text == e.word }) {
+                    c.known[i].seen(app: app, near: topics, now: now)
+                    // Heard that way again, and it was this word after all.
+                    c.known[i].keep.removeAll { $0 == e.heard }
+                    if source == .fixed, c.known[i].source == .edited { c.known[i].source = .fixed }
+                    continue
+                }
+                let at = c.pending.firstIndex { $0.text == e.word }
+                let before = at.map { c.pending[$0] }
+                var w = before ?? LearnedWord(text: e.word, source: source, date: now)
+                if before != nil { w.seen(app: app, near: topics, now: now) } else { w.remember(app: app, near: topics) }
+                w.keep.removeAll { $0 == e.heard }
+                // The second edit, or one to a word that had been stopped: the user wrote it that way again.
+                let sure = source == .fixed || before?.source == .edited || before?.isStopped == true
+                if before?.isStopped != true { w.source = source }
+                if sure {
+                    w.isStopped = nil
+                    w.heard = nil
+                    if let at { c.pending.remove(at: at) }
+                    c.known.append(w)
+                } else {
+                    w.heard = e.heard
+                    if let at { c.pending[at] = w } else { c.pending.append(w) }
+                }
             }
-            let at = pending.firstIndex { $0.text == e.word }
-            let before = at.map { pending[$0] }
-            var w = before ?? LearnedWord(text: e.word, source: source, date: now)
-            if before != nil { w.seen(app: app, near: topics, now: now) } else { w.remember(app: app, near: topics) }
-            w.keep.removeAll { $0 == e.heard }
-            let sure = source == .fixed || before?.source == .edited
-            w.source = source
-            if sure {
-                if let at { pending.remove(at: at) }
-                known.append(w)
-                new.append(w.text)
-            } else if let at { pending[at] = w } else { pending.append(w) }
+            c.trim(now)
         }
-        trim()
-        save()
-        return new
     }
 
     /// A dictation as it was pasted. Known words learn where they are used; unknown ones are counted, no more.
     func said(_ text: String, app: String?, now: Date = Date()) {
         guard !Words.isPrivate(text) else { return }
-        let topics = Words.topics(of: text)
-        var changed = false
-        for i in known.indices where text.contains(known[i].text) {
-            known[i].seen(app: app, near: topics, now: now)
-            changed = true
-        }
-        for w in Words.unknown(in: text) where !known.contains(where: { $0.text.contains(w) || w.contains($0.text) }) && !forgotten.contains(hash(w)) {
-            if let i = pending.firstIndex(where: { $0.text == w }) { pending[i].seen(app: app, near: topics, now: now) } else {
-                var new = LearnedWord(text: w, source: .said, date: now)
-                new.remember(app: app, near: topics)
-                pending.append(new)
+        let topics = Words.topics(of: text), unknown = Words.unknown(in: text)
+        change { c in
+            for i in c.known.indices where text.contains(c.known[i].text) { c.known[i].seen(app: app, near: topics, now: now) }
+            for w in unknown where !c.known.contains(where: { $0.text.contains(w) || w.contains($0.text) }) && !c.isForgotten(w) {
+                if let i = c.pending.firstIndex(where: { $0.text == w }) { c.pending[i].seen(app: app, near: topics, now: now) } else {
+                    var new = LearnedWord(text: w, source: .said, date: now)
+                    new.remember(app: app, near: topics)
+                    c.pending.append(new)
+                }
             }
-            changed = true
+            c.trim(now)
         }
-        guard changed else { return }
-        trim()
-        save()
     }
 
     // MARK: asking
 
     /// Words the user should look at, those that sound the same together, the most used first.
-    func toConfirm(now: Date = Date()) -> [[LearnedWord]] {
+    var toConfirm: [[LearnedWord]] {
         var groups: [[LearnedWord]] = []
         for w in pending.sorted(by: { ($0.count, $1.text) > ($1.count, $0.text) }) {
             if let i = groups.firstIndex(where: { Sound.differences($0[0].text, w.text) == 0 }) { groups[i].append(w) } else { groups.append([w]) }
         }
         return groups.filter { g in
-            g.contains { $0.source != .said } || (g.map(\.count).reduce(0, +) >= Self.askAfter && g.map(\.days).max()! >= Self.askAfterDays)
+            g.contains { $0.source != .said || $0.isStopped == true } || (g.map(\.count).reduce(0, +) >= Self.askAfter && g.map(\.days).max()! >= Self.askAfterDays)
         }
+    }
+
+    /// Kept, but not said often enough to ask.
+    var counting: [LearnedWord] {
+        let asked = Set(toConfirm.joined().map(\.id))
+        return pending.filter { !asked.contains($0.id) }.sorted { ($0.used, $1.text) > ($1.used, $0.text) }
     }
 
     /// The user says how it is spelled: one of the group, or something else.
     @discardableResult
     func confirm(_ group: [LearnedWord], as text: String, now: Date = Date()) -> Bool {
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Words.canLearn(text) else { return false }
-        var w = known.first { $0.text == text } ?? LearnedWord(text: text, source: .added, date: now)
-        for g in group {
-            for (app, n) in g.apps { w.apps[app, default: 0] += n }
-            w.remember(app: nil, near: Array(g.near.keys))
-        }
-        (w.source, w.used, w.keep) = (.added, now, [])
-        let ids = Set(group.map(\.id))
-        pending.removeAll { ids.contains($0.id) || $0.text == text }
-        known.removeAll { $0.text == text }
-        known.append(w)
-        forgotten.remove(hash(text))
-        trim()
-        save()
-        return true
+        guard Words.problem(with: text) == nil else { return false }
+        return change { $0.know(text, .confirmed, from: group, now) }
     }
 
+    /// 不要記: none of the spellings is asked about again.
     @discardableResult
-    func add(_ text: String, now: Date = Date()) -> Bool { confirm([], as: text, now: now) }
+    func dismiss(_ group: [LearnedWord]) -> Bool {
+        change { c in
+            for g in group { c.forget(g.text, true) }
+            c.pending.removeAll { w in group.contains { $0.id == w.id } }
+        }
+    }
+
+    /// Typed by the user.
+    @discardableResult
+    func add(_ text: String, now: Date = Date()) -> Bool {
+        guard Words.problem(with: text) == nil else { return false }
+        return change { $0.know(text, .added, from: [], now) }
+    }
+
+    /// The words of the dictionary, so that they can be found by sound too. An older version may have changed the list.
+    func sync(added words: [String], now: Date = Date()) {
+        change { c in
+            c.known.removeAll { $0.source == .added && !words.contains($0.text) }
+            c.pending.removeAll { $0.source == .added && !words.contains($0.text) }
+            for w in words where Words.problem(with: w) == nil && !(c.known + c.pending).contains(where: { $0.text == w && ($0.source != .said || $0.isStopped == true) && $0.source != .edited }) {
+                c.know(w, .added, from: [], now)
+            }
+        }
+    }
 
     /// Another spelling for a word that is known.
     @discardableResult
-    func rename(_ id: UUID, to text: String, now: Date = Date()) -> Bool {
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let old = known.first(where: { $0.id == id }), Words.canLearn(text) else { return false }
-        guard old.text != text else { return true }
-        known.removeAll { $0.id == id }
-        return confirm([old], as: text, now: now)
+    func rename(_ old: String, to text: String, now: Date = Date()) -> Bool {
+        guard Words.problem(with: text) == nil else { return false }
+        return change { c in
+            guard old != text, let i = c.known.firstIndex(where: { $0.text == old }) else { return }
+            let w = c.known.remove(at: i)
+            c.know(text, w.source == .edited ? .fixed : w.source, from: [w], w.used)
+        }
     }
 
     // MARK: forgetting
 
-    /// 改回: this spelling is left alone from now on, and after the second time so is the word.
-    func takenBack(_ swaps: [LearnedRules.Swap]) {
-        for s in swaps {
-            guard let i = known.firstIndex(where: { $0.text == s.written }) else { continue }
-            if !known[i].keep.contains(s.heard) { known[i].keep.append(s.heard) }
-            guard known[i].keep.count >= 2 else { continue }
-            var w = known.remove(at: i)
-            w.source = .fixed       // so that it is asked about, not just counted
-            pending.append(w)
+    /// 改回: this spelling is left alone from now on, and after the second time so is the word. True when it was stopped.
+    @discardableResult
+    func takenBack(heard: String, written: String) -> Bool {
+        var stopped = false
+        change { c in
+            guard let i = c.known.firstIndex(where: { $0.text == written }) else { return }
+            if !c.known[i].keep.contains(heard) { c.known[i].keep.append(heard) }
+            guard c.known[i].keep.count >= 2 else { return }
+            var w = c.known.remove(at: i)
+            w.isStopped = true
+            c.pending.append(w)
+            stopped = true
         }
-        save()
+        return stopped
+    }
+
+    /// 還是要換: as if it had not been taken back.
+    @discardableResult
+    func allow(heard: String, written: String) -> Bool {
+        change { c in
+            if let i = c.pending.firstIndex(where: { $0.text == written && $0.isStopped == true }) {
+                var w = c.pending.remove(at: i)
+                w.isStopped = nil
+                c.known.append(w)
+            }
+            guard let i = c.known.firstIndex(where: { $0.text == written }) else { return }
+            c.known[i].keep.removeAll { $0 == heard }
+        }
     }
 
     /// Deleted by the user, so it is not learned again by itself.
-    func remove(_ id: UUID) {
-        for w in known + pending where w.id == id { forgotten.insert(hash(w.text)) }
-        known.removeAll { $0.id == id }
-        pending.removeAll { $0.id == id }
-        save()
+    @discardableResult
+    func remove(_ text: String) -> Bool {
+        change { c in
+            c.forget(text, true)
+            c.known.removeAll { $0.text == text }
+            c.pending.removeAll { $0.text == text }
+        }
     }
 
-    func removeAll() {
-        (known, pending, forgotten, salt) = ([], [], [], UUID().uuidString)
-        save()
+    /// A word the user typed waits there too when it was stopped; clearing the questions must not delete it.
+    @discardableResult func removePending() -> Bool { change { $0.pending.removeAll { !$0.isYours } } }
+    @discardableResult func removeAutomatic() -> Bool { change { $0.known.removeAll { !$0.isYours } } }
+    @discardableResult func removeAll() -> Bool { change { $0 = Content() } }
+
+    func forgetOld(now: Date = Date()) { change { $0.trim(now) } }
+
+    /// Takes back one change and leaves alone what was learned since.
+    @discardableResult
+    func undo(from before: Content, to after: Content) -> Bool {
+        change { c in
+            c.known = undone(c.known, before.known, after.known)
+            c.pending = undone(c.pending, before.pending, after.pending)
+            c.forgotten.formSymmetricDifference(before.forgotten.symmetricDifference(after.forgotten))
+        }
+    }
+}
+
+/// `now` without what happened between `before` and `after`.
+func undone<T: Identifiable & Equatable>(_ now: [T], _ before: [T], _ after: [T]) -> [T] {
+    var out = now.filter { n in before.contains { $0.id == n.id } || !after.contains { $0.id == n.id } }
+    for b in before {
+        let a = after.first { $0.id == b.id }
+        if a == b { continue }
+        if let i = out.firstIndex(where: { $0.id == b.id }) { out[i] = b } else if a == nil { out.append(b) }
+    }
+    return out
+}
+
+private extension LearnedStore.Content {
+    func hash(_ word: String) -> String {
+        SHA256.hash(data: Data((salt + word.lowercased()).utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+    func isForgotten(_ word: String) -> Bool { !forgotten.isEmpty && forgotten.contains(hash(word)) }
+    mutating func forget(_ word: String, _ on: Bool) { if on { forgotten.insert(hash(word)) } else if !forgotten.isEmpty { forgotten.remove(hash(word)) } }
+
+    /// The user decided on this spelling. What was seen of the words in `group` counts for it.
+    mutating func know(_ text: String, _ source: LearnedWord.Source, from group: [LearnedWord], _ now: Date) {
+        let same = (known + pending).first { $0.text == text }
+        var w = same ?? LearnedWord(text: text, source: source, date: now)
+        if same == nil { (w.count, w.days) = (0, 0) }
+        for g in group where g.id != w.id {
+            w.count += g.count
+            w.days = max(w.days, g.days)
+            for (app, n) in g.apps { w.apps[app, default: 0] += n }
+            w.remember(app: nil, near: Array(g.near.keys))
+        }
+        // The dictionary goes by `.added`, so a word in it stays that.
+        if same?.source != .added { w.source = source }
+        (w.used, w.keep, w.isStopped, w.heard) = (same == nil ? now : max(now, w.used), [], nil, nil)
+        known.removeAll { $0.text == text }
+        pending.removeAll { p in p.text == text || group.contains { $0.id == p.id } }
+        known.append(w)
+        forget(text, false)
     }
 
-    func forgetOld(now: Date = Date()) {
-        let k = known.count, p = pending.count
-        known.removeAll { now.timeIntervalSince($0.used) > Self.keepKnown }
-        pending.removeAll { now.timeIntervalSince($0.used) > Self.keepPending }
-        if known.count != k || pending.count != p { save() }
+    mutating func trim(_ now: Date) {
+        known.removeAll { !$0.isYours && now.timeIntervalSince($0.used) > LearnedStore.keepKnown }
+        pending.removeAll { !$0.isYours && now.timeIntervalSince($0.used) > LearnedStore.keepPending }
+        Self.limit(&known, LearnedStore.mostKnown)
+        Self.limit(&pending, LearnedStore.mostPending)
     }
 
-    private func trim() {
-        if known.count > Self.mostKnown { known = Array(known.sorted { $0.used > $1.used }.prefix(Self.mostKnown)) }
-        if pending.count > Self.mostPending { pending = Array(pending.sorted { $0.used > $1.used }.prefix(Self.mostPending)) }
+    private static func limit(_ words: inout [LearnedWord], _ most: Int) {
+        let automatic = words.filter { !$0.isYours }
+        guard automatic.count > most else { return }
+        let gone = Set(automatic.sorted { $0.used > $1.used }.dropFirst(most).map(\.id))
+        words.removeAll { gone.contains($0.id) }
     }
 }

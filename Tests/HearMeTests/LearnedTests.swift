@@ -106,6 +106,7 @@ final class LearnedTests: XCTestCase {
         XCTAssertEqual(Words.learnable(old: "物領那邊的合約", new: "霧嶺那邊的合約").map(\.word), ["霧嶺"])
         XCTAssertEqual(Words.learnable(old: "會議改到星期四", new: "會議改到星期五").map(\.word), [])
         XCTAssertEqual(Words.learnable(old: "寄給霍宇真看", new: "寄給霍雨蓁看").map(\.word), ["霍雨蓁"], "with the family name")
+        XCTAssertEqual(Words.learnable(old: "時光簿在樓上", new: "拾光簿在樓上").map(\.word), ["拾光簿"], "all of it, not 拾光")
         XCTAssertEqual(Words.learnable(old: "我們在開會", new: "我們再開會").map(\.word), [], "an everyday word")
     }
 
@@ -129,15 +130,17 @@ final class LearnedTests: XCTestCase {
         let s = store()
         for d in 0..<30 { s.said("物領那邊怎麼樣", app: chat, now: now.addingTimeInterval(Double(d) * day)) }
         XCTAssertEqual(s.known, [])
-        XCTAssertEqual(s.toConfirm(now: now.addingTimeInterval(30 * day)).map { $0.map(\.text) }, [["物領"]])
+        XCTAssertEqual(s.toConfirm.map { $0.map(\.text) }, [["物領"]])
     }
 
     func testAskedOnlyAfterThreeTimesOnTwoDays() {
         let s = store()
         for _ in 0..<5 { s.said("物領那邊怎麼樣", app: chat, now: now) }
-        XCTAssertEqual(s.toConfirm(now: now).count, 0)
+        XCTAssertEqual(s.toConfirm.count, 0)
+        XCTAssertEqual(s.counting.map(\.text), ["物領"], "what is kept can be seen")
         s.said("物領那邊怎麼樣", app: chat, now: now.addingTimeInterval(day))
-        XCTAssertEqual(s.toConfirm(now: now.addingTimeInterval(day)).count, 1)
+        XCTAssertEqual(s.toConfirm.count, 1)
+        XCTAssertEqual(s.counting, [])
     }
 
     func testSpellingsWithTheSameSoundAreAskedTogether() {
@@ -146,20 +149,57 @@ final class LearnedTests: XCTestCase {
             s.said("物領那邊怎麼樣", app: chat, now: now.addingTimeInterval(Double(d) * day))
             s.said("霧嶺那邊怎麼樣", app: chat, now: now.addingTimeInterval(Double(d) * day))
         }
-        XCTAssertEqual(s.toConfirm(now: now.addingTimeInterval(4 * day)).map { Set($0.map(\.text)) }, [["物領", "霧嶺"]])
-        s.confirm(s.toConfirm(now: now.addingTimeInterval(4 * day))[0], as: "霧嶺", now: now)
+        XCTAssertEqual(s.toConfirm.map { Set($0.map(\.text)) }, [["物領", "霧嶺"]])
+        s.confirm(s.toConfirm[0], as: "霧嶺", now: now)
         XCTAssertEqual(s.known.map(\.text), ["霧嶺"])
+        XCTAssertEqual(s.known[0].source, .confirmed)
         XCTAssertEqual(s.pending, [], "the other spelling goes too")
     }
 
     func testTakenBackTwiceIsNotUsedAnyMore() {
         let s = store()
         s.add("冪等鍵", now: now)
-        s.takenBack([.init(heard: "密等件", written: "冪等鍵")])
+        XCTAssertFalse(s.takenBack(heard: "密等件", written: "冪等鍵"))
         XCTAssertEqual(s.known[0].keep, ["密等件"])
-        s.takenBack([.init(heard: "秘等件", written: "冪等鍵")])
+        XCTAssertTrue(s.takenBack(heard: "秘等件", written: "冪等鍵"))
         XCTAssertEqual(s.known, [])
-        XCTAssertEqual(s.pending.map(\.text), ["冪等鍵"])
+        XCTAssertEqual(s.toConfirm.map { $0.map(\.text) }, [["冪等鍵"]])
+        s.forgetOld(now: now.addingTimeInterval(400 * day))
+        XCTAssertEqual(s.pending.map(\.text), ["冪等鍵"], "typed by the user, so it does not go away")
+        s.allow(heard: "秘等件", written: "冪等鍵")
+        XCTAssertEqual(s.known.map(\.keep), [["密等件"]], "still to be replaced: as if it had not been taken back")
+    }
+
+    func testAnEditToAStoppedWordBringsItBack() {
+        let s = store()
+        s.add("拾光簿", now: now)
+        s.takenBack(heard: "時光部", written: "拾光簿")
+        s.takenBack(heard: "時光布", written: "拾光簿")
+        s.edited(old: "時光部的合約", new: "拾光簿的合約", app: chat, now: now)
+        XCTAssertEqual(s.known.map(\.text), ["拾光簿"])
+        XCTAssertEqual(s.known[0].keep, ["時光布"])
+        XCTAssertEqual(s.known[0].source, .added)
+    }
+
+    /// The user may have typed anything in the piece that is read again. Only the word itself may be kept.
+    func testOfAnEditInTheAppOnlyTheWordIsKept() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("learned-\(UUID()).json")
+        store(url).edited(old: "物領的合約寄給業務", new: "霧嶺的藥單寄給醫師", app: chat, now: now)
+        let saved = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertTrue(saved.contains("霧嶺") && saved.contains("合約"))
+        XCTAssertFalse(saved.contains("藥單") || saved.contains("醫師"))
+    }
+
+    func testNumbersAndSignsOnlyInWordsTheUserTypes() {
+        XCTAssertNil(Words.problem(with: "GPT 5"))
+        XCTAssertNil(Words.problem(with: "C++"))
+        XCTAssertEqual(Words.problem(with: "書"), .tooShort)
+        XCTAssertEqual(Words.problem(with: "ab"), .tooShort)
+        XCTAssertEqual(Words.problem(with: " "), .empty)
+        XCTAssertEqual(Words.problem(with: String(repeating: "霧", count: 21)), .tooLong)
+        XCTAssertFalse(Words.canLearn("GPT 5"))
+        XCTAssertEqual(apply("ask gpt4 about plan c", [word("GPT 5", apps: [chat]), word("C++", apps: [chat])], app: chat), "ask gpt4 about plan c")
+        XCTAssertEqual(apply("問 gpt5", [word("GPT 5")]), "問 GPT 5")
     }
 
     // MARK: forgetting
@@ -168,13 +208,16 @@ final class LearnedTests: XCTestCase {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("learned-\(UUID()).json")
         let s = store(url)
         s.fixed(old: "物領的合約", new: "霧嶺的合約", app: chat, now: now)
-        s.remove(s.known[0].id)
-        s.fixed(old: "物領的合約", new: "霧嶺的合約", app: chat, now: now)
+        s.remove("霧嶺")
+        for _ in 0..<3 { s.edited(old: "物領的合約", new: "霧嶺的合約", app: chat, now: now) }
         for d in 0..<5 { s.said("霧嶺那邊", app: chat, now: now.addingTimeInterval(Double(d) * day)) }
         XCTAssertEqual(s.known + s.pending.filter { $0.text == "霧嶺" }, [])
         XCTAssertFalse(try String(contentsOf: url, encoding: .utf8).contains("霧嶺"), "the word itself is not kept")
         s.add("霧嶺", now: now)
         XCTAssertEqual(s.known.map(\.text), ["霧嶺"], "unless the user types it")
+        s.remove("霧嶺")
+        s.fixed(old: "物領的合約", new: "霧嶺的合約", app: chat, now: now)
+        XCTAssertEqual(s.known.map(\.text), ["霧嶺"], "or ticks it in 改這句")
         s.removeAll()
         XCTAssertEqual(s.known + s.pending, [])
     }
@@ -182,19 +225,25 @@ final class LearnedTests: XCTestCase {
     func testUnusedWordsAreForgotten() {
         let s = store()
         s.add("拾光簿", now: now)
+        for _ in 0..<2 { s.edited(old: "交密等件", new: "交冪等鍵", app: chat, now: now) }
         s.said("物領那邊", app: chat, now: now)
         s.forgetOld(now: now.addingTimeInterval(31 * day))
         XCTAssertEqual(s.pending, [])
-        XCTAssertEqual(s.known.count, 1)
+        XCTAssertEqual(s.known.count, 2)
         s.forgetOld(now: now.addingTimeInterval(181 * day))
-        XCTAssertEqual(s.known, [])
+        XCTAssertEqual(s.known.map(\.text), ["拾光簿"], "the one the user typed stays")
     }
 
-    func testThereIsALimit() {
+    func testTheLimitIsForWhatWasLearnedByItself() {
         let s = store()
-        let a = Array("柏宥品承冠宇雅豪翰廷睿瑄恩妤彤涵"), b = Array("蓁璇翊霖芃昕祐岑晞珩")
-        for (i, x) in a.enumerated() { for (j, y) in b.enumerated() { for k in ["霍", "溫", "卓"] { s.add("\(k)\(x)\(y)", now: now.addingTimeInterval(Double(i * 10 + j))) } } }
-        XCTAssertEqual(s.known.count, LearnedStore.mostKnown)
+        s.change { c in
+            for i in 0..<350 { c.known.append(LearnedWord(text: "自動\(i)", source: .edited, date: now.addingTimeInterval(Double(i)))) }
+            for i in 0..<350 { c.known.append(LearnedWord(text: "自己\(i)", source: .added, date: now.addingTimeInterval(-900 * day))) }
+        }
+        s.forgetOld(now: now.addingTimeInterval(400))
+        XCTAssertEqual(s.known.filter { $0.source == .edited }.count, LearnedStore.mostKnown)
+        XCTAssertFalse(s.known.contains { $0.text == "自動0" }, "the oldest goes first")
+        XCTAssertEqual(s.known.filter { $0.source == .added }.count, 350)
     }
 
     func testSavedForThisUserOnlyAndReadBack() throws {
@@ -202,8 +251,29 @@ final class LearnedTests: XCTestCase {
         store(url).add("霧嶺", now: now)
         XCTAssertEqual(store(url).known.map(\.text), ["霧嶺"])
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int, 0o600)
+    }
+
+    /// It used to be taken for an empty list, and the next word was saved over it.
+    func testAFileThatCannotBeReadIsNotWrittenOver() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("learned-\(UUID()).json")
         try Data("not json".utf8).write(to: url)
-        XCTAssertEqual(store(url).known, [], "a broken file is an empty list")
+        let s = store(url)
+        XCTAssertTrue(s.isBroken)
+        XCTAssertFalse(s.add("霧嶺", now: now))
+        XCTAssertEqual(s.known, [])
+        let c = CorrectionStore(url: url)
+        XCTAssertTrue(c.isBroken)
+        XCTAssertFalse(c.learn(wrong: "界麵", right: "介面"))
+        XCTAssertEqual(c.items, [])
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "not json")
+    }
+
+    func testWhatCannotBeSavedIsNotKeptInMemoryEither() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("no-such-folder-\(UUID())/learned.json")
+        let s = store(url), c = CorrectionStore(url: url)
+        XCTAssertFalse(s.add("霧嶺", now: now))
+        XCTAssertFalse(c.learn(wrong: "界麵", right: "介面"))
+        XCTAssertTrue(s.known.isEmpty && c.items.isEmpty)
     }
 
     func testNoSentenceIsKept() throws {
