@@ -45,7 +45,7 @@ macOS 選單列的語音輸入工具。按住 fn（或右 ⌥、右 ⌘）說話
 
 ## 安裝
 
-1. 到 [Releases](https://github.com/river0825/hear-me/releases) 下載 `HearMe.zip`，解壓後把 `HearMe.app` 放進「應用程式」。
+1. 到[最新正式版](https://github.com/river0825/hear-me/releases/latest)下載 `HearMe.zip`，解壓後把 `HearMe.app` 放進「應用程式」。
 2. 第一次打開：這個 app 沒有 Dock 圖示也沒有主視窗，只會在選單列出現一個麥克風圖示。系統會要「輔助使用」權限（之後第一次聽寫時要麥克風）。
 3. 用 fn 鍵的話，到「系統設定 → 鍵盤 → 按下 🌐 鍵時」改成「不做任何動作」，否則系統自己的聽寫會跟著跳出來；或在設定裡改成右 ⌥。
 4. 若系統說「無法打開，因為無法驗證開發者」（未驗證的開發者）：
