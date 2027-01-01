@@ -41,7 +41,8 @@ final class MyWordsModel: ObservableObject {
         result = r
         announce(MyWordsText.message(r))
         undoManager?.removeAllActions(withTarget: self)
-        if r.canUndo { undoManager?.registerUndo(withTarget: self) { m in MainActor.assumeIsolated { m.undo() } } }
+        // What was typed in a field comes first otherwise, and ⌘Z would only bring that back.
+        if r.canUndo { undoManager?.removeAllActions(); undoManager?.registerUndo(withTarget: self) { m in MainActor.assumeIsolated { m.undo() } } }
         return !r.isProblem
     }
 
@@ -51,13 +52,17 @@ final class MyWordsModel: ObservableObject {
         say(words.undo())
         if case .added = was { focus = .add; return }
         if case .addedMany = was { focus = .add; return }
+        if case .addedButReplaced = was { focus = .add; return }
         selected = words.rows.first { !before.contains($0.text) }?.text ?? selected
         focus = tab == .known ? .list : words.toConfirm.first?.first.map { .choice($0.id) }
     }
 
     func add() {
         guard say(words.add(newWord, heard: newHeard)) else { focus = newWord.isEmpty ? .add : isAboutHeard ? .addHeard : .add; return }
-        (newWord, newHeard, focus) = ("", "", .add)
+        // A search would hide what was just added.
+        let word = MyWords.split(newWord).first
+        (newWord, newHeard, focus, search) = ("", "", .add, "")
+        if words.rows.contains(where: { $0.text == word }) { selected = word }
     }
     private var isAboutHeard: Bool {
         if case .tooShort(let w) = result { return w == newHeard.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -128,7 +133,16 @@ struct MyWordsView: View {
     private var dim: Color {
         contrast == .increased ? .primary : scheme == .dark ? Color(red: 0.82, green: 0.82, blue: 0.84) : Color(red: 0.235, green: 0.235, blue: 0.263)
     }
-    private func small(_ s: String) -> some View { Text(s).font(.system(size: 12)).foregroundStyle(dim).fixedSize(horizontal: false, vertical: true) }
+    private func small(_ s: String) -> some View { Small(text: s, color: dim) }
+
+    private struct Small: View {
+        let text: String, color: Color
+        @Environment(\.backgroundProminence) private var prominence
+        var body: some View {
+            // On the blue of a selected row only the system's own colour can be read.
+            Text(text).font(.system(size: 12)).foregroundStyle(prominence == .increased ? .primary : color).fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -144,6 +158,9 @@ struct MyWordsView: View {
         .frame(width: 520).frame(minHeight: 420, maxHeight: .infinity)
         .background {
             Button("") { model.tab = .known; focus = .search }.keyboardShortcut("f").opacity(0).accessibilityHidden(true)
+            // An empty field keeps ⌘Z to itself and does nothing with it.
+            Button("") { model.undo() }.keyboardShortcut("z").opacity(0).accessibilityHidden(true)
+                .disabled(!words.canUndo || model.editing != nil || !(model.newWord + model.newHeard + model.search).isEmpty || model.answers.values.contains { !$0.isEmpty })
         }
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { _, new in model.undoManager = new }
@@ -257,7 +274,7 @@ struct MyWordsView: View {
 
     @ViewBuilder private var known: some View {
         if words.rows.isEmpty {
-            empty("還沒有詞", "貼上後按「改這句」改過的詞會出現在這裡。也可以現在就在下面加人名或產品名。")
+            empty("還沒有詞", "貼上後按「改這句」改過的詞會出現在這裡。" + (settings.learnsWords && settings.readsBack ? "直接在文字裡同樣改兩次的也會。" : "") + "也可以現在就在下面加人名或產品名。")
         } else if model.rows.isEmpty {
             empty("找不到「\(model.search)」")
         } else {
@@ -379,7 +396,7 @@ struct MyWordsView: View {
                     .accessibilityLabel("都不對的話，打正確的寫法")
                 if !typed.wrappedValue.isEmpty { Button("記住") { model.answer(g, typed.wrappedValue) } }
             }
-            small(MyWordsText.detail(asked: g))
+            small(MyWordsText.detail(asked: g)).help(g.compactMap(MyWordsText.context).joined(separator: "\n"))
         }
         .padding(.vertical, 8)
     }

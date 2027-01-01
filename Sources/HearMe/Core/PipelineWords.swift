@@ -13,15 +13,55 @@ extension Pasted {
     /// stand in another form.
     var replaceable: [WordLine] { shown.language == .same && !pastedByHand ? words.filter { $0.back == nil && shown.text.contains($0.swap.written) } : [] }
 
-    /// The same in every version, or another tone would bring the word back.
-    mutating func replace(_ old: String, _ new: String) {
-        func r(_ s: String) -> String { s.replacingOccurrences(of: old, with: new) }
-        raw = r(raw)
-        for v in [\Pasted.first, \Pasted.shown] {
-            self[keyPath: v].text = r(self[keyPath: v].text)
-            self[keyPath: v].base = self[keyPath: v].base.map(r)
+    /// 還是要換 needs the text from before.
+    var canPutBack: Bool { shown.language == .same && !pastedByHand && whole?.shown != nil }
+
+    /// What every `written` of the sentence was, in the order they were said: one of the mishearings, or the word itself.
+    private func origins(_ s: MyWords.Swap) -> [String] {
+        var out: [String] = [], rest = said[...]
+        let forms = (s.heards + [s.written]).sorted { $0.count > $1.count }
+        while !rest.isEmpty {
+            if let f = forms.first(where: { rest.hasPrefix($0) }) { out.append(f); rest = rest.dropFirst(f.count) } else { rest = rest.dropFirst() }
         }
-        spare = nil
+        return out
+    }
+
+    /// `text` with what was heard instead of the word. nil: it cannot be told which of them were put in.
+    private func asHeard(_ s: MyWords.Swap, in text: String) -> String? {
+        let parts = text.components(separatedBy: s.written), from = origins(s)
+        guard parts.count > 1 else { return text }
+        let isOne = s.heards.count == 1 && !from.contains(s.written)
+        guard isOne || (from.count == parts.count - 1 && from.contains { $0 != s.written }) else { return nil }
+        return parts.dropFirst().enumerated().reduce(parts[0]) { $0 + (isOne ? s.heard : from[$1.offset]) + $1.element }
+    }
+
+    /// How often the word was put in; nil when that cannot be told.
+    func places(of s: MyWords.Swap) -> Int? {
+        let from = origins(s), n = shown.text.occurrences(of: s.written)
+        if s.heards.count == 1, !from.contains(s.written) { return n }
+        return from.count == n ? from.count { $0 != s.written } : nil
+    }
+
+    /// With these lines as they are given, in every version, or another tone would bring the word back. Always made from
+    /// the whole text: looking for 物領 to put 霧嶺 back would find it in 事物領域 too. nil: the text shown cannot be made.
+    func exchanging(_ lines: [WordLine]) -> Pasted? {
+        var new = self
+        let whole = whole ?? Whole(raw: raw, first: first, shown: shown)
+        for l in lines { if let i = new.words.firstIndex(where: { $0.id == l.id }) { new.words[i] = l } }
+        let back = new.words.filter { $0.back != nil }.map(\.swap)
+        func made(_ text: String, _ swaps: [MyWords.Swap]) -> String? { swaps.reduce(text) { t, s in t.flatMap { asHeard(s, in: $0) } } }
+        func made(_ v: Version, _ swaps: [MyWords.Swap]) -> Version? {
+            guard let text = made(v.text, swaps) else { return nil }
+            return Version(tone: v.tone, language: v.language, base: v.base.map { made($0, swaps) ?? $0 }, text: text)
+        }
+        // A version made later has only the words that had not been taken back.
+        guard let now = whole.shown.map({ made($0, back) }) ?? made(shown, lines.filter { $0.back != nil }.map(\.swap)) else { return nil }
+        new.whole = whole
+        new.shown = now
+        new.raw = made(whole.raw, back) ?? raw
+        new.first = made(whole.first, back) ?? first
+        new.spare = nil
+        return new
     }
 }
 
@@ -59,23 +99,26 @@ extension Pipeline {
         EventLog.record("words-back", chars: lines.count)
         pasteWatch.stop()
         let taken = lines.map { words.takeBack($0.swap) }
-        exchange(taken.map { ($0.swap.written, $0.swap.heard) }, lines: taken.map { WordLine(swap: $0.swap, back: $0) },
-                 failed: "以後聽到" + taken.map { "「\($0.swap.heard)」" }.joined(separator: "、") + "不會再換。")
+        exchange(taken.map { WordLine(swap: $0.swap, back: $0) },
+                 failed: "以後聽到" + taken.flatMap(\.swap.heards).map { "「\($0)」" }.joined() + "不會再換。")
     }
 
     /// 還是要換: the button was the wrong one.
     func putBack(_ line: WordLine) {
-        guard let back = line.back, !isPasting, redoing == nil, pasted?.words.contains(line) == true, state == .idle || state.isFinished else { return }
+        guard let back = line.back, !isPasting, redoing == nil, pasted?.words.contains(line) == true, pasted?.canPutBack == true, state == .idle || state.isFinished else { return }
         EventLog.record("words-again")
         words.putBack(back)
-        exchange([(line.swap.heard, line.swap.written)], lines: [WordLine(swap: line.swap)], failed: nil)
+        exchange([WordLine(swap: line.swap)], failed: nil)
     }
 
-    private func exchange(_ pairs: [(old: String, new: String)], lines: [WordLine], failed: String?) {
+    private func exchange(_ lines: [WordLine], failed: String?) {
         guard let p = pasted else { return }
-        var new = p
-        for (a, b) in pairs { new.replace(a, b) }
-        for l in lines { if let i = new.words.firstIndex(where: { $0.id == l.id }) { new.words[i] = l } }
+        guard var new = p.exchanging(lines) else {
+            // The words are taken back; only the text has to be changed by the user.
+            for l in lines { if let i = p.words.firstIndex(where: { $0.id == l.id }) { pasted?.words[i] = l } }
+            let n = HUDNotice(.info, title: "沒改回，分不出是哪一個", detail: "這段有好幾個\(lines.map { "「\($0.swap.written)」" }.joined())，請直接改要改的那個。" + (failed.map { "\n" + $0 } ?? ""), seconds: 12)
+            return finish(.notice(n), after: n.seconds)
+        }
         // Only on the clipboard: change it there. There is nothing in the document yet.
         guard p.isPasted else {
             let text = new.shown.text

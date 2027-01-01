@@ -460,6 +460,7 @@ final class Pipeline: ObservableObject {
             // The model may have left a word out; then nothing was put in. A translation writes it in its own way.
             let told = version.language == .same ? swaps.filter { output.contains($0.written) } : swaps.filter { (version.base ?? raw).contains($0.written) }
             pasted?.words = told.map { WordLine(swap: $0) }
+            pasted?.said = rawText
             words.wasPut(told)
         }
         if let prompt { report = makeReport(prompt) }

@@ -134,7 +134,8 @@ final class MyWordsTests: XCTestCase {
         let again = w.prepare(said, localeId: "zh_TW", app: chat)
         XCTAssertEqual(again.text, said)
         XCTAssertEqual(again.swaps, [])
-        XCTAssertEqual(w.dictionary(for: "時光部的合約"), ["Nuvora"], "nor is it given to the model")
+        XCTAssertEqual(w.dictionary(for: said), [], "nor is it given to the model")
+        XCTAssertEqual(w.dictionary(for: "時光部的合約"), ["Nuvora", "青磐版"], "the word itself was not taken back")
         back.forEach { w.putBack($0) }
         XCTAssertEqual(w.prepare(said, localeId: "zh_TW", app: chat).text, right)
     }

@@ -103,7 +103,15 @@ extension PasteField {
         exactly = stretch
         length = { Self.get(element, kAXNumberOfCharactersAttribute) as? Int }
         // Asked every time. A field that does not say what it is gets no second look.
-        isSecure = { (Self.get(element, kAXSubroleAttribute) as? String) == kAXSecureTextFieldSubrole as String || Self.get(element, kAXRoleAttribute) == nil }
+        isSecure = {
+            var subrole: CFTypeRef?
+            switch AXUIElementCopyAttributeValue(element, kAXSubroleAttribute as CFString, &subrole) {
+            case .success: if (subrole as? String) == kAXSecureTextFieldSubrole as String { return true }
+            case .noValue, .attributeUnsupported: break     // most ordinary fields have none
+            default: return true                            // no answer: it may be one
+            }
+            return Self.get(element, kAXRoleAttribute) == nil
+        }
         text = { range in
             if let s = stretch(range) { return s }
             guard let all = Self.get(element, kAXValueAttribute) as? NSString, range.location + range.length <= all.length else { return nil }

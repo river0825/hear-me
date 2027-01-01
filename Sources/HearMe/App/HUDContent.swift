@@ -58,7 +58,7 @@ struct HUDContent: Equatable {
         let canChange = p.shown.language == .same && !p.pastedByHand
         words = shown.map { l in
             if pipeline.exchanging.contains(l.id) { return Word(id: l.id, text: l.back == nil ? "正在改回…" : "正在換回去…", button: nil) }
-            return Word(id: l.id, text: MyWordsText.line(l, in: p), button: !canChange ? nil : l.back == nil ? .takeBack(l.id) : .putBack(l.id),
+            return Word(id: l.id, text: MyWordsText.line(l, in: p), button: !canChange ? nil : l.back == nil ? .takeBack(l.id) : p.canPutBack ? .putBack(l.id) : nil,
                         label: l.back == nil ? MyWordsText.back(l) : "還是要換成「\(l.swap.written)」")
         }
         if !rest.isEmpty {
@@ -78,7 +78,7 @@ struct HUDContent: Equatable {
     static let newsTitle = "已貼上。從現在起會記住你的詞"
     /// What is learned, then what has to be read for it: that Hear Me looks into another app again is what nobody expects.
     static let news = ["聽錯的字，你同樣改兩次，以後就照你的寫法。常說的詞會先問你。",
-                       "為了知道你改了什麼，貼上後 1 分鐘內會回頭讀剛貼上的那一段，不讀其他文字，密碼欄位一律不讀。只存詞和用在哪個 App，不存句子，都留在這台 Mac。"]
+                       "為了知道你改了什麼，貼上後 1 分鐘內會回頭讀剛貼上的那一段，不讀其他文字，密碼欄位一律不讀。只存詞和用在哪個 App，不存句子，都留在這台 Mac。之後可以在設定的「我的詞」關掉。"]
 
     @MainActor
     init(_ p: Pipeline, settings: Settings, escCancels: Bool = true, polishingFor: TimeInterval = 0) {

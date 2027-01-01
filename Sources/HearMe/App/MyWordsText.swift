@@ -32,7 +32,8 @@ enum MyWordsText {
     static func detail(_ r: MyWords.Row, isOff: Bool, now: Date = Date()) -> String {
         // A correction from before says nothing about when it was used.
         let last = r.word.map { $0.count > 0 ? day($0.used, now: now) + "用過" : "還沒用到" }
-        return [isOff && !r.isYours ? "先不用" : nil, source(r), last].compactMap { $0 }.joined(separator: "・")
+        // Taken back without a word when the user changed it in the text, so it has to be seen here.
+        return [isOff && !r.isYours ? "先不用" : nil, source(r), last, r.word?.keep.isEmpty == false ? "改回過" : nil].compactMap { $0 }.joined(separator: "・")
     }
 
     private static func appName(_ id: String) -> String? {
@@ -53,14 +54,14 @@ enum MyWordsText {
     /// Everything that is kept about a word and not on the other lines.
     static func context(_ w: LearnedWord) -> String? {
         let wrong = (w.corrected ?? [:]).sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
-        let parts = [wrong.isEmpty ? nil : "你把\(quoted(wrong))改成它過", apps([w]).map { $0 + "用過" }, near([w], LearnedWord.mostNear)].compactMap { $0 }
+        let parts = [wrong.isEmpty ? nil : "你曾把\(quoted(wrong))改成它", apps([w]).map { $0 + "用過" }, near([w], LearnedWord.mostNear)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "；") + "。"
     }
 
     // MARK: a question
 
     static func detail(asked g: [LearnedWord], now: Date = Date()) -> String {
-        if let w = g.first(where: { $0.isStopped == true }) { return "你改回過 \(max(2, w.keep.count)) 次，先停用了" + (w.isYours ? "・會一直留著" : "") }
+        if let w = g.first(where: { $0.isStopped == true }) { return "你改回過 2 次，先停用了" + (w.isYours ? "・會一直留著" : "") }
         let last = g.map(\.used).max().map { day($0, now: now) } ?? ""
         if let w = g.first(where: { $0.source == .edited }) {
             return (w.heard.map { "你把「\($0)」改成「\(w.text)」過 1 次" } ?? "你改過 1 次") + "・\(last)"
@@ -73,6 +74,7 @@ enum MyWordsText {
     static func message(_ r: MyWords.Result) -> String {
         switch r {
         case .added(let w): return "加入「\(w)」了。"
+        case .addedButReplaced(let w, let by): return "加入「\(w)」了。現在聽到它還是會換成「\(by)」；不要換的話，修改「\(by)」拿掉。"
         case .addedPair(let h, let w): return "以後聽到「\(h)」就換成「\(w)」。"
         case .addedMany(let n, let skipped): return "加入 \(n) 個了" + (skipped > 0 ? "，\(skipped) 個已經有了或太短、太長。" : "。")
         case .renamed(let a, let b): return "「\(a)」改成「\(b)」了。"
@@ -97,22 +99,22 @@ enum MyWordsText {
 
     // MARK: the HUD and the menus
 
-    static func back(_ l: WordLine) -> String { "把「\(l.swap.written)」改回「\(l.swap.heard)」" }
+    static func back(_ l: WordLine) -> String { "把「\(l.swap.written)」改回\(quoted(l.swap.heards))" }
 
     static func line(_ l: WordLine, in p: Pasted) -> String {
         if let b = l.back {
             let what = p.isPasted ? "已改回。" : "剪貼簿裡的也改回了。"
-            return what + (b.stopped ? "「\(l.swap.written)」改回過 2 次，先停用了。" : "以後聽到「\(l.swap.heard)」不會再換。")
+            return what + (b.stopped ? "「\(l.swap.written)」改回過 2 次，先停用了。" : "以後聽到\(quoted(l.swap.heards))不會再換。")
         }
-        if p.shown.language != .same { return "聽到「\(l.swap.heard)」，當成「\(l.swap.written)」翻譯" }
-        let n = p.shown.text.occurrences(of: l.swap.written)
-        return "聽到「\(l.swap.heard)」，寫成「\(l.swap.written)」" + (n > 1 ? "（\(n) 處）" : "")
+        if p.shown.language != .same { return "聽到\(quoted(l.swap.heards))，當成「\(l.swap.written)」翻譯" }
+        let n = p.places(of: l.swap) ?? 1
+        return "聽到\(quoted(l.swap.heards))，寫成「\(l.swap.written)」" + (n > 1 ? "（\(n) 處）" : "")
     }
 
     /// 改回 as menu items: one, or one for each and all of them.
     static func items(_ lines: [WordLine], short: Bool = false, _ onBack: @escaping ([WordLine]) -> Void, all: [WordLine]? = nil) -> [NSMenuItem] {
         guard let first = lines.first else { return [] }
-        if lines.count == 1, all == nil { return [ActionItem(short ? "改回「\(first.swap.heard)」" : back(first), label: back(first)) { onBack(lines) }] }
+        if lines.count == 1, all == nil { return [ActionItem(short ? "改回\(quoted(first.swap.heards))" : back(first), label: back(first)) { onBack(lines) }] }
         return lines.map { l in ActionItem(back(l)) { onBack([l]) } } + [.separator(), ActionItem("全部改回") { onBack(all ?? lines) }]
     }
 }

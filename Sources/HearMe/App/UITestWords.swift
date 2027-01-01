@@ -65,7 +65,8 @@ extension UITest {
             var r = PasteReport()
             r.showsWords = true
             pipeline.pasted = Pasted(raw: text, localeId: "zh_TW", bundleId: id, appName: nil, first: v, shown: v, historyId: e.id,
-                                     words: swaps.map { WordLine(swap: .init(heard: $0.0, written: $0.1)) })
+                                     words: MyWords.merged(swaps.filter { $0.0 != $0.1 }.map { .init(heard: $0.0, written: $0.1) }, []).map { WordLine(swap: $0) },
+                                     said: swaps.map(\.0).joined(separator: "和") + "明天要用")
             pipeline.watchInput(in: NSRunningApplication.current)
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: r)
             _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
@@ -85,12 +86,23 @@ extension UITest {
         shot(hud.panel, "71-word-back")
         await press(hud, "word:拾光簿")
         await settled()
+        check("the second half of a double click does nothing: \(field.string)", field.string == before + "時光部明天要用。")
+        await wait(0.5)
+        await press(hud, "word:拾光簿")
+        await settled()
         check("還是要換: \(field.string)", field.string == before + "拾光簿明天要用。" && kept("拾光簿").isEmpty)
         check("the line offers 改回 again", HUDContent(pipeline, settings: settings).words.first?.button == .takeBack("拾光簿"))
 
         // A click beside the buttons.
         await click(hud.panel, NSPoint(x: 60, y: 10))
         check("a click beside 改回 does not put it away", hud.panel.isVisible && pipeline.state.isFinished)
+
+        // The word was said too: only the other one goes back.
+        await reset([("拾光簿", "拾光簿"), all[0]])
+        await press(hud, "word:拾光簿")
+        await settled()
+        check("said right once and misheard once: \(field.string)", field.string == before + "拾光簿和時光部明天要用。")
+        words.learned.allow(heard: "時光部", written: "拾光簿")
 
         // Six words, the rest in a menu.
         await reset(all)
@@ -220,6 +232,11 @@ extension UITest {
         check("typed into the field: \(m.newWord)", m.newWord == "nuvora")
         await key(enter)
         check("Enter adds it", await until { words.rows.map(\.text) == ["nuvora"] } && m.newWord.isEmpty)
+        await key(6, .maskCommand)
+        check("⌘Z right after takes the word out: \(words.rows.map(\.text)) field \(m.newWord)", await until { words.rows.isEmpty } && m.newWord.isEmpty)
+        m.newWord = "nuvora"
+        m.add()
+        await wait(0.3)
         for k in [31, 15, 1, 8, 0] as [CGKeyCode] { await key(k) }            // orsca: the focus is still there
         await key(tab)
         for k in [31, 15, 40, 0] as [CGKeyCode] { await key(k) }              // orka

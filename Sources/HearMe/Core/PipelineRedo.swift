@@ -45,8 +45,7 @@ extension Pipeline {
                 finishRedo(.redoFailed(choice))
             case .same(let version):
                 // The text did not change, so the tick moves and nothing else.
-                pasted?.shown = version
-                pasted?.spare = nil
+                shows(version)
                 redoing = nil
                 finishRedo(.redoSame(choice))
             case .made(let version, let left):
@@ -85,10 +84,15 @@ extension Pipeline {
         return outcome
     }
 
-    /// `version` is in the document now.
-    private func settle(on version: Pasted.Version) {
+    private func shows(_ version: Pasted.Version) {
+        pasted?.whole?.shown = version == pasted?.first ? pasted?.whole?.first : nil
         pasted?.shown = version
         pasted?.spare = nil
+    }
+
+    /// `version` is in the document now.
+    private func settle(on version: Pasted.Version) {
+        shows(version)
         (fixedCopy, remembered) = (nil, nil)
         guard let id = pasted?.historyId else { return }
         History.shared.update(id) {

@@ -39,6 +39,11 @@ struct Pasted: Equatable {
     var historyId: UUID?
     /// The user's words that were put in for what was heard.
     var words: [WordLine] = []
+    /// What the recogniser wrote, before any word was put in: it tells which 拾光簿 was 時光部.
+    var said = ""
+    /// Everything with all the words in it, from before the first 改回. `shown` is nil once another version is there.
+    var whole: Whole?
+    struct Whole: Equatable { var raw: String, first: Version, shown: Version? }
     struct Spare: Equatable { var choice: RedoChoice, version: Version, untranslated: [String] }
 
     var isTerminal: Bool { Settings.isTerminal(bundleId) }

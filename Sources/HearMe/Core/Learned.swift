@@ -338,13 +338,18 @@ final class LearnedStore: ObservableObject {
 
     /// 改回: this spelling is left alone from now on, and after the second time so is the word. True when it was stopped.
     @discardableResult
-    func takenBack(heard: String, written: String) -> Bool {
+    func takenBack(heard: String, written: String) -> Bool { takenBack([heard], written: written) }
+
+    /// Several mishearings of one sentence are one time.
+    @discardableResult
+    func takenBack(_ heards: [String], written: String) -> Bool {
         var stopped = false
         change { c in
             guard let i = c.known.firstIndex(where: { $0.text == written }) else { return }
-            if !c.known[i].keep.contains(heard) { c.known[i].keep.append(heard) }
-            c.known[i].corrected?[heard] = nil
-            guard c.known[i].keep.count >= 2 else { return }
+            let isSecond = !c.known[i].keep.isEmpty, new = heards.filter { !c.known[i].keep.contains($0) }
+            c.known[i].keep += new
+            for h in heards { c.known[i].corrected?[h] = nil }
+            guard isSecond, !new.isEmpty else { return }
             var w = c.known.remove(at: i)
             w.isStopped = true
             c.pending.append(w)

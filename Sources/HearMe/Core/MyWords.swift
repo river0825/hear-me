@@ -12,6 +12,9 @@ final class MyWords: ObservableObject {
     /// A word of the user's that was put in for something else.
     struct Swap: Equatable, Identifiable {
         var heard: String, written: String
+        /// What else was heard for it in the same sentence.
+        var others: [String] = []
+        var heards: [String] { [heard] + others }
         var id: String { written }
     }
 
@@ -20,7 +23,9 @@ final class MyWords: ObservableObject {
         var swap: Swap
         /// The second time: the word is not used at all any more.
         var stopped: Bool
-        var correction: Correction?
+        var corrections: [Correction] = []
+        /// It had nothing but those corrections, so it was put in the dictionary to stay in the list.
+        var wasAdded = false
     }
 
     let settings: Settings, corrections: CorrectionStore, learned: LearnedStore
@@ -72,24 +77,32 @@ final class MyWords: ObservableObject {
         return (found.text, Self.merged(used.map { Swap(heard: $0.wrong, written: $0.right) }, found.swaps.map { Swap(heard: $0.heard, written: $0.written) }))
     }
 
-    /// One line for a word, the first thing that was heard for it. Capital letters alone are not worth a line.
+    /// One line for a word, with everything that was heard for it. Capital letters alone are not worth a line.
     static func merged(_ a: [Swap], _ b: [Swap]) -> [Swap] {
         (a + b).reduce(into: []) { out, s in
-            if s.heard.caseInsensitiveCompare(s.written) != .orderedSame, !out.contains(where: { $0.written == s.written }) { out.append(s) }
+            guard s.heard.caseInsensitiveCompare(s.written) != .orderedSame else { return }
+            guard let i = out.firstIndex(where: { $0.written == s.written }) else { out.append(s); return }
+            for h in s.heards where !out[i].heards.contains(h) { out[i].others.append(h) }
         }
     }
 
     // MARK: taking back
 
     func takeBack(_ s: Swap) -> TakenBack {
-        let c = corrections.items.first { $0.wrong == s.heard && $0.right == s.written }
-        if let c { corrections.remove(id: c.id) }
-        return TakenBack(swap: s, stopped: learned.takenBack(heard: s.heard, written: s.written), correction: c)
+        let gone = corrections.items.filter { s.heards.contains($0.wrong) && $0.right == s.written }
+        for c in gone { corrections.remove(id: c.id) }
+        // A mishearing was taken back, not the word.
+        let isLast = !gone.isEmpty && !rows.contains { $0.text == s.written } && !learned.pending.contains { $0.text == s.written }
+        let wasAdded = isLast && put(inDictionary: [s.written])
+        return TakenBack(swap: s, stopped: learned.takenBack(s.heards, written: s.written), corrections: gone, wasAdded: wasAdded)
     }
 
     func putBack(_ t: TakenBack) {
-        if let c = t.correction { corrections.change { if !$0.contains(where: { $0.wrong == c.wrong }) { $0.append(c) } } }
-        learned.allow(heard: t.swap.heard, written: t.swap.written)
+        if !t.corrections.isEmpty { corrections.change { list in list += t.corrections.filter { c in !list.contains { $0.wrong == c.wrong } } } }
+        for h in t.swap.heards { learned.allow(heard: h, written: t.swap.written) }
+        guard t.wasAdded else { return }
+        settings.dictionary.removeAll { $0 == t.swap.written }
+        learned.sync(added: settings.dictionary)
     }
 
     /// Heard for a word the last time it was put in; only in memory. For 以後不要換, when the HUD is long gone.
@@ -109,14 +122,22 @@ final class MyWords: ObservableObject {
 
     // MARK: what the user changed in the text
 
-    /// A word that was put in and is gone again was taken back by hand, whatever stands there now.
+    /// A word that was put in was taken back by hand when what was heard stands there now, or something else that sounds
+    /// like it. Anything else is another word: the user changed their mind, and Hear Me had been right.
     private func takenBackByHand(_ swaps: [Swap], old: String, new: String) -> Set<String> {
-        let edits = TextDiff.replacements(old: old, new: new)
+        let a = Array(old), b = Array(new)
         let gone = swaps.filter { s in
-            new.occurrences(of: s.written) < old.occurrences(of: s.written) && edits.contains { $0.wrong.contains(s.written) || s.written.contains($0.wrong) }
+            guard new.occurrences(of: s.written) < old.occurrences(of: s.written) else { return false }
+            if s.heards.contains(where: { new.occurrences(of: $0) > old.occurrences(of: $0) }) { return true }
+            let w = Array(s.written)
+            return a.indices.contains { i in
+                guard i + w.count <= min(a.count, b.count), Array(a[i..<i + w.count]) == w else { return false }
+                let now = String(b[i..<i + w.count])
+                return now != s.written && Sound.differences(s.written, now).map { $0 <= 2 } ?? false
+            }
         }
         for s in gone { _ = takeBack(s) }
-        return Set(gone.map(\.heard))
+        return Set(gone.flatMap(\.heards))
     }
 
     /// What 改這句 compares with. A word put in by sound counts as a correction there: changing it back means that it
@@ -182,7 +203,7 @@ final class MyWords: ObservableObject {
 
     /// What a change did or why it did nothing, for the line under the list.
     enum Result: Equatable {
-        case added(String), addedPair(heard: String, right: String), addedMany(Int, skipped: Int)
+        case added(String), addedButReplaced(String, by: String), addedPair(heard: String, right: String), addedMany(Int, skipped: Int)
         case renamed(String, String), deleted(String), noLongerAlways(String), allowedAgain(String), notAgain(String)
         case confirmed(String), dismissed(String), cleared(Clear)
         case undone, empty, tooShort(String), tooLong, known(String), same, notSaved
@@ -266,7 +287,11 @@ final class MyWords: ObservableObject {
         }
         let text = words.joined(separator: "、")
         if let p = Words.problem(with: text) { return Self.result(p, text) }
-        guard !heard.isEmpty else { return have.contains(text) ? .known(text) : change(.added(text)) { put(inDictionary: [text]) } }
+        guard !heard.isEmpty else {
+            if have.contains(text) { return .known(text) }
+            let by = corrections.items.first { $0.wrong == text }?.right
+            return change(by.map { .addedButReplaced(text, by: $0) } ?? .added(text)) { put(inDictionary: [text]) }
+        }
         if heard == text { return .same }
         if let p = Words.problem(with: heard) { return Self.result(p, heard) }
         if corrections.items.contains(where: { $0.wrong == heard && $0.right == text }) { return .known(text) }

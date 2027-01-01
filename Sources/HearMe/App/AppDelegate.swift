@@ -169,6 +169,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if pipeline.undo != nil {
             menu.addItem(NSMenuItem(title: "還是要貼上", action: #selector(pasteAnyway), keyEquivalent: ""))
         }
+        // The HUD does not take the keyboard. Until the next dictation the answers are here too.
+        if pipeline.report.isWordsNews, settings.learnsWords, settings.readsBack {
+            menu.addItem(ActionItem("不要回頭讀我改了哪些字") { [weak self] in self?.answerNews(.learnWithoutReading) })
+            menu.addItem(ActionItem("都不要記我的詞") { [weak self] in self?.answerNews(.learnNothing) })
+        }
         if pipeline.state != .idle {
             menu.addItem(NSMenuItem(title: pipeline.state.isFinished ? "關閉提示" : "取消（強制回到待命）", action: #selector(cancelDictation), keyEquivalent: "."))
         }
@@ -223,7 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(recentItem)
         }
 
-        if let pasted = pipeline.pasted, pasted.isPasted, !pasted.replaceable.isEmpty {
+        if let pasted = pipeline.pasted, !pasted.replaceable.isEmpty {
             let items = MyWordsText.items(pasted.replaceable, short: true) { [weak self] in self?.takeBack($0) }
             if items.count == 1 { menu.addItem(items[0]) } else {
                 let item = NSMenuItem(title: "改回換過的詞", action: nil, keyEquivalent: ""), sub = NSMenu()
@@ -424,7 +429,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .restore: redo(.restore)
         case .redo: redoLast()
         case .takeBack(let id): if let l = line(id) { takeBack([l]) }
-        case .putBack(let id): if let l = line(id), closePanelsForRedo() { pipeline.putBack(l) }
+        // It comes up where 改回 was: the second half of a double click is not meant for it.
+        case .putBack(let id): if Date().timeIntervalSince(pipeline.shownAt) > 0.6, let l = line(id), closePanelsForRedo() { pipeline.putBack(l) }
         case .moreWords: openMoreWords()
         case .learn, .learnWithoutReading, .learnNothing: answerNews(action)
         }
@@ -596,7 +602,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
-            if pipeline.report.isWordsNews { return announce(HUDContent.newsTitle + "。" + HUDContent.news.joined() + "不要回頭讀，或都不要記，可以到設定的「我的詞」關掉。") }
+            if pipeline.report.isWordsNews { return announce(HUDContent.newsTitle + "。" + HUDContent.news.joined() + "不要回頭讀，或都不要記，也可以從選單列的 Hear Me 選。") }
             if pipeline.report.showsWords, let p = pipeline.pasted, !p.words.isEmpty {
                 // The two words sound the same, so reading them out tells nothing.
                 let back = p.words.filter { $0.back != nil }, left = p.replaceable

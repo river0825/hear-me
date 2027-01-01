@@ -96,7 +96,7 @@ struct HUDView: View {
                 }
                 if !content.detail.isEmpty { small(content.detail, lines: content.detailLines) }
                 ForEach(Array(content.rows.enumerated()), id: \.offset) { small($0.element, lines: 1) }
-                if let extra = content.extra { small(extra, lines: content.choices.isEmpty ? 2 : 4).padding(.top, content.choices.isEmpty ? (content.rows.isEmpty ? 0 : 3) : 5) }
+                if let extra = content.extra { small(extra, lines: content.choices.isEmpty ? 2 : 5).padding(.top, content.choices.isEmpty ? (content.rows.isEmpty ? 0 : 3) : 5) }
                 ForEach(content.words) { wordLine($0) }
                 if let more = content.moreWords { moreLine(more) }
                 if !content.choices.isEmpty { choices.padding(.top, 8) }
