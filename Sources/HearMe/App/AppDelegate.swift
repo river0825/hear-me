@@ -10,7 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkey = HotkeyMonitor()
     private var ptt = PushToTalkMachine()
     private let settingsWindow = SettingsWindowController()
-    private let correctionWindow = CorrectionWindowController()
+    let wordsWindow = MyWordsWindowController()
+    var words: MyWords { pipeline.words }
     private var cancellables = Set<AnyCancellable>()
     let fixHotkey = FixHotkey()
     private(set) var fixPanel: FixPanelController!
@@ -59,7 +60,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pipeline.isHovered = { [weak self] in self?.hud.isHovered ?? false }
         pipeline.isMenuOpen = { [weak self] in self?.isRedoMenuOpen ?? false }
         pipeline.inputWatch.isOurs = { [weak self] in self?.statusItem.button?.window?.frame.contains($0) ?? false }
-        fixPanel = FixPanelController(store: .shared)
+        fixPanel = FixPanelController(known: { [weak self] in
+            guard let self else { return [] }
+            return self.words.undoable(self.fixedPaste?.words.filter { $0.back == nil }.map(\.swap) ?? [])
+        }, remember: { [weak self] items, old, new in
+            guard let self else { return false }
+            return self.words.remember(items, old: old, new: new, app: self.fixedPaste?.bundleId)
+        })
         fixPanel.onDone = { [weak self] in self?.fixed($0, $1) }
         setupStatusItem()
         bindPipeline()
@@ -98,6 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         edit.addItem(withTitle: "貼上", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "全選", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let main = NSMenu()
+        edit.addItem(withTitle: "關閉視窗", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         main.addItem(NSMenuItem())      // the application menu slot
         let item = NSMenuItem()
         item.submenu = edit
@@ -215,6 +223,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(recentItem)
         }
 
+        if let pasted = pipeline.pasted, pasted.isPasted, !pasted.replaceable.isEmpty {
+            let items = MyWordsText.items(pasted.replaceable, short: true) { [weak self] in self?.takeBack($0) }
+            if items.count == 1 { menu.addItem(items[0]) } else {
+                let item = NSMenuItem(title: "改回換過的詞", action: nil, keyEquivalent: ""), sub = NSMenu()
+                items.forEach(sub.addItem)
+                item.submenu = sub
+                menu.addItem(item)
+            }
+        }
         if let pasted = pipeline.pasted, pasted.isPasted {
             let title = "翻譯／換語氣", keys = settings.redoKeys.map { "（\($0)）" } ?? ""
             let problem = pipeline.redoProblem()
@@ -233,7 +250,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             fix.keyEquivalentModifierMask = settings.fixHotkey == .controlCommandE ? [.control, .command] : [.control, .option, .command]
         }
         menu.addItem(fix)
-        menu.addItem(NSMenuItem(title: "已記住的更正…", action: #selector(openCorrections), keyEquivalent: ""))
+        let asked = words.toConfirm.count
+        menu.addItem(NSMenuItem(title: asked > 0 ? "我的詞（\(asked) 個待確認）…" : "我的詞…", action: #selector(openWords), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "設定…", action: #selector(openSettings), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "檢查權限…", action: #selector(checkPermissions), keyEquivalent: ""))
@@ -306,8 +324,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if self.settings.fixHotkeyTaken == ok.fix { self.settings.fixHotkeyTaken = !ok.fix }
             if self.settings.redoHotkeyTaken == ok.redo { self.settings.redoHotkeyTaken = !ok.redo }
         }.store(in: &cancellables)
-        settings.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
+        // The settings are part of it.
+        words.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildMenu() }
+        }.store(in: &cancellables)
+        pipeline.$exchanging.removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.hud.relayout() }.store(in: &cancellables)
+        // Whoever uses one of the switches knows about them. Off means now, not from the next paste on.
+        Publishers.Merge(settings.$learnsWords.dropFirst(), settings.$readsBack.dropFirst()).receive(on: DispatchQueue.main).sink { [weak self] on in
+            self?.settings.sawWordsNews()
+            if !on { self?.pipeline.pasteWatch.drop() }
         }.store(in: &cancellables)
     }
 
@@ -398,6 +423,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .pasteAnyway: pasteAnyway()
         case .restore: redo(.restore)
         case .redo: redoLast()
+        case .takeBack(let id): if let l = line(id) { takeBack([l]) }
+        case .putBack(let id): if let l = line(id), closePanelsForRedo() { pipeline.putBack(l) }
+        case .moreWords: openMoreWords()
+        case .learn, .learnWithoutReading, .learnNothing: answerNews(action)
         }
     }
 
@@ -423,7 +452,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 while hud.menuPlace == nil, Date() < end { try? await Task.sleep(nanoseconds: 20_000_000) }
                 guard let place = hud.menuPlace, let pasted = pipeline.pasted, pipeline.redoBlock == nil else { return }
                 EventLog.record("redo-menu")
-                openRedoMenu(RedoMenu.make(pasted, restoreOnly: pipeline.redoProblem() != nil) { [weak self] in self?.redo($0) }, place)
+                openRedoMenu(RedoMenu.make(pasted, restoreOnly: pipeline.redoProblem() != nil, onBack: { [weak self] in self?.takeBack($0) }) { [weak self] in self?.redo($0) }, place)
             }
         }
     }
@@ -452,9 +481,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
-    @objc private func openSettings() { settingsWindow.show(settings: settings) }
+    @objc private func openSettings() { settingsWindow.show(words) { [weak self] in if let self { self.wordsWindow.show(self.words, tab: $0, always: true) } } }
 
-    @objc private func openCorrections() { correctionWindow.show(store: .shared) }
+    /// The menu says how many wait, so that is what it opens.
+    @objc func openWords() { wordsWindow.show(words, tab: words.toConfirm.isEmpty ? .known : .asked) }
+
+    // MARK: 我的詞
+
+    private func takeBack(_ lines: [WordLine]) { if closePanelsForRedo() { pipeline.takeBack(lines) } }
+
+    private func line(_ id: String) -> WordLine? { pipeline.pasted?.words.first { $0.id == id } }
+
+    private func openMoreWords() {
+        guard !isRedoMenuOpen, let p = pipeline.pasted, let place = hud.moreWordsPlace else { return }
+        let rest = HUDContent.split(p.words, most: hud.linesForWords).rest
+        let menu = NSMenu()
+        MyWordsText.items(rest, { [weak self] in self?.takeBack($0) }, all: p.replaceable).forEach(menu.addItem)
+        isRedoMenuOpen = true
+        openRedoMenu(menu, place)
+        isRedoMenuOpen = false
+    }
+
+    private func answerNews(_ a: HUDAction) {
+        settings.sawWordsNews()
+        switch a {
+        case .learnWithoutReading:
+            settings.readsBack = false
+            pipeline.notify(HUDNotice(title: "不會回頭讀", detail: "在「改這句」改的照樣會記住。想打開：設定 →「我的詞」。", seconds: 5))
+        case .learnNothing:
+            settings.learnsWords = false
+            pipeline.notify(HUDNotice(title: "不會自動記了", detail: "想再打開：設定 →「我的詞」。", seconds: 5))
+        default: pipeline.dismissResult()
+        }
+        EventLog.record("words-news", detail: a == .learn ? "yes" : a == .learnNothing ? "no" : "no-reading")
+    }
 
     @objc private func openPermission() {
         // Asking also puts Hear Me in the list, so the user only has to flip the switch.
@@ -488,20 +548,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         answerPanel.close()
         let onlyOnClipboard = pipeline.unpastedText == last.output
         pipeline.dismissResult()
+        fixing = last.id        // before the panel opens: it asks which words were put in
         // Fixed and copied before: go on from there, or the first fix would be lost.
         if let copy = pipeline.fixedCopy { fixPanel.open(copy, origin: .copied, translated: last.translated ?? false) }
         // Remembered but not copied: the fix must not come undone when the whole sentence is copied next time.
         else {
             let kept = pipeline.remembered.flatMap { $0.entry == last.id ? $0.text : nil }
-            let sentence = kept ?? CorrectionStore.shared.apply(last.output).0
+            let sentence = kept ?? words.corrections.apply(last.output).0
             fixPanel.open(sentence, origin: onlyOnClipboard ? .unpasted : .pasted,
                           shows: sentence == last.output ? .asPasted : kept == nil ? .corrected : .fixed, translated: last.translated ?? false)
         }
-        fixing = last.id
     }
 
     /// The history line in the panel.
     private var fixing: UUID?
+    /// The same as it was pasted, when it is still the last one.
+    private var fixedPaste: Pasted? { pipeline.pasted.flatMap { $0.historyId == (fixing ?? $0.historyId) ? $0 : nil } }
 
     private func fixed(_ result: FixPanelController.Result, _ sentence: String) {
         // Asked now, not when the panel opened: the user may have pasted the old sentence meanwhile.
@@ -534,6 +596,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch pipeline.state {
         case .done:
             let canFix = pipeline.mode == .dictate && settings.fixHotkey != .off && !settings.fixHotkeyTaken
+            if pipeline.report.isWordsNews { return announce(HUDContent.newsTitle + "。" + HUDContent.news.joined() + "不要回頭讀，或都不要記，可以到設定的「我的詞」關掉。") }
+            if pipeline.report.showsWords, let p = pipeline.pasted, !p.words.isEmpty {
+                // The two words sound the same, so reading them out tells nothing.
+                let back = p.words.filter { $0.back != nil }, left = p.replaceable
+                let how = left.isEmpty ? "" : settings.redoKeys != nil ? "要改回，按 Control Option Command R。" : "要改回，可以從選單列的 Hear Me 選。"
+                return announce(back.isEmpty ? pipeline.report.title + "。有 \(p.words.count) 個詞換成「我的詞」的寫法。" + (pipeline.report.caution ?? "") + how
+                                : MyWordsText.line(back.last!, in: p) + how)
+            }
             announce(pipeline.report.title + "。" + ModelLanguages.spoken(pipeline.report.note ?? "")
                 + (!pipeline.report.opensSystemSettings ? "" : Polisher.waiting != nil ? "可以從選單列的 Hear Me 打開設定。" : "到系統設定的 Apple Intelligence 與 Siri 打開。") + (pipeline.report.caution ?? "") + (pipeline.report.isNews ? "這次更新後，在終端機和寫程式的 App 會先整理再貼上。可以到設定的「每個 App 的語氣」改回原來的方式。" : "") + spokenKeys(canFix: canFix))
         case .notPasted(_, let noPermission):
@@ -565,7 +635,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = Diagnostics.fileName()
         panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
-        panel.message = "內容有版本、系統、權限狀態、貼上時所在的 App、事件時間與錯誤代碼。不含你說的話、剪貼簿、字典與更正。檔案只存在這台電腦，要不要傳給開發者由你決定。"
+        panel.message = "內容有版本、系統、權限狀態、貼上時所在的 App、事件時間與錯誤代碼。不含你說的話、剪貼簿和「我的詞」。檔案只存在這台電腦，要不要傳給開發者由你決定。"
         panel.prompt = "匯出"
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }

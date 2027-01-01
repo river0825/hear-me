@@ -20,7 +20,7 @@ final class MyWords: ObservableObject {
         var swap: Swap
         /// The second time: the word is not used at all any more.
         var stopped: Bool
-        fileprivate var correction: Correction?
+        var correction: Correction?
     }
 
     let settings: Settings, corrections: CorrectionStore, learned: LearnedStore

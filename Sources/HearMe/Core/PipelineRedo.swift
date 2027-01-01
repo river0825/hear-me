@@ -10,7 +10,7 @@ extension Pipeline {
         guard !isPasting, state == .idle || state.isFinished else { return .busy }
         guard let pasted else { return .nothing }
         guard pasted.isPasted else { return .notPasted }
-        if !pasted.canRestore, let problem = redoProblem() { return .model(problem) }
+        if !pasted.canRestore, pasted.replaceable.isEmpty, let problem = redoProblem() { return .model(problem) }
         return nil
     }
 
@@ -129,7 +129,9 @@ extension Pipeline {
     /// The HUD is gone, or says something else: bring the text back, so that the menu always opens at the same place.
     func showPasted() {
         guard let p = pasted, p.isPasted, state == .idle || state.isFinished else { return }
-        show(PasteReport(), of: p.shown.text)
+        var r = PasteReport()
+        r.showsWords = true
+        show(r, of: p.shown.text)
     }
 
     func stopRedo() {
@@ -158,7 +160,9 @@ extension Pipeline {
         guard time > pastedAt, !isMenuOpen() else { return }
         isTouched = true
         // The user went on: the line is in the way. A card is not put away, it says something that has to be read.
-        if case .done = state, report.isOneLine, Date().timeIntervalSince(shownAt) > 0.5, !isPasting, !isHovered(), !NSWorkspace.shared.isVoiceOverEnabled {
+        // A word that was put in has to be seen first.
+        let least = report.showsWords && pasted?.words.isEmpty == false ? 5 : 0.5
+        if case .done = state, report.isOneLine, Date().timeIntervalSince(shownAt) > least, !isPasting, !isHovered(), !NSWorkspace.shared.isVoiceOverEnabled {
             dismissResult()
         }
         stopWatchingIfUseless()

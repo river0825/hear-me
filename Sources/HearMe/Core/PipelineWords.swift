@@ -90,6 +90,12 @@ extension Pipeline {
         guard new.shown.text != p.shown.text else { pasted = new; return showWords() }
         let mine = beginQuiet()
         Task {
+            // Usually over before anybody could read it.
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if session == mine, isPasting { exchanging = Set(lines.map(\.id)) }
+        }
+        Task {
+            defer { if session == mine { exchanging = [] } }
             let outcome = await replaceShown(with: new.shown.text) { [weak self] in
                 // The user pasted it: now that is what the document says.
                 guard let self, self.session == mine else { return }
@@ -99,7 +105,7 @@ extension Pipeline {
             }
             guard session == mine else { return }
             EventLog.record("words-exchanged", chars: new.shown.text.count, app: p.bundleId, detail: outcome.eventName)
-            isPasting = false
+            (isPasting, exchanging) = (false, [])
             guard outcome == .replaced else {
                 let n = HUDNotice.wordsOnClipboard(outcome, back: failed != nil, then: failed)
                 return finish(.notice(n), after: n.seconds)

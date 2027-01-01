@@ -33,7 +33,10 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private(set) var plan: FixPlan = .unchanged
     private(set) var checks: [NSButton] = []
 
-    private let store: CorrectionStore
+    /// What was put in before and can be undone here.
+    private let known: () -> [Correction]
+    /// Saves what the user ticked, from the sentence before and after. False: it was not saved.
+    private let remember: ([FixPlan.Item], String, String) -> Bool
     private let closeButton = FocusButton(title: "", target: nil, action: nil)
     private let scroll = NSScrollView()
     private let preview = NSStackView()
@@ -51,8 +54,8 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     private var shows: Shown = .asPasted
     private var canSubmit: Bool { plan.canSubmit || (plan == .unchanged && shows != .asPasted) }
 
-    init(store: CorrectionStore) {
-        self.store = store
+    init(known: @escaping () -> [Correction] = { [] }, remember: @escaping ([FixPlan.Item], String, String) -> Bool = { _, _, _ in true }) {
+        (self.known, self.remember) = (known, remember)
         super.init()
         build()
     }
@@ -120,7 +123,7 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
 
     private func submit(copy: Bool) {
         let items = chosen, fixed = text
-        store.commit(items)
+        guard items.isEmpty || remember(items, original, fixed) else { return showHint("沒有存成功，請再試一次。也可以取消勾選，只複製整句。") }
         if copy { TextInjector.leaveOnClipboard(fixed) }
         close()
         onDone?(items.isEmpty ? .copied : .remembered(items, copied: copy), fixed)
@@ -186,9 +189,9 @@ final class FixPanelController: NSObject, NSTextViewDelegate, NSWindowDelegate {
     func refresh() {
         debounce?.invalidate()
         composing = false
-        plan = FixPlan.make(old: original, new: text, known: store.items, translated: translated)
+        plan = FixPlan.make(old: original, new: text, known: known(), translated: translated)
         checks = plan.items.map { item in
-            let title = item.forget.map { "忘掉先前的更正「\($0.wrong) → \($0.right)」" } ?? "以後把「\(item.wrong)」換成「\(item.right)」"
+            let title = item.forget.map { "以後不再把「\($0.wrong)」換成「\($0.right)」" } ?? "以後把「\(item.wrong)」換成「\(item.right)」"
             let box = FocusCheckbox(checkboxWithTitle: title, target: self, action: #selector(toggled(_:)))
             box.font = .systemFont(ofSize: 13)
             box.lineBreakMode = .byTruncatingTail

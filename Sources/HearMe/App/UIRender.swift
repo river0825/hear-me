@@ -104,6 +104,7 @@ enum UIRender {
             written.append(try hud(pipeline, settings, notch, to: dir.appendingPathComponent("hud-redo-working-\(name).png")))
         }
         (pipeline.redoing, pipeline.pasted) = (nil, nil)
+        written += try words(pipeline, settings, notch, to: dir)
         for (name, why) in [("differ", ModelLanguages.Status.differ(.init(mac: "繁體中文", siri: "英文"))), ("unknown", .unknown), ("same", .same), ("unsupported", .unsupported("泰文"))] {
             var r = PasteReport.notPolished
             r.explain(why)
@@ -127,21 +128,13 @@ enum UIRender {
             a.preview(q, .answered(q.rewritten!))
             written.append(try snapshot(a.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
-        let settingsView = NSHostingView(rootView: SettingsView(settings: settings, height: 1700))
-        written.append(try snapshot(settingsView, to: dir.appendingPathComponent("settings.png")))
-        let store = CorrectionStore(url: dir.appendingPathComponent("demo-corrections.json"))
-        store.learn(wrong: "登入業", right: "登入頁")
-        store.learn(wrong: "Irannote", right: "IronNote")
-        let correctionView = NSHostingView(rootView: CorrectionView(store: store))
-        written.append(try snapshot(correctionView, to: dir.appendingPathComponent("corrections.png")))
-        let empty = CorrectionStore(url: dir.appendingPathComponent("none.json"))
-        written.append(try snapshot(NSHostingView(rootView: CorrectionView(store: empty)), to: dir.appendingPathComponent("corrections-empty.png")))
+        written += try wordsWindow(to: dir)
         let old = "這個設定頁的界麵很清楚，但是按鈕太小。"
         for (name, new, needsPaste) in [
             ("fix-open", old, false), ("fix-edited", "這個設定頁的介面很清楚，但是按鈕太小。", false),
             ("fix-unpasted", "這個設定頁的介面很清楚，但是按鈕太小。", true), ("fix-deleted", "設定頁的界麵很清楚，但是按鈕太小。", false),
         ] {
-            let fix = FixPanelController(store: empty)
+            let fix = FixPanelController()
             fix.load(old, origin: needsPaste ? .unpasted : .pasted)
             fix.textView.string = new
             fix.refresh()
@@ -149,11 +142,11 @@ enum UIRender {
         }
         for (name, origin, shows) in [("fix-remembered", FixPanelController.Origin.pasted, FixPanelController.Shown.fixed),
                                       ("fix-remembered-unpasted", .unpasted, .corrected), ("fix-corrected", .pasted, .corrected)] {
-            let fix = FixPanelController(store: empty)
+            let fix = FixPanelController()
             fix.load("這個設定頁的介面很清楚，但是按鈕太小。", origin: origin, shows: shows)
             written.append(try snapshot(fix.panel.contentView!, to: dir.appendingPathComponent("\(name).png")))
         }
-        let sections = FixPanelController(store: empty)
+        let sections = FixPanelController()
         sections.load(long.text(oneLine: false))
         sections.textView.string = long.text(oneLine: false).replacingOccurrences(of: "限制：", with: "背景：")
         sections.refresh()
@@ -168,7 +161,7 @@ enum UIRender {
     static let flatScreen = ScreenMetrics(frame: NSRect(x: 0, y: 0, width: 1920, height: 1080), visibleFrame: NSRect(x: 0, y: 0, width: 1920, height: 1050))
 
     /// The HUD at the top of a stand-in screen with a menu bar and a window under it.
-    private static func hud(_ pipeline: Pipeline, _ settings: Settings, _ notch: Bool, to url: URL) throws -> URL {
+    static func hud(_ pipeline: Pipeline, _ settings: Settings, _ notch: Bool, to url: URL) throws -> URL {
         let screen = notch ? notchScreen : flatScreen, content = HUDContent(pipeline, settings: settings)
         var form = content.form
         if case .card = form {
@@ -187,7 +180,7 @@ enum UIRender {
         return try snapshot(NSHostingView(rootView: view), to: url)
     }
 
-    private static func snapshot(_ view: NSView, to url: URL) throws -> URL {
+    static func snapshot(_ view: NSView, to url: URL) throws -> URL {
         view.layoutSubtreeIfNeeded()
         var size = view.fittingSize
         if size.width < 1 || size.height < 1 { size = NSSize(width: 620, height: 720) }

@@ -38,7 +38,8 @@ struct MenuBarSpace: Equatable {
 /// Where the HUD goes: at the notch or under the menu bar, and never over the line being typed in.
 /// Pure arithmetic, so every case has a unit test (this Mac has no notch).
 struct HUDPlacement: Equatable {
-    enum Form: Equatable { case collapsed(lines: Int), strip(wide: Bool), card(height: CGFloat) }
+    /// `list`: a wide strip with lines under it, so that its buttons are where they always are.
+    enum Form: Equatable { case collapsed(lines: Int), strip(wide: Bool), list(height: CGFloat), card(height: CGFloat) }
     enum Look { case notch, flat }
     enum Layout {
         case card
@@ -71,6 +72,7 @@ struct HUDPlacement: Equatable {
         switch form {
         case .collapsed(let lines): p = collapsed(lines, s, avoid, menuBar)
         case .strip(let wide): p = expanded(wide ? wideStrip : stripSize, s, avoid)
+        case .list(let height): p = expanded(NSSize(width: wideStrip.width, height: min(maxCard, height)), s, avoid)
         case .card(let height): p = expanded(NSSize(width: cardWidth, height: min(maxCard, height)), s, avoid)
         }
         (p.notchWidth, p.safeTop, p.barHeight) = (s.notch?.width ?? 0, s.safeTop, s.barHeight)

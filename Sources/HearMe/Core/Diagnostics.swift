@@ -77,7 +77,7 @@ enum Diagnostics {
         let crashes = crashReports(in: crashDir).prefix(10).map { crashSummary($0) }
         return """
         Hear Me 診斷資料
-        不含你說的話、剪貼簿、字典與更正。
+        不含你說的話、剪貼簿和「我的詞」。
 
         [系統]
         \(summary.joined(separator: "\n"))

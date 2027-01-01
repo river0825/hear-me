@@ -85,7 +85,7 @@ struct HUDView: View {
     // MARK: results
 
     private var card: some View {
-        HStack(alignment: isStrip ? .center : .top, spacing: 10) {
+        HStack(alignment: isStrip && !isList ? .center : .top, spacing: 10) {
             icon(16).frame(width: 20, height: isStrip ? 24 : 18)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .top, spacing: 8) {
@@ -96,24 +96,77 @@ struct HUDView: View {
                 }
                 if !content.detail.isEmpty { small(content.detail, lines: content.detailLines) }
                 ForEach(Array(content.rows.enumerated()), id: \.offset) { small($0.element, lines: 1) }
-                if let extra = content.extra { small(extra, lines: 2).padding(.top, content.rows.isEmpty ? 0 : 3) }
+                if let extra = content.extra { small(extra, lines: content.choices.isEmpty ? 2 : 4).padding(.top, content.choices.isEmpty ? (content.rows.isEmpty ? 0 : 3) : 5) }
+                ForEach(content.words) { wordLine($0) }
+                if let more = content.moreWords { moreLine(more) }
+                if !content.choices.isEmpty { choices.padding(.top, 8) }
                 if content.action != nil, !buttonInTitle { button.padding(.top, 6) }
                 if !isStrip, content.hasRedo { redoButton.padding(.top, 6) }
             }
             closeButton("關閉", height: 24).padding(.vertical, isStrip ? 0 : -3).padding(.trailing, -4)
         }
         .padding(.horizontal, 14).padding(.vertical, isStrip ? 8 : 12)
-        .frame(width: !isStrip ? HUDPlacement.cardWidth : content.hasRedo ? HUDPlacement.wideStrip.width : HUDPlacement.stripSize.width, alignment: .leading)
+        .frame(width: !isStrip ? HUDPlacement.cardWidth : content.hasRedo || isList ? HUDPlacement.wideStrip.width : HUDPlacement.stripSize.width, alignment: .leading)
         .frame(maxHeight: HUDPlacement.maxCard)
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
         // 還是要貼上 is the only way back to the words: a click that just misses it must not close the card.
-        .onTapGesture { if content.action != .pasteAnyway { onClose() } }
+        .onTapGesture { if !content.staysOnClick { onClose() } }
+        .disabled(content.isBusy)
+    }
+
+    // MARK: the user's words
+
+    private func wordLine(_ w: HUDContent.Word) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(w.text).font(.system(size: 12)).foregroundStyle(primary).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading).help(w.text)
+            if let b = w.button { wordButton(b, w.label, "word:\(w.id)") }
+        }
+        .padding(.top, 2)
+    }
+
+    private func moreLine(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            Text(text).font(.system(size: 12)).foregroundStyle(secondary).lineLimit(2).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+            if content.hasMoreMenu { wordButton(.moreWords, text, "more") }
+        }
+        .padding(.top, 2)
+    }
+
+    private func wordButton(_ action: HUDAction, _ label: String, _ frame: String) -> some View {
+        Button { onAction(action) } label: {
+            face {
+                HStack(spacing: 5) {
+                    Text(action.label)
+                    if action == .moreWords { Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(secondary) }
+                }
+            }
+        }
+        .buttonStyle(.plain).help(label).accessibilityLabel(label).accessibilityHint(action == .moreWords ? "打開選單" : "")
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrame(frame, $0) }
+        .fixedSize()
+    }
+
+    private var choices: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(content.choices.enumerated()), id: \.offset) { i, c in
+                Button { onAction(c) } label: { face { Text(c.label) } }.buttonStyle(.plain)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrame("choice\(i)", $0) }
+            }
+        }
+        .fixedSize()
     }
 
     /// 改這句 belongs to the text that was pasted; the others answer the message above them.
     private var buttonInTitle: Bool { content.action == .fix && content.symbol == "checkmark.circle.fill" || content.action == .revert || content.action == .restore }
-    private var isStrip: Bool { if case .strip = content.form { return true } else { return false } }
+    private var isStrip: Bool {
+        switch content.form {
+        case .strip, .list: return true
+        default: return false
+        }
+    }
+    private var isList: Bool { if case .list = content.form { return true } else { return false } }
 
     @ViewBuilder private var button: some View {
         if let action = content.action {

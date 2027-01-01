@@ -170,11 +170,16 @@ final class HUDPanel {
         let content = content, (screen, menuBar) = measured ?? measure()
         measured = (screen, menuBar)
         var form = content.form
-        if case .card = form {
+        func fittingHeight() -> CGFloat {
             // Measured as a card: `place` may still be the small form of the state before.
             draw(content, HUDPlacement.make(form, on: screen))
             hosting.layoutSubtreeIfNeeded()
-            form = .card(height: ceil(hosting.fittingSize.height))
+            return ceil(hosting.fittingSize.height)
+        }
+        switch form {
+        case .card: form = .card(height: fittingHeight())
+        case .list: form = .list(height: fittingHeight())
+        default: break
         }
         place = HUDPlacement.make(form, on: screen, avoid: reading.avoid, menuBar: menuBar)
         draw(content, place)
@@ -199,6 +204,15 @@ final class HUDPanel {
         return (hosting, NSPoint(x: f.minX, y: hosting.isFlipped ? f.maxY + 4 : hosting.bounds.height - f.maxY - 4))
     }
 
+    /// How many lines of words fit: fewer on a card that says something else too.
+    var linesForWords: Int { if case .list = content.form { return 4 } else { return 2 } }
+
+    /// Under 看其他的.
+    var moreWordsPlace: (view: NSView, point: NSPoint)? {
+        guard panel.isVisible, let f = frames["more"] else { return nil }
+        return (hosting, NSPoint(x: f.minX, y: hosting.isFlipped ? f.maxY + 4 : hosting.bounds.height - f.maxY - 4))
+    }
+
     private func act(_ action: HUDAction) {
         onAction(action)
         // It leads somewhere else; the message has done its job.
@@ -206,7 +220,10 @@ final class HUDPanel {
     }
 
     private func close() {
-        if pipeline.state.isFinished { pipeline.dismissResult() } else if closeShown { onCancel() }
+        if pipeline.state.isFinished {
+            if pipeline.report.isWordsNews, case .done = pipeline.state { settings.sawWordsNews() }
+            pipeline.dismissResult()
+        } else if closeShown { onCancel() }
     }
 
     // MARK: listening: clicks go through until the pointer has rested on it

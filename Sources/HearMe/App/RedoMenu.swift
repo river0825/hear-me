@@ -4,7 +4,8 @@ import AppKit
 @MainActor
 enum RedoMenu {
     /// `restoreOnly`: there is no model, but the way back works without it.
-    static func make(_ p: Pasted, restoreOnly: Bool, onChoose: @escaping (RedoChoice) -> Void) -> NSMenu {
+    /// `onBack`: 改回 comes first, because it is the only way there with the keyboard.
+    static func make(_ p: Pasted, restoreOnly: Bool, onBack: (([WordLine]) -> Void)? = nil, onChoose: @escaping (RedoChoice) -> Void) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         // Says which text it is about.
@@ -14,8 +15,13 @@ enum RedoMenu {
         if p.isTerminal { head.subtitle = "終端機裡不能直接換，新的會放到剪貼簿" }
         menu.addItem(head)
 
+        if let onBack, !p.replaceable.isEmpty {
+            menu.addItem(.separator())
+            MyWordsText.items(p.replaceable, onBack).forEach(menu.addItem)
+        }
+
         func add(_ choice: RedoChoice, _ title: String, _ subtitle: String? = nil, isCurrent: Bool = false) {
-            let item = ChoiceItem(title, isCurrent ? nil : { onChoose(choice) })
+            let item = ActionItem(title, isCurrent ? nil : { onChoose(choice) })
             item.subtitle = subtitle
             item.setAccessibilityLabel(subtitle.map { "\(title)，\($0)" } ?? title)
             item.state = isCurrent ? .on : .off
@@ -39,17 +45,5 @@ enum RedoMenu {
     /// Opens without making Hear Me the active app, so the text field in front keeps the caret. Returns when it is closed.
     static func open(_ menu: NSMenu, at place: (view: NSView, point: NSPoint)) {
         menu.popUp(positioning: nil, at: place.point, in: place.view)
-    }
-
-    private final class ChoiceItem: NSMenuItem {
-        private let run: (() -> Void)?
-        init(_ title: String, _ run: (() -> Void)?) {
-            self.run = run
-            super.init(title: title, action: #selector(chosen), keyEquivalent: "")
-            target = self
-        }
-        required init(coder: NSCoder) { fatalError("not from a nib") }
-        // After the menu is gone: the keyboard has to be back at the app in front.
-        @objc private func chosen() { if let run { DispatchQueue.main.async(execute: run) } }
     }
 }

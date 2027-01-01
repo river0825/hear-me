@@ -3,6 +3,10 @@ import Foundation
 /// What a button on the HUD does. `.redo` opens the menu with languages and tones and stands beside another one.
 enum HUDAction: Equatable {
     case fix, openPermission, openMicrophone, openModelSettings, revert, pasteAnyway, restore, redo
+    /// A word of the user's that was put in, by how it is written. `moreWords` opens a menu with the others.
+    case takeBack(String), putBack(String), moreWords
+    /// The answers to the word about learning.
+    case learn, learnWithoutReading, learnNothing
 }
 
 /// A message on the HUD: what happened, then what to do about it.

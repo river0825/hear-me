@@ -19,12 +19,66 @@ struct HUDContent: Equatable {
     /// Beside the text, while nothing else is there.
     var hint: String?
     var level: Float = 0
+    /// The user's words that were put in, each with its button.
+    struct Word: Equatable, Identifiable {
+        var id: String, text: String, button: HUDAction?
+        /// What VoiceOver says for the button: the two words sound the same.
+        var label = ""
+    }
+    var words: [Word] = []
+    /// What is not on the lines: 還有「介面」.
+    var moreWords: String?
+    var hasMoreMenu = false
+    /// More than one answer, all alike.
+    var choices: [HUDAction] = []
+    /// The text is being exchanged: no button does anything.
+    var isBusy = false
+    /// A click beside the buttons must not put it away.
+    var staysOnClick: Bool { action == .pasteAnyway || !words.isEmpty || !choices.isEmpty }
+
+    /// Three lines of `all`, or four when that is all of them; and the rest. A word that was taken back from the menu
+    /// comes up, or nobody would see what happened.
+    static func split(_ all: [WordLine], most: Int) -> (shown: [WordLine], rest: [WordLine]) {
+        guard all.count > most else { return (all, []) }
+        var shown = Array(all.prefix(most - 1)), hidden = Array(all.dropFirst(most - 1))
+        for l in hidden where l.back != nil {
+            if shown.count > most - 1 {
+                guard let done = shown.firstIndex(where: { $0.back != nil }) else { break }
+                shown.remove(at: done)
+            }
+            shown.append(l)
+            hidden.removeAll { $0.id == l.id }
+        }
+        return (shown, hidden.filter { $0.back == nil })
+    }
+
+    @MainActor
+    private mutating func list(_ p: Pasted, _ pipeline: Pipeline) {
+        let (shown, rest) = Self.split(p.words, most: detail.isEmpty && rows.isEmpty && extra == nil ? 4 : 2)
+        let canChange = p.shown.language == .same && !p.pastedByHand
+        words = shown.map { l in
+            if pipeline.exchanging.contains(l.id) { return Word(id: l.id, text: l.back == nil ? "正在改回…" : "正在換回去…", button: nil) }
+            return Word(id: l.id, text: MyWordsText.line(l, in: p), button: !canChange ? nil : l.back == nil ? .takeBack(l.id) : .putBack(l.id),
+                        label: l.back == nil ? MyWordsText.back(l) : "還是要換成「\(l.swap.written)」")
+        }
+        if !rest.isEmpty {
+            moreWords = "還有" + MyWordsText.quoted(rest.prefix(2).map(\.swap.written)) + (rest.count > 2 ? "等 \(rest.count) 個" : "")
+            hasMoreMenu = canChange
+        } else if p.words.count > shown.count { moreWords = "都改回了。" }
+        isBusy = pipeline.isPasting
+    }
 
     var form: HUDPlacement.Form {
         if isLive { return .collapsed(lines: detail.isEmpty ? 1 : 2) }
+        if detail.isEmpty && rows.isEmpty && extra == nil && !words.isEmpty { return .list(height: 0) }
         return detail.isEmpty && rows.isEmpty && extra == nil ? .strip(wide: hasRedo) : .card(height: 0)
     }
     static let slow: TimeInterval = 8
+
+    static let newsTitle = "已貼上。從現在起會記住你的詞"
+    /// What is learned, then what has to be read for it: that Hear Me looks into another app again is what nobody expects.
+    static let news = ["聽錯的字，你同樣改兩次，以後就照你的寫法。常說的詞會先問你。",
+                       "為了知道你改了什麼，貼上後 1 分鐘內會回頭讀剛貼上的那一段，不讀其他文字，密碼欄位一律不讀。只存詞和用在哪個 App，不存句子，都留在這台 Mac。"]
 
     @MainActor
     init(_ p: Pipeline, settings: Settings, escCancels: Bool = true, polishingFor: TimeInterval = 0) {
@@ -64,7 +118,10 @@ struct HUDContent: Equatable {
                 if rows.isEmpty { detail = r.caution ?? "" } else { extra = r.caution }
             } else { extra = r.caution }
             if r.isNews { extra = "這次更新後，在終端機和寫程式的 App 會先整理再貼上。" }
+            if r.isWordsNews { (title, detail, extra, detailLines, choices) = (Self.newsTitle, Self.news[0], Self.news[1], 2, [.learn, .learnWithoutReading, .learnNothing]) }
+            if r.showsWords, let pasted = p.pasted { list(pasted, p) }
         case .notPasted(_, let noPermission):
+            defer { if p.report.showsWords, let pasted = p.pasted { list(pasted, p) } }
             (symbol, tint, title) = (noPermission ? "lock.fill" : "exclamationmark.triangle.fill", .orange, "沒貼上，請按 ⌘V")
             detail = noPermission ? "文字已在剪貼簿。允許「輔助使用」後就會自動貼上。" : "文字已在剪貼簿。先點一下要輸入的位置，再按 ⌘V。"
         case .error(let n), .notice(let n):
@@ -84,6 +141,7 @@ extension HUDAction {
     @MainActor
     static func of(_ pipeline: Pipeline) -> HUDAction? {
         switch pipeline.state {
+        case .done where pipeline.report.isWordsNews: return nil
         case .done where pipeline.report.isNews: return .revert
         case .done where pipeline.report.opensSystemSettings: return .openModelSettings
         case .done where pipeline.report.pastedByHand: return nil
@@ -105,7 +163,7 @@ extension HUDAction {
         case .notice(let n), .error(let n): return n.offersRedo
         case .done:
             let r = pipeline.report
-            guard pipeline.mode == .dictate, !r.isNews, !r.opensSystemSettings else { return false }
+            guard pipeline.mode == .dictate, !r.isNews, !r.isWordsNews, !r.opensSystemSettings else { return false }
             guard let problem = pipeline.redoProblem() else { return true }
             // It can be switched on: the button then says how. On a Mac that never will, it would lead nowhere.
             return r.fallback == .none && problem.action != nil
@@ -121,6 +179,12 @@ extension HUDAction {
         case .revert: return "改回原來的方式"
         case .openPermission, .openMicrophone, .openModelSettings: return "打開設定"
         case .pasteAnyway: return "還是要貼上"
+        case .takeBack: return "改回"
+        case .putBack: return "還是要換"
+        case .moreWords: return "看其他的"
+        case .learn: return "好"
+        case .learnWithoutReading: return "不要回頭讀"
+        case .learnNothing: return "都不要記"
         }
     }
 }

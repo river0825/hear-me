@@ -161,6 +161,8 @@ final class Pipeline: ObservableObject {
     /// The user's own words: what is put in, and what is learned.
     let words: MyWords
     let pasteWatch = PasteWatch()
+    /// Words whose 改回 takes long enough to say so.
+    @Published var exchanging: Set<String> = []
     /// How many dictations there were: the word about learning waits for the third.
     var dictations: () -> Int = { History.shared.recent(3).count }
     private let capture = AudioCapture()

@@ -3,16 +3,49 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var settings: Settings
-    @State private var dictionaryText: String
+    @ObservedObject var words: MyWords
+    private let openWords: (MyWordsModel.Tab) -> Void
     /// Taller only for the evidence picture.
     private let height: CGFloat
     @State private var newBundleId = ""
     @State private var newTone: Tone = .general
 
-    init(settings: Settings, height: CGFloat = 720) {
-        self.settings = settings
-        self.height = height
-        _dictionaryText = State(initialValue: settings.dictionary.joined(separator: "\n"))
+    init(_ words: MyWords, height: CGFloat = 720, openWords: @escaping (MyWordsModel.Tab) -> Void = { _ in }) {
+        (settings, self.words, self.height, self.openWords) = (words.settings, words, height, openWords)
+    }
+
+    // MARK: 我的詞
+
+    private var wordsSection: some View {
+        Section("我的詞") {
+            Toggle("自動記住我的詞", isOn: $settings.learnsWords)
+            Text(settings.learnsWords
+                 ? "常說、但不確定怎麼寫的詞會先問你，你選了才會用。只存詞、次數、日期、用在哪些 App，和常一起出現的詞；不存句子和錄音，都留在這台 Mac。"
+                 : "關著：不會自動記新的，自動記住的也先不用，但還留著，再打開就接著用。你自己加的、在「改這句」按「記住」的，照常會換。\n要刪掉，打開「我的詞」，按「清除」。")
+                .font(.system(size: 12))
+            Toggle("貼上後回頭讀，看我改了哪些字", isOn: $settings.readsBack).disabled(!settings.learnsWords).padding(.leading, 20)
+                .accessibilityHint("只讀 Hear Me 剛貼上的那一段")
+            Text(settings.learnsWords
+                 ? "貼上後 1 分鐘內，只讀 Hear Me 剛貼上的那一段，不讀也不存其他文字。同一個詞同樣改兩次就記住。密碼欄位、終端機一律不讀。\n關掉後，在「改這句」改的照樣會記住。"
+                 : "「自動記住」關著時不會讀。")
+                .font(.system(size: 12)).padding(.leading, 20)
+            if settings.learnsWords, !settings.wordsNewsSeen {
+                HStack {
+                    Text("還沒開始：下次貼上時會先告訴你。").font(.system(size: 12))
+                    Spacer()
+                    Button("現在開始") { settings.sawWordsNews() }
+                }
+            }
+            HStack(spacing: 4) {
+                if words.isBroken { Text("讀不到記住的詞") } else {
+                    let n = words.rows.count, asked = words.toConfirm.count
+                    Text(n > 0 ? "已記住 \(n) 個" : asked > 0 ? "還沒有記住的詞" : "還沒有詞")
+                    if asked > 0 { Button("\(asked) 個待確認") { openWords(.asked) }.buttonStyle(.link) }
+                }
+                Spacer()
+                Button("打開「我的詞」…") { openWords(.known) }
+            }
+        }
     }
 
     var body: some View {
@@ -60,7 +93,7 @@ struct SettingsView: View {
                 Text("「AI 提示」用在終端機、VS Code、Claude 這類 App：把你說的話分成目標、背景、限制、驗收，只有你說過的段落才會出現。要換用哪些 App，看下面的「每個 App 的語氣」。翻成英文可能有錯，送出前請看一下。")
                     .font(.system(size: 12))
                 Toggle("貼上後把剪貼簿還原", isOn: $settings.restoreClipboard)
-                Toggle("晶晶體：修英文技術詞拼字（內建開發用語＋字典），中英之間加空格", isOn: $settings.devVocabulary)
+                Toggle("晶晶體：修英文技術詞拼字（內建開發用語＋我的詞），中英之間加空格", isOn: $settings.devVocabulary)
                 LabeledContent("裝置端模型") { Text(Polisher.availability).foregroundStyle(.secondary) }
                 if let languages = Polisher.languageMismatch {
                     Text(languages.advice + "Siri 之後也會改用\(languages.mac)。").font(.system(size: 12))
@@ -104,14 +137,7 @@ struct SettingsView: View {
                     Button("恢復預設清單") { settings.appTones = Settings.defaultAppTones }
                 }
             }
-            Section("個人字典（一行一個：人名、產品、術語）") {
-                TextEditor(text: $dictionaryText)
-                    .font(.body.monospaced())
-                    .frame(minHeight: 90)
-                    .onChange(of: dictionaryText) { _, new in
-                        settings.dictionary = new.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                    }
-            }
+            wordsSection
             Section("記錄") {
                 LabeledContent("聽寫記錄檔（只存在本機）") {
                     Button("在 Finder 顯示") { NSWorkspace.shared.activateFileViewerSelecting([History.shared.url]) }
@@ -148,9 +174,9 @@ struct SettingsView: View {
 final class SettingsWindowController {
     private var window: NSWindow?
 
-    func show(settings: Settings) {
+    func show(_ words: MyWords, openWords: @escaping (MyWordsModel.Tab) -> Void) {
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(settings: settings)))
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(words, openWords: openWords)))
             w.title = "Hear Me 設定"
             w.styleMask = [.titled, .closable, .miniaturizable]
             w.isReleasedWhenClosed = false
