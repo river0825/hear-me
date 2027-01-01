@@ -138,6 +138,31 @@ final class PasteWatchTests: XCTestCase {
         XCTAssertEqual(f.read.count, n)
     }
 
+    /// The look may end in the same moment the switch goes off, before anybody has told the watcher.
+    func testWhatWasSeenIsNotKeptOnceTheSwitchIsOff() async {
+        for isOn in [true, false] {
+            let s = Settings(defaults: UserDefaults(suiteName: "hearme-test-\(UUID().uuidString)")!)
+            s.sawWordsNews()
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let words = MyWords(settings: s, corrections: CorrectionStore(url: dir.appendingPathComponent("c.json")), learned: LearnedStore(url: dir.appendingPathComponent("l.json")))
+            let p = Pipeline(settings: s, words: words), text = "晴川社那邊的合約明天要寄。", f = Field(text)
+            let v = Pasted.Version(tone: .general, base: text, text: text), field = f.field
+            p.pasted = Pasted(raw: text, localeId: "zh_TW", bundleId: "com.example.chat", appName: nil, first: v, shown: v)
+            (p.pastePid, p.pasteField) = (getpid(), { field })
+            p.pasteWatch.isSecure = { false }
+            p.pasteWatch.step = 0.02
+            p.readBack()
+            await wait()
+            f.type("青川舍", over: "晴川社")
+            await wait()
+            s.readsBack = isOn
+            p.pasteWatch.stop()
+            await wait()
+            XCTAssertEqual(words.learned.pending.map(\.text), isOn ? ["青川舍"] : [])
+        }
+    }
+
     func testAPasswordBoxOrAnotherAppEndsIt() async {
         let f = Field(pasted), w = PasteWatch(), g = Field(pasted), v = PasteWatch()
         var secure = false, inFront = true

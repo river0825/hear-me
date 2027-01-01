@@ -184,9 +184,10 @@ enum UITest {
         check("dictation is refused while editing", fix.isOpen && !pipeline.isListening)
         shot(fix.panel, "05-dictation-refused")
         await key(tab)
-        check("Tab moves to the checkbox", fix.checks.first != nil && fix.panel.firstResponder === fix.checks.first)
+        // On a busy machine a key takes longer than `key` waits.
+        check("Tab moves to the checkbox", await until { fix.checks.first != nil && fix.panel.firstResponder === fix.checks.first })
         await key(tab, .maskShift)
-        check("⇧Tab moves back to the text", fix.panel.firstResponder === fix.textView)
+        check("⇧Tab moves back to the text", await until { fix.panel.firstResponder === fix.textView })
         await key(enter)
         check("Enter remembers and closes", await until { !fix.isOpen } && store.items.map { $0.wrong + $0.right } == ["界麵介面"])
         _ = await until { hud.panel.isVisible }

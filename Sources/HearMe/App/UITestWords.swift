@@ -70,7 +70,7 @@ extension UITest {
             pipeline.watchInput(in: NSRunningApplication.current)
             pipeline.debugSet(state: .done(text), finalText: "", volatileText: "", report: r)
             _ = await until { hud.panel.isVisible && hud.panel.alphaValue == 1 }
-            await wait(0.2)
+            await wait(0.65)        // no button for a word works sooner after the one before it
         }
         func settled() async { _ = await until(5) { pipeline.state.isFinished && !pipeline.isPasting }; await wait(0.25) }
         func kept(_ word: String) -> [String] { words.rows.first { $0.text == word }?.word?.keep ?? [] }
@@ -91,6 +91,9 @@ extension UITest {
         await press(hud, "word:拾光簿")
         await settled()
         check("還是要換: \(field.string)", field.string == before + "拾光簿明天要用。" && kept("拾光簿").isEmpty)
+        await press(hud, "word:拾光簿")
+        await settled()
+        check("nor does the second half of this one: \(field.string)", field.string == before + "拾光簿明天要用。" && kept("拾光簿").isEmpty)
         check("the line offers 改回 again", HUDContent(pipeline, settings: settings).words.first?.button == .takeBack("拾光簿"))
 
         // A click beside the buttons.

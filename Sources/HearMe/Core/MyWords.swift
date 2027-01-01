@@ -155,8 +155,11 @@ final class MyWords: ObservableObject {
     /// The user ticked these in the panel. False: not everything was saved.
     @discardableResult
     func remember(_ items: [FixPlan.Item], old: String, new: String, app: String?, now: Date = Date()) -> Bool {
-        let ok = corrections.commit(items)
-        for c in items.compactMap(\.forget) { learned.takenBack(heard: c.wrong, written: c.right) }
+        var ok = corrections.commit(items)
+        for c in items.compactMap(\.forget) {
+            if !rows.contains(where: { $0.text == c.right }), !learned.pending.contains(where: { $0.text == c.right }) { ok = put(inDictionary: [c.right]) && ok }
+            learned.takenBack(heard: c.wrong, written: c.right)
+        }
         let right = Set(items.filter { $0.forget == nil }.map(\.right))
         guard !right.isEmpty else { return ok }
         // Where and with what it was said is noticed by itself, so not while that is off.

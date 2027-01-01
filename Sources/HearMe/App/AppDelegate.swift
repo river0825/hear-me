@@ -428,8 +428,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .pasteAnyway: pasteAnyway()
         case .restore: redo(.restore)
         case .redo: redoLast()
-        case .takeBack(let id): if let l = line(id) { takeBack([l]) }
-        // It comes up where 改回 was: the second half of a double click is not meant for it.
+        // Each comes up where the other was: the second half of a double click is not meant for it.
+        case .takeBack(let id): if Date().timeIntervalSince(pipeline.shownAt) > 0.6, let l = line(id) { takeBack([l]) }
         case .putBack(let id): if Date().timeIntervalSince(pipeline.shownAt) > 0.6, let l = line(id), closePanelsForRedo() { pipeline.putBack(l) }
         case .moreWords: openMoreWords()
         case .learn, .learnWithoutReading, .learnNothing: answerNews(action)

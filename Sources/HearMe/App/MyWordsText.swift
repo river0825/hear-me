@@ -74,7 +74,7 @@ enum MyWordsText {
     static func message(_ r: MyWords.Result) -> String {
         switch r {
         case .added(let w): return "加入「\(w)」了。"
-        case .addedButReplaced(let w, let by): return "加入「\(w)」了。現在聽到它還是會換成「\(by)」；不要換的話，修改「\(by)」拿掉。"
+        case .addedButReplaced(let w, let by): return "加入「\(w)」了。現在聽到它還是會換成「\(by)」；不要換的話，按「\(by)」的修改，拿掉「\(w)」。"
         case .addedPair(let h, let w): return "以後聽到「\(h)」就換成「\(w)」。"
         case .addedMany(let n, let skipped): return "加入 \(n) 個了" + (skipped > 0 ? "，\(skipped) 個已經有了或太短、太長。" : "。")
         case .renamed(let a, let b): return "「\(a)」改成「\(b)」了。"

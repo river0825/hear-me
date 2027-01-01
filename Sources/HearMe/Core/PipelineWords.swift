@@ -17,11 +17,15 @@ extension Pasted {
     var canPutBack: Bool { shown.language == .same && !pastedByHand && whole?.shown != nil }
 
     /// What every `written` of the sentence was, in the order they were said: one of the mishearings, or the word itself.
+    /// With other capitals it is still the word itself.
     private func origins(_ s: MyWords.Swap) -> [String] {
         var out: [String] = [], rest = said[...]
         let forms = (s.heards + [s.written]).sorted { $0.count > $1.count }
         while !rest.isEmpty {
-            if let f = forms.first(where: { rest.hasPrefix($0) }) { out.append(f); rest = rest.dropFirst(f.count) } else { rest = rest.dropFirst() }
+            if let (f, r) = forms.lazy.compactMap({ f in rest.range(of: f, options: [.caseInsensitive, .anchored]).map { (f, $0) } }).first {
+                out.append(f == s.written ? f : String(rest[r]))
+                rest = rest[r.upperBound...]
+            } else { rest = rest.dropFirst() }
         }
         return out
     }
@@ -30,7 +34,8 @@ extension Pasted {
     private func asHeard(_ s: MyWords.Swap, in text: String) -> String? {
         let parts = text.components(separatedBy: s.written), from = origins(s)
         guard parts.count > 1 else { return text }
-        let isOne = s.heards.count == 1 && !from.contains(s.written)
+        // One mishearing, and either nothing else it can have been or only one place the user can mean.
+        let isOne = s.heards.count == 1 && (!from.contains(s.written) || (parts.count == 2 && from.contains { $0 != s.written }))
         guard isOne || (from.count == parts.count - 1 && from.contains { $0 != s.written }) else { return nil }
         return parts.dropFirst().enumerated().reduce(parts[0]) { $0 + (isOne ? s.heard : from[$1.offset]) + $1.element }
     }
@@ -80,10 +85,11 @@ extension Pipeline {
     func readBack() {
         guard let p = pasted, p.isPasted, settings.learnsWords, settings.readsBack, settings.wordsNewsSeen, !p.isTerminal, !Settings.hasTerminalInside(p.bundleId),
               p.shown.tone != .aiPrompt, p.shown.language == .same, !Words.isPrivate(p.shown.text), let target = pastedApp?.processIdentifier ?? pastePid else { return }
-        let text = p.shown.text, swaps = p.replaceable.map(\.swap), app = p.bundleId, words = words
+        let text = p.shown.text, swaps = p.replaceable.map(\.swap), app = p.bundleId, words = words, settings = settings
         pasteWatch.start(text, isInFront: { [weak self] in self?.pastePid != nil || NSWorkspace.shared.frontmostApplication?.processIdentifier == target },
                          in: pasteField ?? { PasteField.focused(in: target) }) {
-            guard !Words.isPrivate($0) else { return }
+            // Asked again here: the look may end before the watcher is told that it was switched off.
+            guard settings.learnsWords, settings.readsBack, !Words.isPrivate($0) else { return }
             EventLog.record("words-noticed")
             words.noticed(old: text, new: $0, swaps: swaps, app: app)
         }
@@ -116,7 +122,10 @@ extension Pipeline {
         guard var new = p.exchanging(lines) else {
             // The words are taken back; only the text has to be changed by the user.
             for l in lines { if let i = p.words.firstIndex(where: { $0.id == l.id }) { pasted?.words[i] = l } }
-            let n = HUDNotice(.info, title: "沒改回，分不出是哪一個", detail: "這段有好幾個\(lines.map { "「\($0.swap.written)」" }.joined())，請直接改要改的那個。" + (failed.map { "\n" + $0 } ?? ""), seconds: 12)
+            let several = lines.filter { p.shown.text.occurrences(of: $0.swap.written) > 1 }
+            func names(_ l: [WordLine]) -> String { l.map { "「\($0.swap.written)」" }.joined() }
+            let n = HUDNotice(.info, title: several.isEmpty ? "沒改回，分不出原本是什麼" : "沒改回，分不出是哪一個",
+                              detail: (several.isEmpty ? "不確定\(names(lines))原本是什麼，請直接改。" : "這段有好幾個\(names(several))，請直接改要改的那個。") + (failed.map { "\n" + $0 } ?? ""), seconds: 12)
             return finish(.notice(n), after: n.seconds)
         }
         // Only on the clipboard: change it there. There is nothing in the document yet.

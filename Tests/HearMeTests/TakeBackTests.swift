@@ -42,6 +42,13 @@ final class TakeBackTests: XCTestCase {
         XCTAssertEqual(p.places(of: s[0]), 2)
     }
 
+    /// Only the capitals were put right in the first one, so it was the word all along.
+    func testCapitalsAloneAreTheWordItself() {
+        let p = pasted(said: "nuvora 和 New Vora 都要", "Nuvora 和 Nuvora 都要", [.init(heard: "New Vora", written: "Nuvora")])
+        XCTAssertEqual(back(p, "Nuvora")?.shown.text, "Nuvora 和 New Vora 都要")
+        XCTAssertEqual(p.places(of: p.words[0].swap), 1)
+    }
+
     func testPutBackDoesNotTouchTheSameCharactersElsewhere() {
         let p = pasted(said: "物領那邊的事物領域", "霧嶺那邊的事物領域", [.init(heard: "物領", written: "霧嶺")])
         let b = back(p, "霧嶺")
@@ -58,7 +65,9 @@ final class TakeBackTests: XCTestCase {
 
     /// The model wrote the word once more, or left one out: nobody knows which one was put in.
     func testWhenThePlacesDoNotMatchNothingIsChanged() {
-        XCTAssertNil(back(pasted(said: "拾光簿的時光部", "拾光簿", [.init(heard: "時光部", written: "拾光簿")]), "拾光簿"))
+        XCTAssertNil(back(pasted(said: "時光部或時光布", "拾光簿", [.init(heard: "時光部", written: "拾光簿", others: ["時光布"])]), "拾光簿"))
+        // One left and one mishearing: that is the one the user pressed 改回 for.
+        XCTAssertEqual(back(pasted(said: "拾光簿，不對，是時光部", "拾光簿。", [.init(heard: "時光部", written: "拾光簿")]), "拾光簿")?.shown.text, "時光部。")
         XCTAssertNil(back(pasted(said: "拾光簿的時光部", "拾光簿、拾光簿、拾光簿", [.init(heard: "時光部", written: "拾光簿")]), "拾光簿"))
         // All of them were put in for the same thing, so it does not matter how many there are.
         XCTAssertEqual(back(pasted(said: "時光部呢", "拾光簿、拾光簿", [.init(heard: "時光部", written: "拾光簿")]), "拾光簿")?.shown.text, "時光部、時光部")
@@ -98,6 +107,17 @@ final class TakeBackTests: XCTestCase {
         XCTAssertEqual(w.rows.map(\.text), before.map(\.text))
         XCTAssertEqual(w.rows[0].heard.map(\.wrong), ["或與真"])
         XCTAssertEqual(w.settings.dictionary, [])
+    }
+
+    /// The same in 改這句: the user agreed to no more replacing, not to losing the word.
+    func testAWordStaysWhenItIsTakenBackInThePanel() {
+        let w = words()
+        _ = w.add("霍雨蓁", heard: "或與真")
+        let plan = FixPlan.make(old: "寄給霍雨蓁", new: "寄給或與真", known: w.corrections.items, translated: false)
+        XCTAssertEqual(plan.items.compactMap(\.forget).map(\.wrong), ["或與真"])
+        XCTAssertTrue(w.remember(plan.items, old: "寄給霍雨蓁", new: "寄給或與真", app: chat))
+        XCTAssertEqual(w.corrections.items, [])
+        XCTAssertEqual(w.rows.map(\.text), ["霍雨蓁"])
     }
 
     /// Two mishearings in one sentence are taken back with one press, and that is once.
